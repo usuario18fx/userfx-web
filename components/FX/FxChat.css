@@ -95,12 +95,12 @@
   height: min(610px, calc(100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
   min-height: 0;
   overflow: hidden;
-  border: 1px solid rgba(88, 154, 197, 0.32);
+  border: 1px solid #589ac552;
   border-radius: 17px;
   background: #101923;
   box-shadow:
-    0 20px 75px rgba(0, 0, 0, 0.78),
-    0 0 0 1px rgba(25, 160, 231, 0.08);
+    0 20px 75px #000000c7,
+    0 0 0 1px #19a0e714;
   color: #ecf3fa;
   font-family: Inter, "Segoe UI", Arial, sans-serif;
   animation: fx-chat-bounce-in 0.52s cubic-bezier(0.18, 1.36, 0.38, 1) both;
@@ -166,7 +166,7 @@
 }
 .fx-web-chat-status-dot.is-connected {
   background: #3bdca4;
-  box-shadow: 0 0 6px rgba(59, 220, 164, 0.65);
+  box-shadow: 0 0 6px #0fb078c2;
 }
 .fx-web-chat-header-actions {
   display: flex;
@@ -188,7 +188,7 @@
   line-height: 1;
 }
 .fx-web-chat-header-actions button:hover {
-  background: #2a4055;
+  background: #3f6b94;
   color: #fff;
 }
 .fx-web-chat-header-actions .fx-web-chat-close:hover {
@@ -328,7 +328,7 @@
   padding: 12px;
   border: 1px solid #44a6df;
   border-radius: 10px;
-  background: #154a77;
+  background: #005fb2;
   color: #fff;
   font-size: 11px;
   font-weight: 800;
@@ -347,7 +347,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 17px 13px 20px;
-  background: radial-gradient(ellipse at center, rgba(38, 76, 110, 0.13), transparent 70%), #0d1721;
+  background: radial-gradient(ellipse at center, #264c6e21, transparent 70%), #0d1721;
   scrollbar-width: thin;
   scrollbar-color: #3b728d transparent;
 }
@@ -375,7 +375,7 @@
   object-fit: cover;
   border-radius: 50%;
   background: #17394a;
-  border: 1px solid rgba(85, 186, 216, 0.38);
+  border: 2px solid #45b5d7ae;
 }
 .fx-web-chat-bubble {
   max-width: min(84%, 335px);
@@ -508,7 +508,7 @@
   padding: 8px;
   border: 1px solid #537b9c;
   border-radius: 9px;
-  background: #25445e;
+  background: #005ca7;
   color: #e5f5ff;
   cursor: pointer;
   font-size: 10px;

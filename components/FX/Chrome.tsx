@@ -14,7 +14,7 @@ import { FX } from "@/lib/assets";
 import { NAV, ENTER_URL } from "@/lib/content";
 import { EASE } from "@/lib/motion";
 import { AdminModeSwitch, useAdminMode } from "@/components/PrivateRoom/PR-AdminMode";
-import { jumpToPosition, setSmoothScroll } from "./Motion";
+import { jumpToPosition, setSmoothScroll, travelToPosition } from "./Motion";
 import FxChat from "./FxChat";
 
 const Context = createContext({ open: false, toggle: () => {}, close: () => {} });
@@ -93,6 +93,18 @@ export function useActiveSection(ids: readonly string[]) {
   return active;
 }
 /* Altura del header fijo: h-16 = 64px. Debe coincidir con --fx-nav-h en ScrollStory.css */
+// FX_ACCESS_CARD_CENTERED_V1
+function centerPrivateAccessCard(): boolean {
+  const card = document.querySelector<HTMLElement>(".fx-code-access-panel");
+  if (!card) return false;
+  const headerHeight = document.querySelector<HTMLElement>("header.fixed")?.getBoundingClientRect().height ?? 64;
+  const bounds = card.getBoundingClientRect();
+  const remainingHeight = window.innerHeight - headerHeight - bounds.height;
+  const inset = remainingHeight > 0 ? remainingHeight / 2 : 12;
+  const top = window.scrollY + bounds.top - headerHeight - inset;
+  travelToPosition(top, 1.15);
+  return true;
+}
 export function StickyHeader({ active, onOpenTelegram }: { active: string; onOpenTelegram: () => void }) {
   const { open } = useMenu();
   return (
@@ -103,7 +115,7 @@ export function StickyHeader({ active, onOpenTelegram }: { active: string; onOpe
                 <Brand />
                 <nav aria-label="Main navigation" className="hidden items-center gap-10 md:flex">
                   {NAV.map((item) => (
-                <a key={item.id} href={`#${item.id}`} aria-current={active === item.id ? "page" : undefined} className={`group relative py-1 font-display text-xs transition-all duration-300 hover:opacity-100 ${active === item.id ? "text-gold opacity-100" : "opacity-40"}`}>
+                <a key={item.id} href={`#${item.id}`} onClick={item.id === "access" ? (event) => { if (centerPrivateAccessCard()) event.preventDefault(); } : undefined} aria-current={active === item.id ? "page" : undefined} className={`group relative py-1 font-display text-xs transition-all duration-300 hover:opacity-100 ${active === item.id ? "text-gold opacity-100" : "opacity-40"}`}>
                   {item.label}
                 <span aria-hidden="true" className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-gold transition-transform duration-300 ease-out group-hover:scale-x-100 ${active === item.id ? "scale-x-100" : "scale-x-0"}`}/>
                 </a>
@@ -144,6 +156,7 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
     close();
     if (!target) return;
     window.requestAnimationFrame(() => {
+      if (id === "access" && centerPrivateAccessCard()) return;
       jumpToPosition(target.getBoundingClientRect().top + window.scrollY - 72);
     });
   };
@@ -167,7 +180,7 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
             <Brand />
             <div className="fx-header-right-controls flex shrink-0 items-center">
               <FxChat />
-              <a href={ENTER_URL} onClick={close} aria-label="Enter ROOM PRIV" title="ROOM PRIV" className="fx-telegram-launch shrink-0">
+              <a href="/access" onClick={close} aria-label="Enter ROOM PRIV" title="ROOM PRIV" className="fx-telegram-launch shrink-0">
                 <img src="/assets/room-priv-user-lock.webp" alt="" aria-hidden="true" />
               </a>
               <MenuButton />

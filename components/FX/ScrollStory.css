@@ -347,3 +347,24 @@
     will-change: auto;
   }
 }
+
+/* FX_BACK_TO_PRIVATE_ROOM_COVER_CROWN_V1: reuse the exact interactive GLB crown from the cinematic cover. */
+.fx-scroll-story .fx-scroll-cover-crown {
+  display: block;
+  position: relative;
+  z-index: 1;
+  width: min(100%, clamp(245px, 32vw, 510px));
+  max-height: min(68vh, 620px);
+  margin: auto;
+  filter: drop-shadow(0 12px 35px rgba(0, 74, 180, 0.27));
+}
+.fx-scroll-story .fx-rose-stage-particles > .fx-scroll-cover-crown {
+  pointer-events: auto;
+}
+.fx-scroll-hero { scroll-margin-top: 0; }
+@media (max-width: 900px) {
+  .fx-scroll-story .fx-scroll-cover-crown { width: min(83vw, 410px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-scroll-story .fx-scroll-cover-crown { transition: none; }
+}

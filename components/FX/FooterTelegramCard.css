@@ -2,7 +2,8 @@
 /* USER FX · ᴛᴇʟᴇɢʀᴀᴍ ᴀᴄᴄᴇꜱꜱ
    Separate from the private-room modal: keep checks functional, no embedded
    iframe until the login domain is registered in Telegram BotFather. */
-.fx-footer-telegram-area { width: 100%; max-width: 540px; min-width: 0; }
+.fx-footer-telegram-area { width: 100%; max-width: 540px; min-width: 0; 
+}
 .fx-footer-tg-card {
   position: relative;
   margin-top: 28px;

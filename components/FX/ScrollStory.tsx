@@ -1,17 +1,32 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useMenu } from "./Chrome";
+import { jumpToPosition } from "./Motion";
 import { AdminModeSwitch, useAdminMode } from "@/components/PrivateRoom/PR-AdminMode";
 import "./ScrollStory.css";
-import Crown4D from "../Crown4D/Crown4D";
-
-export default function ScrollStory({ onOpenTelegram }: { onOpenTelegram: () => void }) {
+import FxGlbIcon from "./FxGlbIcon";
+export default function ScrollStory(_props: { onOpenTelegram: () => void }) {
   const reduced = useReducedMotion();
   const menu = useMenu();
   const admin = useAdminMode();
   const hero = useRef<HTMLElement>(null);
+  // FX_PRIVATE_ROOM_DEEP_LINK_V1: /access -> /#landing, after React mounts the hero.
+  useEffect(() => {
+    if (window.location.hash !== "#landing") return;
+    let cancelled = false;
+    const positionHero = () => {
+      if (cancelled || window.location.hash !== "#landing") return;
+      const node = document.getElementById("landing");
+      if (!node) return;
+      jumpToPosition(node.getBoundingClientRect().top + window.scrollY);
+    };
+    const frame = window.requestAnimationFrame(positionHero);
+    const retry = window.setTimeout(positionHero, 250);
+    return () => { cancelled = true; window.cancelAnimationFrame(frame); window.clearTimeout(retry); };
+  }, []);
+
   const { scrollYProgress } = useScroll({ target: hero, offset: ["start start", "end start"] });
   const titleY = useTransform(scrollYProgress, [0, 1], [0, -70]);
   const titleOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
@@ -74,14 +89,11 @@ export default function ScrollStory({ onOpenTelegram }: { onOpenTelegram: () => 
               <p className="fx-scroll-hero-subtitle">
                 unlocked with your code.
               </p>
-              <button type="button" className="fx-telegram-launch fx-telegram-launch--hero" aria-label="Verify Telegram username" title="Telegram identity" onClick={onOpenTelegram}>
-                <img src="/assets/room-priv-user-lock.webp" alt="" aria-hidden="true" />
-              </button>
             </motion.div>
           </motion.div>
           <div className="fx-rose-stage">
             <div className="fx-rose-stage-particles">
-              <Crown4D />
+              <FxGlbIcon src="/assets/logos.glb/iconCorona.glb" className="fx-scroll-cover-crown" interactive swayAmount={0.14} />
             </div>
           </div>
           <motion.div className="fx-scroll-parallax fx-scroll-parallax--aside" style={reduced ? undefined : { y: asideY, opacity: asideOpacity }}>

@@ -1,0 +1,50 @@
+/* FX_TELEGRAM_MODAL_RESTORE_V1 */
+/* TELEGRAM identity dialog only. Footer card and private-code gate are untouched. */
+.fx-telegram-dialog-scrim {
+  z-index: 10020;
+}
+.fx-telegram-dialog {
+  grid-template-columns: minmax(220px, 40%) minmax(0, 1fr);
+  width: min(900px, calc(100vw - 36px));
+  max-height: min(90dvh, 620px);
+}
+.fx-telegram-dialog-aside {
+  isolation: isolate;
+  min-height: 430px;
+  position: relative;
+}
+.fx-telegram-dialog-aside-video {
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 1;
+}
+.fx-telegram-dialog-aside::before {
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(1,7,16,.23), rgba(1,7,16,.70));
+}
+.fx-telegram-dialog-aside > :not(.fx-telegram-dialog-aside-video) {
+  position: relative;
+  z-index: 2;
+}
+.fx-telegram-dialog-main {
+  background:
+    linear-gradient(180deg, rgba(2,14,19,.62), rgba(1,9,16,.78)),
+    url('/wallLadrillos.png') center / cover no-repeat,
+    #061318;
+}
+@media (max-width: 680px) {
+  .fx-telegram-dialog {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
+    max-height: calc(100dvh - 24px);
+  }
+  .fx-telegram-dialog-aside {
+    min-height: 170px;
+  }
+  .fx-telegram-dialog-main {
+    overflow-y: visible;
+  }
+}

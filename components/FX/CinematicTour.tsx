@@ -479,6 +479,7 @@ export default function CinematicTour({
     };
     mql?.addEventListener?.("change", onReducedMotionChange);
     const coarsePointer = window.matchMedia?.("(pointer: coarse)")?.matches ?? false;
+    const isMobileViewport = window.matchMedia("(max-width: 767px)").matches;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#14121c");
@@ -717,8 +718,7 @@ export default function CinematicTour({
       box(0.15, 0.13, 13.35, x, 3.56, 8.75, lacquer);
       box(0.17, 0.06, 13.35, x, 3.4, 8.75, bronze);
       for (const z of [12.45, 9.55, 6.65]) {
-        const isRightWallLogo = side === 1 && z === 12.45;
-
+        const isRightWallLogo = side === 1 && z === 12.45
         if (isRightWallLogo) {
           // CUADRO DE BIENVENIDA: fondo /wallpaper2.png (recortado tipo "cover")
           // + logo 3D /logoFX.glb delante, tal cual, sin modificar.
@@ -742,40 +742,29 @@ export default function CinematicTour({
             panelMat.needsUpdate = true;
             wakeRender.current?.();
           }, undefined, () => {});
-          pic(side * 1.81, LOGO_Y, z, -Math.PI / 2, panelMat, PANEL_W, PANEL_H);
-
-          wallLogoLoader.load(
-            "/logoFX.glb",
+          pic(side * 1.81, LOGO_Y, z, -Math.PI / 2, panelMat, PANEL_W, PANEL_H); wallLogoLoader.load(
+            "/assets/logos.glb/logoFX.glb",
             (gltf) => {
               if (abort.signal.aborted) return;
-              const root = gltf.scene;
-              // Sin tocar el diseño: las partes con textura se muestran con sus colores
-              // exactos (la textura ya trae el brillo pintado), sin depender de las luces
-              // del pasillo, que dejaban el logo oscuro.
-              root.traverse((o) => {
-                const mesh = o as THREE.Mesh;
+              const root = gltf.scene; root.traverse((o) => {
+              const mesh = o as THREE.Mesh;
                 if (!mesh.isMesh) return;
-                const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-                const lit = list.map((m) => {
-                  const std = m as THREE.MeshStandardMaterial;
+              const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+              const lit = list.map((m) => {
+              const std = m as THREE.MeshStandardMaterial;
                   if (!std.map) return m;
                   std.map.anisotropy = 8;
-                  const basic = new THREE.MeshBasicMaterial({ map: std.map, side: std.side, toneMapped: false });
+              const basic = new THREE.MeshBasicMaterial({ map: std.map, side: std.side, toneMapped: false });
                   std.dispose();
                   return basic;
-                });
+              });
                 mesh.material = Array.isArray(mesh.material) ? lit : lit[0];
               });
               root.updateMatrixWorld(true);
               const box3 = new THREE.Box3().setFromObject(root);
               if (box3.isEmpty()) return;
-
               const size = box3.getSize(new THREE.Vector3());
               const center = box3.getCenter(new THREE.Vector3());
-
-              // Keep the original 3D logo, but align its broad face with the
-              // right wall (YZ plane) and fit its *rotated* bounds, not the
-              // unrotated source bounds. This avoids the giant sideways logo.
               root.position.sub(center);
               const oriented = new THREE.Group();
               oriented.add(root);
@@ -801,39 +790,31 @@ export default function CinematicTour({
               scene.add(logo);
               wallLogo = logo;
               wakeRender.current?.();
-            },
-            undefined,
-            () => {},
-          );
-        } else {
-          const portrait = print(z === 12.45 ? "FX" : "USER", "ROOM");
+              },
+              undefined,
+              () => {},
+               );
+              } else {
+              const portrait = print(z === 12.45 ? "FX" : "USER", "ROOM");
           // Last left print: portrait; second right print: user photo.
-          const isLastLeft = side === -1 && z === 6.65;
-          const isSecondRight = side === 1 && z === 9.55;
-          const portraitUrl = isSecondRight
-            ? "/assets/my-room/fx-ia.png"
-            : isLastLeft
-              ? "/portrait-pasillo.jpg"
-              : z === 12.45
-                ? "/wallpaper2.png"
-                : "/wallpaperGeneral.png";
-          applyImage(portrait, portraitUrl);
-          pic(
-            side * 1.81,
-            2.06,
-            z,
-            side === -1 ? Math.PI / 2 : -Math.PI / 2,
-            portrait,
-            1.13,
-            1.65,
-          );
-        }
+              const isLastLeft = side === -1 && z === 6.65;
+              const isSecondRight = side === 1 && z === 9.55;
+              const portraitUrl = isSecondRight
+                ? "/assets/my-room/fx-ia.png"
+                : isLastLeft
+                  ? "/portrait-pasillo.jpg"
+                  : z === 12.45
+                     ? "/wallpaper2.png"
+                     : "/wallpaperGeneral.png";
+      applyImage(portrait, portraitUrl);
+      pic( side * 1.81, 2.06,z,side === -1 ? Math.PI / 2 : -Math.PI / 2,portrait, 1.13, 1.65,
+    );
+    }
         const sconce = new THREE.PointLight("#3c5757", 2.6, 3.7);
         sconce.position.set(side * 1.48, 2.97, z);
         scene.add(sconce);
         box(0.15, 0.065, 0.38, side * 1.66, 2.97, z, bronze);
-      }
-    }
+    }}
     for (const z of [3.95, 7.55, 11.15, 14.65]) {
       for (const x of [-1.79, 1.79]) box(0.1, 3.54, 0.1, x, 1.8, z, lacquer);
       box(3.63, 0.12, 0.12, 0, 3.49, z, lacquer);
@@ -849,7 +830,6 @@ export default function CinematicTour({
       box(0.3, 0.05, 0.3, 0, 3.69, z,
         new THREE.MeshStandardMaterial({ color: "#517a7a", emissive: "#44afaf", emissiveIntensity: 1.4 }));
     }
-
     // ── Dormitorio ──
     box(10, 0.13, 9.8, 0, -0.11, -2.1, carpet);
     box(0.2, 4.6, 9.8, -5, 2.25, -2.1, mat("#172947"));
@@ -1170,6 +1150,7 @@ export default function CinematicTour({
 
     box(0.27, 0.005, 0.13, 0, 0.595, 0.258, mat("#a4afc1", 0.24, 0.28), laptopGroup);
     const keyboardGlow = new THREE.PointLight("#54caff", 2.8, 1.7);
+    if (isMobileViewport) keyboardGlow.intensity = 0;
     keyboardGlow.position.set(0, 0.78, 0);
     laptopGroup.add(keyboardGlow);
 
@@ -1856,7 +1837,7 @@ export default function CinematicTour({
 
     for (const [x, z] of [[1.12, -2.48], [4.51, -2.45]]) {
       box(0.48, 0.58, 0.54, x, 0.33, z, mat("#1f1921", 0.45));
-      if (x === 1.12) continue; // USERFX_REMOVE_TABLE_ORB: leave the table and the other globe intact.
+      if (x === 1.12 || isMobileViewport) continue; // USERFX_REMOVE_TABLE_ORB: leave the table and the other globe intact.
       const globe = new THREE.Mesh(
         new THREE.SphereGeometry(0.18, 20, 14),
         new THREE.MeshStandardMaterial({ color: "#fff1da", emissive: "#aa0a0a", emissiveIntensity: 2.2 })
@@ -2263,6 +2244,12 @@ export default function CinematicTour({
           <span className="fx-cover-scroll-pulse">
 SCROLL DOWN TO ENTER
 </span>
+          <span className="fx-cover-mobile-swipe" aria-hidden="true">
+            <svg viewBox="0 0 34 46" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M17 22V8a3 3 0 0 1 6 0v16l2-3a3 3 0 0 1 5 3l-2 10c-1 5-5 8-11 8h-3c-4 0-7-2-9-5l-5-8a3 3 0 0 1 5-3l6 5V17a3 3 0 0 1 6 0" />
+              <path d="M13 7l4-4 4 4" opacity=".8" />
+            </svg>
+          </span>
         </div>
       </div>
 

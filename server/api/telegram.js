@@ -1829,10 +1829,10 @@ async function sendFxChatLink(ctx) {
   try {
     const code = await issueFxChatLink(ctx.from.id, ctx.chat.id);
     await ctx.reply(code
-      ? "FX WEB CHAT · ONE-TIME LINK\n\n" + code + "\n\nᴇɴᴛᴇʀ ᴛʜɪꜱ ᴄᴏᴅᴇ ɪɴ ᴛʜᴇ ᴜꜱᴇʀ ꜰx ᴡᴇʙ ᴄʜᴀᴛ ᴀꜰᴛᴇʀ ᴀᴄᴄᴇᴘᴛɪɴɢ ᴛʜᴇ ᴛᴇʀᴍꜱ. ᴇxᴘɪʀᴇꜱ ɪɴ 𝟣𝟢 ᴍɪɴᴜᴛᴇꜱ. ᴋᴇᴇᴘ ɪᴛ ᴘʀɪᴠᴀᴛᴇ."
-      : "ᴘʟᴇᴀꜱᴇ ᴡᴀɪᴛ 𝟣𝟧 ꜱᴇᴄᴏɴᴅꜱ ʙᴇꜰᴏʀᴇ ʀᴇǫᴜᴇꜱᴛɪɴɢ ᴀɴᴏᴛʜᴇʀ ᴄʜᴀᴛ ʟɪɴᴋ.");
+      ? "𝐅x🜲 WEBCHAT · 𝙾𝙽𝙴-𝚃𝙸𝙼𝙴 𝙻𝙸𝙽𝙺\n\n" + code + "\n\n ᴇɴᴛᴇʀ ᴛʜɪꜱ ᴄᴏᴅᴇ ɪɴ ᴛʜᴇ ᴜꜱᴇʀ ꜰx ᴡᴇʙ ᴄʜᴀᴛ ᴀꜰᴛᴇʀ ᴀᴄᴄᴇᴘᴛɪɴɢ ᴛʜᴇ ᴛᴇʀᴍꜱ. ᴇxᴘɪʀᴇꜱ ɪɴ 𝟭𝟬 ᴍɪɴᴜᴛᴇꜱ. ᴋᴇᴇᴘ ɪᴛ ᴘʀɪᴠᴀᴛᴇ."
+      : "ᴘʟᴇᴀꜱᴇ ᴡᴀɪᴛ 𝟭𝟱 ꜱᴇᴄᴏɴᴅꜱ ʙᴇꜰᴏʀᴇ ʀᴇǫᴜᴇꜱᴛɪɴɢ ᴀɴᴏᴛʜᴇʀ ᴄʜᴀᴛ ʟɪɴᴋ.");
   } catch (error) {
-    logger.error("FX WEBCHAT LINK FAILED", { message: error?.message || "unknown" });
+    logger.error("", { message: error?.message || "unknown" });
     await ctx.reply("ᴄʜᴀᴛ ʟɪɴᴋɪɴɢ ɪꜱ ᴛᴇᴍᴘᴏʀᴀʀɪʟʏ ᴜɴᴀᴠᴀɪʟᴀʙʟᴇ. ᴛʀʏ ᴀɢᴀɪɴ.");
   }
 }
@@ -2142,9 +2142,8 @@ function isAcceptableMedia(ctx) {
   return mime.startsWith("image/") || mime.startsWith("video/");
 }
 async function sendExchangeReplyMedia(ctx) {
-  const options = { reply_markup: getVideocallInlineKeyboard() };
   try {
-    await ctx.replyWithPhoto(VIDEOCALL_REPLY_IMAGE, options);
+    await ctx.replyWithPhoto(VIDEOCALL_REPLY_IMAGE);
     return true;
   } catch (error) {
     logger.warn("VIDEOCALL2 IMAGE UNAVAILABLE; USING EXISTING IMAGE", {
@@ -2152,14 +2151,13 @@ async function sendExchangeReplyMedia(ctx) {
       ...getTelegramError(error),
     });
     try {
-      await ctx.replyWithPhoto(ASSET_VIDEOCALL_IMAGE, options);
+      await ctx.replyWithPhoto(ASSET_VIDEOCALL_IMAGE);
       return true;
     } catch (fallbackError) {
       logger.error("VIDEOCALL REPLY IMAGE FAILED", {
         userId: String(ctx.from?.id || ""),
         ...getTelegramError(fallbackError),
       });
-      await ctx.reply("📞 ᴘɪᴄᴋ ʏᴏᴜʀ ᴠɪᴅᴇᴏᴄᴀʟʟ ᴏᴘᴛɪᴏɴ", options).catch(() => {});
       return false;
     }
   }
@@ -2212,6 +2210,7 @@ Item: ${mediaCount}`,
     });
     await ctx.reply("ɢᴏᴛ ɪᴛ. ᴍʏ ᴛᴜʀɴ ɴᴏᴡ…");
     const delivered = await sendExchangeReplyMedia(ctx);
+    await ctx.reply("ᴏᴋᴀʏ, ɢɪᴠᴇ ᴍᴇ ᴀ ꜱᴇᴄᴏɴᴅ ᴛᴏ ɢᴇᴛ ʀᴇᴀᴅʏ.");
     await setVideoRequest(userId, {
       ...(await getVideoRequest(userId)),
       replySent: delivered,
@@ -2244,6 +2243,10 @@ bot.on("text", async (ctx, next) => {
         startPayload: startPayload || null,
       });
       // TGMX IDENTITY START (TEXT ROUTER)
+      if (startPayload === "webchat") {
+        await sendFxChatLink(ctx);
+        return;
+      }
       if (startPayload === "identity") {
         await sendIdentityCode(ctx);
         return;

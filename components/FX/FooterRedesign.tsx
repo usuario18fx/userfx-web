@@ -87,7 +87,9 @@ function TelegramSignIn({ onVerified, onEnterCode, onGetCode }: FooterProps) {
         THE INNER CIRCLE
       </p>
       <h2 className="fx-footer-heading text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-white md:text-5xl">
-        Your private <span className="text-white/40">identity.</span>
+        Your private <span className="text-white/40">
+identity.
+</span>
       </h2>
       <p className="mt-4 text-sm leading-relaxed text-white/55">
         Your account, your space. Enter with your private code.
@@ -98,34 +100,54 @@ function TelegramSignIn({ onVerified, onEnterCode, onGetCode }: FooterProps) {
             <img src="/assets/room-priv-user-lock.webp" alt="" />
           </div>
           <div className="fx-footer-tg-heading">
-            <span className="fx-footer-tg-kicker">USER FX · PRIVATE IDENTITY</span>
-            <strong>Private Access</strong>
-            <small>{user ? "Secure Telegram session connected" : "Your code. Your private access."}</small>
+            <span className="fx-footer-tg-kicker">
+USER FX · PRIVATE IDENTITY
+</span>
+            <strong>
+Private Access
+</strong>
+            <small>
+{user ? "Secure Telegram session connected" : "Your code. Your private access."}
+</small>
           </div>
-          <span className="fx-footer-tg-state">{user ? "CONNECTED" : "PRIVATE"}</span>
+          <span className="fx-footer-tg-state">
+{user ? "CONNECTED" : "PRIVATE"}
+</span>
         </div>
 
         {user && (
           <div className="fx-footer-tg-session">
-            <span>{user.username ? "@" + user.username : user.first_name || "Telegram connected"}</span>
-            <button type="button" onClick={() => void logout()} disabled={busy}>SIGN OUT</button>
+            <span>
+{user.username ? "@" + user.username : user.first_name || "Telegram connected"}
+</span>
+            <button type="button" onClick={() => void logout()} disabled={busy}>
+SIGN OUT
+</button>
           </div>
         )}
 
         <div className="fx-footer-tg-actions" role="group" aria-label="Private access options">
           <button type="button" onClick={onGetCode || (() => { window.location.hash = "#/private-room-access/plans"; })} className="fx-footer-tg-primary" aria-label="Choose BASIC, PRO or VIP access plan">
             <img src="/assets/iconos/telegram.png" alt="" />
-            GET CODE
-            <span aria-hidden="true">↗</span>
+            GET CODE 
+            <span aria-hidden="true">
+↗
+</span>
           </button>
           <button type="button" className="fx-footer-tg-secondary" onClick={onEnterCode || onVerified}>
             GOT CODE
           </button>
         </div>
 
-        {!ready && <p className="fx-footer-tg-message" role="status">CHECKING YOUR SESSION…</p>}
-        {busy && <p className="fx-footer-tg-message" role="status">DISCONNECTING TELEGRAM…</p>}
-        {error && <p className="fx-footer-tg-error" role="alert">{error}</p>}
+        {!ready && <p className="fx-footer-tg-message" role="status">
+CHECKING YOUR SESSION…
+</p>}
+        {busy && <p className="fx-footer-tg-message" role="status">
+DISCONNECTING TELEGRAM…
+</p>}
+        {error && <p className="fx-footer-tg-error" role="alert">
+{error}
+</p>}
         <p className="fx-footer-tg-disclaimer">
           A valid access code is required to unlock your private room.
         </p>

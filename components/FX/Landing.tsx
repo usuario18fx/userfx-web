@@ -8,6 +8,7 @@ import ScrollStops from "./ScrollStops";
 import ScrollStory from "./ScrollStory";
 import CrownPlayground from "./CrownPlayground";
 import CodeAccessFooter from "./CodeAccessFooter";
+import "./TelegramModalRestore.css";
 import RoomIntro from "./RoomIntro";
 import FxSceneLoader from "./FxSceneLoader";
 import { SectionFaq, SectionMethod, SectionPricing } from "./Sections";
@@ -72,7 +73,7 @@ background:#3fd8d0;
 color:#08090d;
 font-weight:650;
 }
-/* Telegram profile button · gold/orange star control from PrivateRoom, with user glyph only. */
+/* Telegram profile button. */
 .fx-telegram-launch {
   display: inline-grid;
   position: relative;
@@ -110,32 +111,36 @@ font-weight:650;
 .fx-telegram-launch:hover {
   background-position: right center;
   transform: translateY(0px);
-  box-shadow: 0 5px 1px #0099ff,0 0 25px rgba(0, 140, 255, 0.36);
+  box-shadow: 0 5px 1px #0099ff,0 0 25px #0060f0b3;
 }
-.fx-telegram-launch:active { transform: translateY(1px); box-shadow: 0 1px 0 #006593; }
-/* The menu / close control shares the same electric-blue button shell as chat and profile. */
+.fx-telegram-launch:active { transform: translateY(1px); box-shadow: 0 1px 0 #006593; 
+}
+/* The menu / close. */
 .fx-menu-button.fx-telegram-launch {
   width: 46px;
   height: 32px;
   min-width: 46px;
   flex: 0 0 46px;
-  border: 1px solid rgba(45, 190, 255, .65);
+  border: 1px solid #2dbeffa6;
   border-radius: 8px;
-  background: linear-gradient(145deg, #007bd5 0%, #073a83 42%, #061b42 70%, #087eae 100%);
-  box-shadow: inset 0 1px 0 rgba(145, 233, 255, .36), inset 0 -2px 0 rgba(0, 6, 40, .7), 0 0 0 1px rgba(0, 52, 108, .55);
+  background: linear-gradient(145deg, #007bd5 0%, #0060f0b342%, #0060f0b3 70%, #087eae 100%);
+  box-shadow: inset 0 1px 0 #1b8adf5c, inset 0 -2px 0 #0060f0b3, 0 0 0 1px #0060f0b3;
 }
 .fx-menu-button.fx-telegram-launch:hover,
 .fx-menu-button.fx-telegram-launch[data-open="true"] {
-  background: linear-gradient(145deg, #039de4 0%, #096ca9 40%, #061e52 75%, #0da3c9 100%);
-  box-shadow: inset 0 1px 0 rgba(177, 243, 255, .5), 0 3px 12px rgba(0, 130, 232, .36);
+  background: linear-gradient(145deg, #039de4 0%, #096ca9 40%, #0060f0b3 75%, #0da3c9 100%);
+  box-shadow: inset 0 1px 0 #03ccef3f, 0 3px 2px #0060f06b;
 }
 .fx-menu-button .fx-menu-glyph { position: relative; display: block; width: 24px; height: 24px; }
-.fx-menu-button .fx-menu-line { position: absolute; left: 2px; width: 20px; height: 2px; border-radius: 2px; background: #e6f8ff; box-shadow: 0 0 3px rgba(17, 199, 255, .45); }
-.fx-menu-button .fx-menu-line--top { top: 7px; }
-.fx-menu-button .fx-menu-line--bottom { top: 15px; }
-
-.fx-telegram-launch:focus-visible { outline: 2px solid #0022a9; outline-offset: 4px; }
-.fx-telegram-launch--hero { width: 56px; height: 56px; margin-top: 20px; font-size: 27px; }
+.fx-menu-button .fx-menu-line { position: absolute; left: 2px; width: 20px; height: 2px; border-radius: 2px; background: #85ddff; box-shadow: 0 0 3px #0060f0b3; }
+.fx-menu-button .fx-menu-line--top { top: 7px; 
+}
+.fx-menu-button .fx-menu-line--bottom { top: 15px; 
+}
+.fx-telegram-launch:focus-visible { outline: 2px solid #0060f0b3; outline-offset: 4px; 
+}
+.fx-telegram-launch--hero { width: 56px; height: 56px; margin-top: 20px; font-size: 27px; 
+}
 /* Room videos: a single 2x2 surface, zero space between tiles.
    Individual tiles are revealed in order by the section's scroll timeline. */
 .fx-landing #identity.fx-room-video-section {
@@ -749,7 +754,7 @@ const TELEGRAM_DIALOG_STYLES = String.raw`
   display: grid;
   grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
   width: min(100%, 820px);
-  max-height: min(92dvh, 560px);
+  max-height: min(92dvh, 530px);
   overflow: hidden;
   border: 1px solid rgba(63,216,208,.38);
   border-radius: 7px;
@@ -1494,12 +1499,15 @@ export default function Landing() {
       <style>
       {LANDING_STYLES}
       </style>
+      <style>
+{TELEGRAM_DIALOG_STYLES}
+</style>
       {showIntro && (
       <FxSceneLoader sceneReady={sceneReady || sceneTimedOut} onComplete={() => setIntroComplete(true)} />
       )}
       <SmoothScroll />
       <ScrollStops />
-      <StickyHeader active={active} onOpenTelegram={openTelegram} />
+      <StickyHeader active={active} onOpenTelegram={() => { window.location.assign("/access"); }} />
       <MenuOverlay>
       <SiteFooter onVerified={() => void handleTelegramVerified()} onEnterCode={openCodeEntry} onGetCode={openPlanList} />
       </MenuOverlay>

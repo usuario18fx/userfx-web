@@ -139,9 +139,8 @@ export default function FxSceneLoader({ onComplete, sceneReady }: Props) {
         shownAt = performance.now();
       },
       undefined,
-      (err) => console.warn("[FxSceneLoader] No se pudo cargar /logoFX.glb", err),
+      (err) => console.warn("[FxSceneLoader] No se pudo cargar /assets/logos.glb/logoFX.glb", err),
     );
-
     const tick = (now: number) => {
       if (disposed) return;
       if (statue) {
