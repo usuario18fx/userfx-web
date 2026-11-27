@@ -56,7 +56,7 @@ export default function ScrollStory(_props: { onOpenTelegram: () => void }) {
               <button type="button" className="fx-scroll-nav-icon" aria-label="Open chat" title="Open chat" onClick={() => document.querySelector<HTMLButtonElement>("#fx-chat-dock .fx-web-chat-launcher")?.click()}>
                 <img src="/assets/my-room/chat.png" alt="" />
               </button>
-              <button type="button" className="fx-scroll-nav-icon" aria-label="Verify identity" title="Profile and identity" onClick={onOpenTelegram}>
+              <button type="button" className="fx-scroll-nav-icon" aria-label="Verify identity" title="Profile and identity" onClick={() => document.querySelector<HTMLButtonElement>(".fx-telegram-launch--hero")?.click()}>
                 <img src="/assets/room-priv-user-lock.webp" alt="" />
               </button>
               <button type="button" className="fx-scroll-nav-icon fx-scroll-nav-menu" aria-label="Open full navigation" aria-expanded={menu.open} onClick={menu.toggle}>
@@ -117,7 +117,7 @@ export default function ScrollStory(_props: { onOpenTelegram: () => void }) {
                   SCROLL DOWN
                 </span>
                 <span aria-hidden="true">
-                  ↓
+                  â†“
                 </span>
               </a>
             </motion.aside>
