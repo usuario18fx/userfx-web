@@ -135,7 +135,7 @@ const row = {
   show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
   exit: { opacity: 0, y: 12, transition: { duration: 0.2, ease: EASE } },
 };
-export function MenuOverlay({ children }: { children?: ReactNode }) {
+export function MenuOverlay({ children, onOpenTelegram }: { children?: ReactNode; onOpenTelegram?: () => void }) {
   const { open, close } = useMenu();
   const ref = useRef<HTMLDivElement>(null);
   const navigateToSection = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -167,7 +167,7 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
             <Brand />
             <div className="fx-header-right-controls flex shrink-0 items-center">
               <FxChat />
-              <a href={ENTER_URL} onClick={close} aria-label="Enter ROOM PRIV" title="ROOM PRIV" className="fx-telegram-launch shrink-0">
+              <a href={ENTER_URL} onClick={(event) => { if (onOpenTelegram && window.matchMedia("(max-width: 767px)").matches) { event.preventDefault(); close(); onOpenTelegram(); } else close(); }} aria-label="Profile" title="Telegram identity" className="fx-telegram-launch shrink-0" data-fx-menu-profile>
                 <img src="/assets/room-priv-user-lock.webp" alt="" aria-hidden="true" />
               </a>
               <MenuButton />

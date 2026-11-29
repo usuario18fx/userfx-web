@@ -101,7 +101,7 @@ const LockIcon = () => (
   <path fill="currentColor" d="M8 1a3.5 3.5 0 0 0-3.5 3.5V6H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-.5V4.5A3.5 3.5 0 0 0 8 1Zm-2 3.5a2 2 0 1 1 4 0V6H6V4.5Z" />
   </svg>
 );
-export default function RoomIntro({ onSceneReady }: { onSceneReady?: () => void }) {
+export default function RoomIntro({ onSceneReady, onOpenCode }: { onSceneReady?: () => void; onOpenCode?: () => void }) {
   const section = useRef<HTMLElement>(null);
   const [progress, setProgress] = useState(0);
   const lastProgress = useRef(0);
@@ -302,12 +302,12 @@ export default function RoomIntro({ onSceneReady }: { onSceneReady?: () => void 
           { title: "Got code",
             sub: "Already have a code? Enter here",
             arrow: "↗",
-            run: () => goHash(LINKS.gotCode),},
+            run: () => window.matchMedia("(max-width: 767px)").matches && onOpenCode ? onOpenCode() : goHash(LINKS.gotCode),},
   ];
       default:
       return [];
   }
-  }, [block, advance, openBotCommand, goHash]);
+  }, [block, advance, openBotCommand, goHash, onOpenCode]);
   const [puzzle, setPuzzle] = useState<{ block: number; phase: "in" | "out" } | null>(null);
   const outTimer = useRef(0);
   useEffect(() => {

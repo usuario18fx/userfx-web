@@ -1,0 +1,22 @@
+
+.fx-mobile-menu-footer { display: none; }
+@media (max-width:767px) {
+  .fx-desktop-menu-footer { display: none !important; }
+  .fx-mobile-menu-footer { display: grid; padding: 0 0 max(30px,env(safe-area-inset-bottom)); }
+  .fx-mobile-menu-footer button { min-height: 54px; border: 1px solid #4aa4c0; border-radius: 12px; background: #102733; color: #e8faff; font-weight: 800; }
+}
+.fx-mobile-access-scrim { position: fixed; inset: 0; z-index: 10030; display: grid; place-items: center; padding: 16px; background: #030810ed; overscroll-behavior: contain; overflow-y: auto; }
+.fx-mobile-access-dialog { position: relative; width: min(100%, 420px); max-height: calc(100dvh - 32px); overflow-y: auto; border: 1px solid #337489; border-radius: 16px; background: linear-gradient(155deg,#14232d,#090e15); color: #eefaff; padding: 26px 18px; box-shadow: 0 16px 48px #000a; }
+.fx-mobile-access-close { position:absolute; top:7px; right:9px; min-width:44px; min-height:44px; background:transparent; color:#d7f4fa; font-size:28px; }
+.fx-mobile-access-content { display:grid; gap:14px; font-family:Fredoka,system-ui,sans-serif; }
+.fx-mobile-access-kicker { color:#85cbdc; font-size:11px; letter-spacing:.12em; margin:0; }
+.fx-mobile-access-content h2 { font-size:28px; line-height:1.1; margin:0 32px 4px 0; color:#f0fbff; }
+.fx-mobile-access-form { display:grid; gap:12px; min-width:0; }
+.fx-mobile-code-row { display:grid; grid-template-columns: minmax(72px,1fr) auto minmax(0,1.3fr); align-items:center; gap:8px; }
+.fx-mobile-access-form input,.fx-mobile-access-form select { box-sizing:border-box; width:100%; min-width:0; min-height:52px; padding:10px; border:1px solid #3b7387; border-radius:9px; color:#e8faff; background:#08131e; font-size:16px; }
+.fx-mobile-code-row input,.fx-mobile-code-row select { font-family:monospace; font-weight:700; letter-spacing:.1em; text-align:center; }
+.fx-mobile-access-form button { min-height:52px; border-radius:9px; border:1px solid #64d5e5; background:linear-gradient(145deg,#127f9e,#134b75); color:#fff; font-weight:800; }
+.fx-mobile-access-form button:disabled { opacity:.5; }
+.fx-mobile-access-content a { text-align:center; color:#99dbe8; text-decoration:underline; text-underline-offset:4px; padding:4px; }
+.fx-mobile-access-form p { margin:0; font-size:12px; }
+.fx-mobile-access-form p[role=alert] { color:#ffb6b6; }

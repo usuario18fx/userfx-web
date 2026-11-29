@@ -4,6 +4,7 @@ import PrivateRoomDirectGate from "./PR-DirectGate";
 
           import PrivateRoomMyRoom from "./PR-MyRoom";
           import RoomNetwork from "./RoomFX/RoomNetwork";
+import FxCallEntry from "../FX/FxCallEntry";
 
           function getRoute() {
             return typeof window !== "undefined" ? window.location.hash || "#/" : "#/";
@@ -121,6 +122,9 @@ export function UserFXApp() {
 <PrivateRoomDirectGate><PrivateRoomMyRoom /></PrivateRoomDirectGate>
 </>
     );
+  }
+  if (route === "#/fx-call") {
+    return <PrivateRoomDirectGate><FxCallEntry /></PrivateRoomDirectGate>;
   }
   if (route.startsWith("#/private-room")) {
     return (

@@ -122,3 +122,11 @@
 @media (prefers-reduced-motion: reduce) {
   .fx-code-access-option { transition: none; }
 }
+
+.fx-code-access-mobile { display: none; }
+@media (max-width: 767px) {
+  .fx-code-access-desktop { display: none !important; }
+  .fx-code-access-mobile { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-top: 20px; }
+  .fx-code-access-mobile .fx-code-access-option { min-height: 66px; padding: 12px 8px; }
+  .fx-code-access-mobile > a { grid-column: 1 / -1; justify-self: center; text-decoration: underline; text-underline-offset: 4px; color: #9de6ef; padding: 8px; }
+}

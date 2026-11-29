@@ -371,3 +371,6 @@
   .fx-scroll-quick-nav .fx-scroll-nav-icon { flex: 0 0 38px; }
   .fx-scroll-quick-nav { padding-right: 150px; }
 }
+
+/* Mobile review: omit the standalone title/crown hero, not the interactive crown playground. */
+@media (max-width: 767px) { .fx-scroll-story { display: none !important; } }

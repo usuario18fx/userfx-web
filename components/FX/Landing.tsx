@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import dynamic from "next/dynamic";
+import { createPortal } from "react-dom";
+import "./MobileAccess.css";
 import { MenuOverlay, MenuProvider, StickyHeader, useActiveSection } from "./Chrome";
 import { SmoothScroll, setSmoothScroll } from "./Motion";
 import ScrollStops from "./ScrollStops";
@@ -1396,32 +1398,38 @@ function TelegramIdentityDialog({ onClose, onVerified }: TelegramDialogProps) {
           );
            }
 const SECTION_IDS = ["home", "protocol", "spaces", "access"] as const;
-function EnterAuthorizedRoom() {
+function EnterAuthorizedRoom({ fxCall = false }: { fxCall?: boolean }) {
   useEffect(() => {
-    window.location.hash = "#/private-room";
-  }, []);
+    window.location.hash = fxCall ? "#/fx-call" : "#/private-room";
+  }, [fxCall]);
   return null;
 }
 export default function Landing() {
   const active = useActiveSection(SECTION_IDS);
   const [accessOpen, setAccessOpen] = useState(false);
   const [telegramOpen, setTelegramOpen] = useState(false);
+  const [mobileAccess, setMobileAccess] = useState<"code" | "telegram" | null>(null);
   const [identityNotice, setIdentityNotice] = useState("");
   const [introComplete, setIntroComplete] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
   const [sceneTimedOut, setSceneTimedOut] = useState(false);
   const showIntro = !introComplete || (!sceneReady && !sceneTimedOut);
-  const openTelegram = () => setTelegramOpen(true);
+  const openTelegram = () => {
+    if (window.matchMedia("(max-width: 767px)").matches) setMobileAccess("telegram");
+    else setTelegramOpen(true);
+  };
   // Paid-code entry uses the actual application route (not the identity modal).
   const openCodeEntry = () => {
     setTelegramOpen(false);
     setAccessOpen(false);
-    window.location.hash = "#/private-room-access";
+    if (window.matchMedia("(max-width: 767px)").matches) setMobileAccess("code");
+    else window.location.hash = "#/private-room-access";
   };
   const openPlanList = () => {
     setTelegramOpen(false);
     setAccessOpen(false);
-    window.location.hash = "#/private-room-access/plans";
+    if (window.matchMedia("(max-width: 767px)").matches) window.open("https://t.me/User18Fx_bot?start=getcode", "_blank", "noopener,noreferrer");
+    else window.location.hash = "#/private-room-access/plans";
   };
   // A username eligibility check is not a room access grant.
   // Close identity modals after Telegram verification; only a server-authenticated
@@ -1461,24 +1469,26 @@ export default function Landing() {
       const target = event.target;
       if (!(target instanceof Element)) return;
       const link = target.closest<HTMLAnchorElement>("a[href]");
-      if (link?.getAttribute("href") !== ENTER_URL) return;
+      if (link?.getAttribute("href") !== ENTER_URL || (link.hasAttribute("data-fx-menu-profile") && window.matchMedia("(max-width: 767px)").matches)) return;
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       event.stopPropagation();
-      setAccessOpen(true);
+      if (window.matchMedia("(max-width: 767px)").matches) setMobileAccess("code");
+      else setAccessOpen(true);
     };
     document.addEventListener("click", onAccessClick, true);
     return () => document.removeEventListener("click", onAccessClick, true);
     }, []);
   useEffect(() => {
-    if (!accessOpen && !telegramOpen) return;
+    if (!accessOpen && !telegramOpen && !mobileAccess) return;
     const previousOverflow = document.body.style.overflow;
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     document.body.style.overflow = "hidden";
     setSmoothScroll(false);
     const onEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-      if (telegramOpen) setTelegramOpen(false);
+      if (mobileAccess) setMobileAccess(null);
+      else if (telegramOpen) setTelegramOpen(false);
         else setAccessOpen(false);
       }};
     document.addEventListener("keydown", onEscape);
@@ -1488,11 +1498,11 @@ export default function Landing() {
       setSmoothScroll(true);
       previousFocus?.focus();
     };
-    }, [accessOpen, telegramOpen]);
+    }, [accessOpen, telegramOpen, mobileAccess]);
   return (
       <MenuProvider>
       <style>
-      {LANDING_STYLES}
+      {LANDING_STYLES + TELEGRAM_DIALOG_STYLES}
       </style>
       {showIntro && (
       <FxSceneLoader sceneReady={sceneReady || sceneTimedOut} onComplete={() => setIntroComplete(true)} />
@@ -1500,18 +1510,19 @@ export default function Landing() {
       <SmoothScroll />
       <ScrollStops />
       <StickyHeader active={active} onOpenTelegram={openTelegram} />
-      <MenuOverlay>
-      <SiteFooter onVerified={() => void handleTelegramVerified()} onEnterCode={openCodeEntry} onGetCode={openPlanList} />
+      <MenuOverlay onOpenTelegram={openTelegram}>
+      <div className="fx-desktop-menu-footer"><SiteFooter onVerified={() => void handleTelegramVerified()} onEnterCode={openCodeEntry} onGetCode={openPlanList} /></div>
+      <div className="fx-mobile-menu-footer"><button type="button" onClick={openCodeEntry}>ɢᴏᴛ ᴄᴏᴅᴇ</button></div>
       </MenuOverlay>
       <div className="fx-landing">
       <main>
-      <RoomIntro onSceneReady={() => setSceneReady(true)} />
+      <RoomIntro onSceneReady={() => setSceneReady(true)} onOpenCode={openCodeEntry} />
       <ScrollStory onOpenTelegram={openTelegram} />
       <CrownPlayground />
       <SectionMethod />
       <SectionPricing />
       <SectionFaq />
-      <CodeAccessFooter onEnterCode={openCodeEntry} onGetCode={openPlanList} />
+      <CodeAccessFooter onEnterCode={openCodeEntry} onGetCode={openPlanList} onOpenTelegram={openTelegram} />
       </main>
       </div>
       <FooterBar />
@@ -1531,6 +1542,13 @@ export default function Landing() {
       {telegramOpen && (
       <TelegramIdentityDialog onClose={() => setTelegramOpen(false)} onVerified={() => void handleTelegramVerified()} />
       )}
+      {mobileAccess && typeof document !== "undefined" && createPortal(
+        <div className="fx-mobile-access-scrim" onMouseDown={(event) => { if (event.target === event.currentTarget) setMobileAccess(null); }}>
+          <section className="fx-mobile-access-dialog" role="dialog" aria-modal="true" aria-label={mobileAccess === "code" ? "Got code" : "Telegram"} data-lenis-prevent>
+            <button type="button" className="fx-mobile-access-close" onClick={() => setMobileAccess(null)} aria-label="Close">×</button>
+            <AccessGate key={mobileAccess} forceOpen compactMode={mobileAccess} onRequestClose={() => setMobileAccess(null)}><EnterAuthorizedRoom fxCall /></AccessGate>
+          </section>
+        </div>, document.body)}
       {accessOpen && (
       <div className="fx-landing-access-modal" role="dialog" aria-modal="true" aria-label="ROOM access">
       <AccessGate forceOpen onRequestClose={() => setAccessOpen(false)}>

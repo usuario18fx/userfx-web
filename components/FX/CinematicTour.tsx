@@ -2039,7 +2039,7 @@ export default function CinematicTour({
         -TUNING.lookAheadMax,
         TUNING.lookAheadMax
       );
-      const fov = fovAt(u) + Math.min(TUNING.fovKickMax, Math.abs(uSpeed.current) * TUNING.fovKick);
+      let fov = fovAt(u) + Math.min(TUNING.fovKickMax, Math.abs(uSpeed.current) * TUNING.fovKick);
       samplePath(u, lead, position, look);
 
       // 2b) ZOOM A LA PANTALLA (estilo henryheffernan.com)
@@ -2129,6 +2129,17 @@ export default function CinematicTour({
         camera.rotateZ((Math.sin(clock.current * 0.47) * TUNING.roll + pointer.current.x * 0.004) * life.current);
       }
 
+      // Mobile: fit all four corners of the actual laptop display into the viewport.
+      if (isMobileViewport && camera.aspect < 1 && activeRig === laptopRig && screenUiActive) {
+        camera.updateMatrixWorld(true);
+        let tangent = 0;
+        for (const x of [-0.485, 0.485]) for (const y of [-0.325, 0.325]) {
+          const corner = camera.worldToLocal(laptopRig.mesh.localToWorld(new THREE.Vector3(x, y, 0)));
+          const depth = Math.max(0.08, -corner.z);
+          tangent = Math.max(tangent, Math.abs(corner.x) / (depth * camera.aspect * 0.9), Math.abs(corner.y) / (depth * 0.9));
+        }
+        fov = Math.max(fov, THREE.MathUtils.radToDeg(2 * Math.atan(tangent)));
+      }
       // 4) FOV — suavizado (sin saltos al mezclar ángulos ni al frenar).
       fovSmooth.current = damp(fovSmooth.current, fov, 9, dt);
       if (Math.abs(camera.fov - fovSmooth.current) > 0.004) {

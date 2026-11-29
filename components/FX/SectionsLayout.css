@@ -415,3 +415,8 @@
   #access .fx-plan-cta {
     transition: none;
   }}
+
+@media (max-width: 767px) {
+  #access .fx-plan-card.plan-pro .fx-plan-bg .fx-plan-hover-video { opacity: 0.9; transform: none; }
+  #access .fx-plan-card.plan-pro .fx-plan-video-shade { opacity: 1; background: linear-gradient(180deg, #0a0f1433, #0a0f14a6); }
+}

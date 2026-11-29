@@ -262,7 +262,7 @@ function PricingCard({ plan, view }: { plan: any, view: "stars" | "window" }) {
       {/* Fondo de video */}
       <div className="fx-plan-bg">
         {videoSrc && (
-      <video src={videoSrc} className="fx-plan-hover-video" muted loop playsInline autoPlay={plan.id === "pro"} preload={plan.id === "pro" ? "auto" : "metadata"} aria-hidden="true" />
+      <video src={videoSrc} poster={plan.id === "pro" ? FX.pro : undefined} className="fx-plan-hover-video" muted loop playsInline autoPlay={plan.id === "pro"} preload={plan.id === "pro" ? "auto" : "metadata"} aria-hidden="true" onLoadedData={(event) => { if (plan.id === "pro") { const video = event.currentTarget; video.muted = true; void video.play().catch(() => {}); } }} onError={(event) => { const video = event.currentTarget; if (plan.id === "pro" && !video.dataset.fxFallback) { video.dataset.fxFallback = "1"; video.src = "/assets/my-room/room4.mp4"; video.load(); } }} />
         )}
       <div className="fx-plan-video-shade" />
       </div>

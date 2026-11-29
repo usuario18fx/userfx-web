@@ -5,10 +5,11 @@ import "./CodeAccessFooter.css";
 type CodeAccessFooterProps = {
   onEnterCode: () => void;
   onGetCode: () => void;
+  onOpenTelegram: () => void;
 };
 
 /** Landing-only access choices. This does not authenticate the user. */
-export default function CodeAccessFooter({ onEnterCode, onGetCode }: CodeAccessFooterProps) {
+export default function CodeAccessFooter({ onEnterCode, onGetCode, onOpenTelegram }: CodeAccessFooterProps) {
   return (
     <section className="fx-code-access-section" aria-labelledby="fx-code-access-title">
       <div className="fx-code-access-panel">
@@ -17,7 +18,7 @@ export default function CodeAccessFooter({ onEnterCode, onGetCode }: CodeAccessF
         <p className="fx-code-access-description">
           Get your access code or enter the code you already have.
         </p>
-        <div className="fx-code-access-actions">
+        <div className="fx-code-access-actions fx-code-access-desktop">
           <button
             type="button"
             className="fx-code-access-option fx-code-access-option--get"
@@ -41,7 +42,12 @@ export default function CodeAccessFooter({ onEnterCode, onGetCode }: CodeAccessF
             <span className="fx-code-access-arrow" aria-hidden="true">→</span>
           </button>
         </div>
-        <p className="fx-code-access-note">A valid code is required to unlock your private room.</p>
+        <div className="fx-code-access-mobile">
+          <button className="fx-code-access-option fx-code-access-option--got" type="button" onClick={onEnterCode}><strong>ɢᴏᴛ ᴄᴏᴅᴇ</strong></button>
+          <button className="fx-code-access-option fx-code-access-option--get" type="button" onClick={onOpenTelegram}><strong>ᴛᴇʟᴇɢʀᴀᴍ</strong></button>
+          <a href="https://t.me/User18Fx_bot?start=getcode" target="_blank" rel="noopener noreferrer">ɢᴇᴛ ᴄᴏᴅᴇ</a>
+        </div>
+        <p className="fx-code-access-note">A valid code is required to unlock your access.</p>
       </div>
     </section>
   );

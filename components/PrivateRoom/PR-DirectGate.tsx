@@ -24,6 +24,7 @@
             children: ReactNode;
             forceOpen?: boolean;
             onRequestClose?: () => void;
+            compactMode?: "code" | "telegram";
           };
 
           type SessionResponse = {
@@ -144,7 +145,7 @@ function normalizeSpecialSuffix(value: string) {
     .slice(0, 4);
 }
 
-export default function PrivateRoomDirectGate({ children, forceOpen = false, onRequestClose }: DirectGateProps) {
+export default function PrivateRoomDirectGate({ children, forceOpen = false, onRequestClose, compactMode }: DirectGateProps) {
   const accessHash = typeof window !== "undefined" ? window.location.hash : "";
   const forceGate = forceOpen || accessHash.startsWith("#/private-room-access");
 
@@ -838,6 +839,17 @@ export default function PrivateRoomDirectGate({ children, forceOpen = false, onR
       setUsernameRemembered(true);
 
       rememberTelegramUsername(verifiedUsername);
+      if (compactMode === "telegram") {
+        let response = await fetch("/api/access-session", { credentials: "same-origin", cache: "no-store" });
+        let session: SessionResponse = await response.json().catch(() => ({}));
+        if (!response.ok || !session.authenticated) {
+          response = await fetch("/api/access-session", { method: "POST", credentials: "same-origin", cache: "no-store" });
+          session = await response.json().catch(() => ({}));
+        }
+        if (response.ok && session.authenticated && session.telegramUsername?.replace(/^@/, "").toLowerCase() === verifiedUsername.replace(/^@/, "").toLowerCase()) {
+          setAuthenticated(true);
+        }
+      }
     } catch (telegramCheckError) {
       setTelegramError(telegramCheckError instanceof Error && telegramCheckError.message ? telegramCheckError.message : "TELEGRAMFX CHECK FAILED");
     } finally {
@@ -971,6 +983,53 @@ export default function PrivateRoomDirectGate({ children, forceOpen = false, onR
 
   if (authenticated) {
     return <>{children}</>;
+  }
+
+  if (compactMode) {
+    const blocked = loading || attempts >= MAX_ATTEMPTS;
+    const full = (value: string) => {
+      const code = value.toUpperCase().replace(/\s/g, "");
+      const match = code.match(/^(BSIC|PRX0|VIPX|SPCL)-?([A-HJ-NP-Z2-9]{4})$/);
+      if (match) { setPrefix(match[1]); setSuffix(match[2]); }
+      else setSuffix(code.replace(/[^A-HJ-NP-Z2-9]/g, "").slice(0, 4));
+      setError("");
+    };
+    return (
+      <div className="fx-mobile-access-content">
+        <p className="fx-mobile-access-kicker">ᴜꜱᴇʀ ꜰx / ꜰx-ᴄᴀʟʟ</p>
+        <h2>{compactMode === "code" ? "ɢᴏᴛ ᴄᴏᴅᴇ" : "ᴛᴇʟᴇɢʀᴀᴍ"}</h2>
+        {compactMode === "code" ? (
+          <form onSubmit={handleSubmit} className="fx-mobile-access-form">
+            {prefix === "SPCL" && <input aria-label="Telegram username" placeholder="@username" value={telegramUsername} onChange={(e) => setTelegramUsername(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} required />}
+            <div className="fx-mobile-code-row">
+              <select aria-label="Access code prefix" value={prefix} onChange={(e) => { setPrefix(e.target.value); setError(""); }} disabled={blocked}>
+                {["BSIC", "PRX0", "VIPX", "SPCL"].map((value) => <option key={value} value={value}>{value}</option>)}
+              </select>
+              <span aria-hidden="true">–</span>
+              <input aria-label="Access code" placeholder="XXXX" value={suffix} onChange={(e) => full(e.target.value)} onPaste={(e) => { e.preventDefault(); full(e.clipboardData.getData("text")); }} autoCapitalize="characters" autoCorrect="off" autoComplete="off" spellCheck={false} disabled={blocked} required />
+            </div>
+            <button type="submit" disabled={blocked || suffix.length !== 4}>{loading ? "ᴠᴇʀɪꜰʏɪɴɢ…" : "ᴇɴᴛᴇʀ ꜰx-ᴄᴀʟʟ"}</button>
+            {error && <p role="alert">{error}</p>}
+            {notice && <p role="status">{notice}</p>}
+          </form>
+        ) : !telegramVerified ? (
+          <form onSubmit={handleTelegramSubmit} className="fx-mobile-access-form">
+            <input aria-label="Telegram username" value={telegramUsername} onChange={(e) => setTelegramUsername(e.target.value)} placeholder="@username" autoCapitalize="none" autoCorrect="off" autoComplete="username" spellCheck={false} required disabled={telegramLoading} />
+            <button type="submit" disabled={telegramLoading}>{telegramLoading ? "ᴄʜᴇᴄᴋɪɴɢ…" : "ᴠᴇʀɪꜰʏ ᴜꜱᴇʀ"}</button>
+            {telegramError && <p role="alert">{telegramError}</p>}
+          </form>
+        ) : (
+          <form onSubmit={handleSpecialSubmit} className="fx-mobile-access-form">
+            <p role="status">USERNAME ELIGIBLE · VERIFY YOUR SPCL CODE</p>
+            <div className="fx-mobile-code-row"><span>SPCL</span><span>–</span><input aria-label="Special access code" placeholder="XXXX" value={specialCode} onChange={(e) => setSpecialCode(normalizeSpecialSuffix(e.target.value))} onPaste={(e) => { e.preventDefault(); setSpecialCode(normalizeSpecialSuffix(e.clipboardData.getData("text"))); }} autoCapitalize="characters" autoCorrect="off" autoComplete="off" required /></div>
+            <button type="submit" disabled={specialLoading || telegramLoading || specialCode.length !== 4}>{specialLoading ? "ᴠᴇʀɪꜰʏɪɴɢ…" : "ᴇɴᴛᴇʀ ꜰx-ᴄᴀʟʟ"}</button>
+            {telegramError && <p role="alert">{telegramError}</p>}
+            <a href="https://t.me/User18Fx_bot?start=identity" target="_blank" rel="noopener noreferrer">ɢᴇᴛ ꜱᴘᴇᴄɪᴀʟ ᴄᴏᴅᴇ</a>
+          </form>
+        )}
+        {compactMode === "code" && <a href="https://t.me/User18Fx_bot?start=getcode" target="_blank" rel="noopener noreferrer">ɢᴇᴛ ᴄᴏᴅᴇ</a>}
+      </div>
+    );
   }
 
   return (
