@@ -995,20 +995,20 @@ export default function PrivateRoomDirectGate({ children, forceOpen = false, onR
       setError("");
     };
     return (
-      <div className="fx-mobile-access-content">
-        <p className="fx-mobile-access-kicker">ᴜꜱᴇʀ ꜰx / ꜰx-ᴄᴀʟʟ</p>
+      <div className="fx-mobile-access-content" data-access-mode={compactMode} data-prefix={prefix}>
+        <p className="fx-mobile-access-kicker">ᴜꜱᴇʀ ꜰx / ᴘʀɪᴠʀᴏᴏᴍ</p>
         <h2>{compactMode === "code" ? "ɢᴏᴛ ᴄᴏᴅᴇ" : "ᴛᴇʟᴇɢʀᴀᴍ"}</h2>
         {compactMode === "code" ? (
           <form onSubmit={handleSubmit} className="fx-mobile-access-form">
             {prefix === "SPCL" && <input aria-label="Telegram username" placeholder="@username" value={telegramUsername} onChange={(e) => setTelegramUsername(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} required />}
-            <div className="fx-mobile-code-row">
+            <div className="fx-mobile-code-row" data-prefix={prefix}>
               <select aria-label="Access code prefix" value={prefix} onChange={(e) => { setPrefix(e.target.value); setError(""); }} disabled={blocked}>
                 {["BSIC", "PRX0", "VIPX", "SPCL"].map((value) => <option key={value} value={value}>{value}</option>)}
               </select>
               <span aria-hidden="true">–</span>
               <input aria-label="Access code" placeholder="XXXX" value={suffix} onChange={(e) => full(e.target.value)} onPaste={(e) => { e.preventDefault(); full(e.clipboardData.getData("text")); }} autoCapitalize="characters" autoCorrect="off" autoComplete="off" spellCheck={false} disabled={blocked} required />
             </div>
-            <button type="submit" disabled={blocked || suffix.length !== 4}>{loading ? "ᴠᴇʀɪꜰʏɪɴɢ…" : "ᴇɴᴛᴇʀ ꜰx-ᴄᴀʟʟ"}</button>
+            <button type="submit" disabled={blocked || suffix.length !== 4}>{loading ? "ᴠᴇʀɪꜰʏɪɴɢ…" : "ᴇɴᴛᴇʀ ᴘʀɪᴠʀᴏᴏᴍ"}</button>
             {error && <p role="alert">{error}</p>}
             {notice && <p role="status">{notice}</p>}
           </form>
@@ -1022,7 +1022,7 @@ export default function PrivateRoomDirectGate({ children, forceOpen = false, onR
           <form onSubmit={handleSpecialSubmit} className="fx-mobile-access-form">
             <p role="status">USERNAME ELIGIBLE · VERIFY YOUR SPCL CODE</p>
             <div className="fx-mobile-code-row"><span>SPCL</span><span>–</span><input aria-label="Special access code" placeholder="XXXX" value={specialCode} onChange={(e) => setSpecialCode(normalizeSpecialSuffix(e.target.value))} onPaste={(e) => { e.preventDefault(); setSpecialCode(normalizeSpecialSuffix(e.clipboardData.getData("text"))); }} autoCapitalize="characters" autoCorrect="off" autoComplete="off" required /></div>
-            <button type="submit" disabled={specialLoading || telegramLoading || specialCode.length !== 4}>{specialLoading ? "ᴠᴇʀɪꜰʏɪɴɢ…" : "ᴇɴᴛᴇʀ ꜰx-ᴄᴀʟʟ"}</button>
+            <button type="submit" disabled={specialLoading || telegramLoading || specialCode.length !== 4}>{specialLoading ? "ᴠᴇʀɪꜰʏɪɴɢ…" : "ᴇɴᴛᴇʀ ᴘʀɪᴠʀᴏᴏᴍ"}</button>
             {telegramError && <p role="alert">{telegramError}</p>}
             <a href="https://t.me/User18Fx_bot?start=identity" target="_blank" rel="noopener noreferrer">ɢᴇᴛ ꜱᴘᴇᴄɪᴀʟ ᴄᴏᴅᴇ</a>
           </form>

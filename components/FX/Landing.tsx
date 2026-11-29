@@ -1398,10 +1398,10 @@ function TelegramIdentityDialog({ onClose, onVerified }: TelegramDialogProps) {
           );
            }
 const SECTION_IDS = ["home", "protocol", "spaces", "access"] as const;
-function EnterAuthorizedRoom({ fxCall = false }: { fxCall?: boolean }) {
+function EnterAuthorizedRoom() {
   useEffect(() => {
-    window.location.hash = fxCall ? "#/fx-call" : "#/private-room";
-  }, [fxCall]);
+    window.location.hash = "#/private-room";
+  }, []);
   return null;
 }
 export default function Landing() {
@@ -1409,6 +1409,13 @@ export default function Landing() {
   const [accessOpen, setAccessOpen] = useState(false);
   const [telegramOpen, setTelegramOpen] = useState(false);
   const [mobileAccess, setMobileAccess] = useState<"code" | "telegram" | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 767px)");
+    const sync = () => setIsMobile(query.matches);
+    sync(); query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
   const [identityNotice, setIdentityNotice] = useState("");
   const [introComplete, setIntroComplete] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
@@ -1512,7 +1519,7 @@ export default function Landing() {
       <StickyHeader active={active} onOpenTelegram={openTelegram} />
       <MenuOverlay onOpenTelegram={openTelegram}>
       <div className="fx-desktop-menu-footer"><SiteFooter onVerified={() => void handleTelegramVerified()} onEnterCode={openCodeEntry} onGetCode={openPlanList} /></div>
-      <div className="fx-mobile-menu-footer"><button type="button" onClick={openCodeEntry}>ɢᴏᴛ ᴄᴏᴅᴇ</button></div>
+      {isMobile && <div className="fx-mobile-menu-footer"><AccessGate forceOpen compactMode="code"><EnterAuthorizedRoom /></AccessGate></div>}
       </MenuOverlay>
       <div className="fx-landing">
       <main>
@@ -1546,7 +1553,7 @@ export default function Landing() {
         <div className="fx-mobile-access-scrim" onMouseDown={(event) => { if (event.target === event.currentTarget) setMobileAccess(null); }}>
           <section className="fx-mobile-access-dialog" role="dialog" aria-modal="true" aria-label={mobileAccess === "code" ? "Got code" : "Telegram"} data-lenis-prevent>
             <button type="button" className="fx-mobile-access-close" onClick={() => setMobileAccess(null)} aria-label="Close">×</button>
-            <AccessGate key={mobileAccess} forceOpen compactMode={mobileAccess} onRequestClose={() => setMobileAccess(null)}><EnterAuthorizedRoom fxCall /></AccessGate>
+            <AccessGate key={mobileAccess} forceOpen compactMode={mobileAccess} onRequestClose={() => setMobileAccess(null)}><EnterAuthorizedRoom /></AccessGate>
           </section>
         </div>, document.body)}
       {accessOpen && (

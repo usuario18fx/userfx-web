@@ -20,3 +20,18 @@
 .fx-mobile-access-content a { text-align:center; color:#99dbe8; text-decoration:underline; text-underline-offset:4px; padding:4px; }
 .fx-mobile-access-form p { margin:0; font-size:12px; }
 .fx-mobile-access-form p[role=alert] { color:#ffb6b6; }
+
+@media(max-width:767px){
+ .fx-brand {gap:7px!important;min-width:0;align-items:center;}
+ .fx-brand .fx-brand-logo {width:44px;height:34px;max-width:none;flex:none;object-fit:contain;filter:drop-shadow(0 0 4px #41bde955);}
+ .fx-brand .fx-brand-wordmark {font-size:clamp(10px,3vw,13px)!important;white-space:nowrap;letter-spacing:.025em;}
+ .fx-mobile-menu-footer {padding:12px 14px max(22px,env(safe-area-inset-bottom));border:1px solid #337489;border-radius:16px;background:#08131e;}
+ .fx-mobile-access-content[data-access-mode="code"] {--fx-code-art:url('/assets/iconRosa.png');--fx-code-border:#c77991;position:relative;isolation:isolate;}
+ .fx-mobile-access-content[data-prefix="PRX0"] {--fx-code-art:url('/icon7.png');--fx-code-border:#54c6df;}
+ .fx-mobile-access-content[data-prefix="VIPX"] {--fx-code-art:url('/assets/iconCorona.png');--fx-code-border:#c2a45c;}
+ .fx-mobile-access-content[data-prefix="SPCL"] {--fx-code-art:url('/assets/iconCorona.png');--fx-code-border:#57c6a7;}
+ .fx-mobile-access-content[data-access-mode="code"]::before {content:"";position:absolute;inset:-9px;z-index:-1;pointer-events:none;border-radius:12px;background-image:linear-gradient(90deg,#08131eeb,#08131e79),var(--fx-code-art);background-size:cover,contain;background-position:center,right center;background-repeat:no-repeat;}
+ .fx-mobile-access-content[data-access-mode="code"] .fx-mobile-code-row {background:#07111b66;border:1px solid var(--fx-code-border);padding:6px;border-radius:12px;grid-template-columns:minmax(86px,1fr) auto minmax(0,1.3fr);}
+ .fx-mobile-access-content[data-access-mode="code"] .fx-mobile-code-row input,.fx-mobile-access-content[data-access-mode="code"] .fx-mobile-code-row select {background:#091420c9;border-color:var(--fx-code-border);min-height:52px;padding:8px 5px;border-radius:8px;}
+ .fx-mobile-access-content[data-access-mode="code"] .fx-mobile-access-form button {border-color:var(--fx-code-border);}
+}

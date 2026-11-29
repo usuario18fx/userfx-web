@@ -48,9 +48,9 @@ export function Brand({ style }: { style?: CSSProperties }) {
   const admin = useAdminMode();
   return (
         <div className="flex items-center gap-3" style={style}>
-        <button type="button" className="fx-brand flex items-center gap-2" aria-label="UserFX · PRIV ROOM · User/Admin" onClick={() => { if (!admin.revealSwitch()) window.location.hash = "#/"; }}>
-        <img src={FX.logo} alt="" width={32} height={26} className="object-contain" onError={(event) => { const img = event.currentTarget; if (img.dataset.fxLogoFallback !== "1") { img.dataset.fxLogoFallback = "1"; img.src = "/logoFX.png"; } else { img.style.display = "none"; } }} />
-        <span className="font-wide text-[10px] uppercase tracking-[-.06em]">
+        <button type="button" className="fx-brand flex items-center gap-2" aria-label="UserFX · PRIVROOM · User/Admin" onClick={() => { if (!admin.revealSwitch()) window.location.hash = "#/"; }}>
+        <img src={FX.logo} alt="" width={32} height={26} className="fx-brand-logo object-contain" onError={(event) => { const img = event.currentTarget; if (img.dataset.fxLogoFallback !== "1") { img.dataset.fxLogoFallback = "1"; img.src = "/logoFX.png"; } else { img.style.display = "none"; } }} />
+        <span className="fx-brand-wordmark font-wide text-[10px] uppercase tracking-[-.06em]">
          USER FX
         </span>
         </button>
@@ -162,7 +162,7 @@ export function MenuOverlay({ children, onOpenTelegram }: { children?: ReactNode
   return (
     <AnimatePresence>
       {open && (
-        <motion.div ref={ref} role="dialog" aria-modal="true" aria-label="Site menu" id="site-menu" data-lenis-prevent className="fx-menu-scroll fixed inset-0 z-[90] flex h-[100dvh] flex-col overflow-y-auto overscroll-y-contain bg-sky/98 px-6 backdrop-blur-2xl md:px-10" variants={panel} initial="hidden" animate="show" exit="exit" onKeyDown={(e) => { if (e.key !== "Tab") return; const nodes = Array.from( ref.current?.querySelectorAll<HTMLElement>("a[href],button:not([disabled])") ?? [], ); const first = nodes[0], last = nodes.at(-1); if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); } }}>
+        <motion.div ref={ref} role="dialog" aria-modal="true" aria-label="Site menu" id="site-menu" data-lenis-prevent className="fx-menu-scroll fixed inset-0 z-[90] flex h-[100dvh] flex-col overflow-y-auto overscroll-y-contain bg-sky/98 px-6 backdrop-blur-2xl md:px-10" variants={panel} initial="hidden" animate="show" exit="exit" onKeyDown={(e) => { if (e.key !== "Tab") return; const nodes = Array.from( ref.current?.querySelectorAll<HTMLElement>("a[href],button:not([disabled]),input:not([disabled]),select:not([disabled])") ?? [], ); const first = nodes[0], last = nodes.at(-1); if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); } }}>
           <div className="mx-auto flex h-16 min-h-16 w-full max-w-[1440px] items-center justify-between gap-3">
             <Brand />
             <div className="fx-header-right-controls flex shrink-0 items-center">

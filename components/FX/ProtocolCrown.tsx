@@ -373,7 +373,7 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
     ignoreClickRef.current = false;
     event.currentTarget.setPointerCapture(event.pointerId);
     event.currentTarget.dataset.grabbing = "true";
-    event.preventDefault();
+    if (event.pointerType === "mouse") event.preventDefault();
   };
   const move = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!interactive || !activeRef.current) return;
@@ -475,10 +475,11 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
       const scale = Math.min(fallbackW * (fallbackW < 700 ? 0.29 : 0.22), fallbackH * 0.24);
       const motion = interactionRef.current;
       const cx = fallbackW * (fallbackW < 700 ? 0.51 : 0.56) + motion.posX * scale;
-      const cy = fallbackH * 0.48 + (range(p, timeline.rise) - range(p, timeline.descend)) * scale * 0.25 - motion.posY * scale;
+      const travelY = interactive && fallbackW < 768 ? (p - 0.5) * fallbackH * 0.72 : 0;
+      const cy = fallbackH * 0.48 + (range(p, timeline.rise) - range(p, timeline.descend)) * scale * 0.25 - motion.posY * scale - travelY;
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       advanceInteraction(motion);
-      const turn = -0.20 + (reduced ? 0 : Math.sin(ms * 0.00055) * 0.10) + p * 0.30 + motion.hoverY + motion.dragY;
+      const turn = -0.20 + (reduced ? 0 : Math.sin(ms * 0.00055) * 0.10) + p * (interactive && fallbackW < 768 ? 1.35 : 0.30) + motion.hoverY + motion.dragY;
       const cos = Math.cos(turn), sin = Math.sin(turn);
       const free = clickFall > 0 ? 1 - Math.pow(1 - clickFall, 2.6) : broken * broken;
       const sideDrift = clickFall > 0 ? 0.12 : 1;
@@ -856,11 +857,12 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
       // Only the crown edge and airborne grains inherit pointer transformations.
       const motion = interactionRef.current;
       advanceInteraction(motion);
-      group.rotation.y = -0.18 + (reduced ? 0 : Math.sin(time * 0.55) * 0.10) + p * 0.3 + motion.hoverY + motion.dragY;
+      const mobileTravel = interactive && w < 768 && !reduced;
+      group.rotation.y = -0.18 + (reduced ? 0 : Math.sin(time * 0.55) * 0.10) + p * (mobileTravel ? 1.35 : 0.3) + motion.hoverY + motion.dragY;
       group.rotation.x = -0.055 + motion.hoverX + motion.dragX;
-      group.rotation.z = -0.07;
-      group.position.set((w < 700 ? 0 : 0.55) + motion.posX,
-        (rise - descend) * 1.0 + motion.posY, 0);
+      group.rotation.z = -0.07 + (mobileTravel ? Math.sin(p * Math.PI) * 0.15 : 0);
+      group.position.set((w < 700 ? 0 : 0.55) + motion.posX + (mobileTravel ? Math.sin(p * Math.PI) * 0.25 : 0),
+        (rise - descend) * 1.0 + motion.posY + (mobileTravel ? (p - 0.5) * 3.5 : 0), 0);
       group.updateMatrixWorld(true);
       inverseWorld.copy(group.matrixWorld).invert();
 

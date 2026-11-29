@@ -2129,19 +2129,23 @@ export default function CinematicTour({
         camera.rotateZ((Math.sin(clock.current * 0.47) * TUNING.roll + pointer.current.x * 0.004) * life.current);
       }
 
-      // Mobile: fit all four corners of the actual laptop display into the viewport.
-      if (isMobileViewport && camera.aspect < 1 && activeRig === laptopRig && screenUiActive) {
+      // Mobile: fit both screens and their bezels, with breathing room.
+      let mobileFit = 0;
+      if (isMobileViewport && camera.aspect < 1 && activeRig && screenUiActive) {
         camera.updateMatrixWorld(true);
         let tangent = 0;
-        for (const x of [-0.485, 0.485]) for (const y of [-0.325, 0.325]) {
-          const corner = camera.worldToLocal(laptopRig.mesh.localToWorld(new THREE.Vector3(x, y, 0)));
+        const halfW = activeRig === laptopRig ? 0.53 : 1.43;
+        const halfH = activeRig === laptopRig ? 0.37 : 0.84;
+        for (const x of [-halfW, halfW]) for (const y of [-halfH, halfH]) {
+          const corner = camera.worldToLocal(activeRig.mesh.localToWorld(new THREE.Vector3(x, y, 0)));
           const depth = Math.max(0.08, -corner.z);
-          tangent = Math.max(tangent, Math.abs(corner.x) / (depth * camera.aspect * 0.9), Math.abs(corner.y) / (depth * 0.9));
+          tangent = Math.max(tangent, Math.abs(corner.x) / (depth * camera.aspect * 0.82), Math.abs(corner.y) / (depth * 0.82));
         }
-        fov = Math.max(fov, THREE.MathUtils.radToDeg(2 * Math.atan(tangent)));
+        mobileFit = THREE.MathUtils.radToDeg(2 * Math.atan(tangent));
+        fov = Math.max(fov, mobileFit);
       }
       // 4) FOV — suavizado (sin saltos al mezclar ángulos ni al frenar).
-      fovSmooth.current = damp(fovSmooth.current, fov, 9, dt);
+      fovSmooth.current = Math.max(mobileFit, damp(fovSmooth.current, fov, 9, dt));
       if (Math.abs(camera.fov - fovSmooth.current) > 0.004) {
         camera.fov = fovSmooth.current;
         camera.updateProjectionMatrix();
@@ -2276,6 +2280,7 @@ export default function CinematicTour({
 SCROLL DOWN TO ENTER
 </span>
           <span className="fx-cover-mobile-swipe" aria-hidden="true">
+            <i className="fx-swipe-contact" />
             <svg viewBox="0 0 34 46" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M17 22V8a3 3 0 0 1 6 0v16l2-3a3 3 0 0 1 5 3l-2 10c-1 5-5 8-11 8h-3c-4 0-7-2-9-5l-5-8a3 3 0 0 1 5-3l6 5V17a3 3 0 0 1 6 0" />
               <path d="M13 7l4-4 4 4" opacity=".8" />

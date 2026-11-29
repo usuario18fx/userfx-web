@@ -18,7 +18,7 @@ export default function Experience() {
   const params = new URLSearchParams(window.location.search);
       if (params.has("code") && !window.location.hash.startsWith("#/private-room"))
         window.location.hash = "#/private-room-access";
-      setPrivateRoute(window.location.hash.startsWith("#/private-room") || window.location.hash === "#/fx-call" || params.has("handoff"));
+      setPrivateRoute(window.location.hash.startsWith("#/private-room") || params.has("handoff"));
       if (window.location.hash.startsWith("#/")) window.scrollTo({ top: 0, behavior: "instant" });
   };
     sync();

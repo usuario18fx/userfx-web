@@ -92,3 +92,6 @@
     bottom: 15%;
   }
 }
+
+.fx-crown-hint-mobile { display:none; }
+@media(max-width:767px) { .fx-crown-playground { height:135svh; } .fx-crown-playground-hit { touch-action:pan-y; } .fx-crown-hint-desktop {display:none;} .fx-crown-hint-mobile {display:block;} }
