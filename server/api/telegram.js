@@ -81,6 +81,12 @@ function isVaultPayload(payload) {
   return /^(BSIC|PRX0|VIPX)-/i.test(value);
 }
 async function relayVaultUpdate(update) {
+  // The legacy path now reaches this handler; never relay updates back to it.
+  const target = new URL(VAULT_WEBHOOK_URL);
+  const site = new URL(USERFX_SITE_URL);
+  if (target.origin === site.origin && ["/api/telegram", "/api/telegram/webhook"].includes(target.pathname.replace(/\/$/, ""))) {
+    return false;
+  }
   if (!VAULT_WEBHOOK_URL || !VAULT_WEBHOOK_SECRET) {
     logger.error("VAULT WEBHOOK CONFIGURATION MISSING", {
       urlPresent: Boolean(VAULT_WEBHOOK_URL),
@@ -120,13 +126,16 @@ if (!BOT_TOKEN) {
   throw new Error("BOT_TOKEN is missing");
 }
 if (!ADMIN_BOT_TOKEN) {
-  throw new Error("ADMIN_BOT_TOKEN is missing");
+  logger.warn("ADMIN_BOT_TOKEN missing; administrative bot disabled");
 }
 // ======================================================
 // BOTS
 // ======================================================
 const bot = new Telegraf(BOT_TOKEN);
-const adminBot = new Telegraf(ADMIN_BOT_TOKEN);
+const adminBot = new Telegraf(ADMIN_BOT_TOKEN || "0:disabled");
+if (!ADMIN_BOT_TOKEN) {
+  adminBot.telegram.callApi = async () => { throw new Error("ADMIN_BOT_TOKEN is missing"); };
+}
 function syntheticUsernameForId(id) {
   const value = String(id || "").trim();
   return /^\d{5,20}$/.test(value) ? `id_${value}` : "";
@@ -413,6 +422,7 @@ async function validateBotTokens() {
       message: error?.message || null,
     });
   }
+  if (!ADMIN_BOT_TOKEN) return;
   try {
     const adminMe = await adminBot.telegram.getMe();
     logger.info("ADMIN BOT TOKEN OK", {
@@ -434,7 +444,6 @@ void validateBotTokens();
 // ======================================================
 const requiredEnv = {
   BOT_TOKEN,
-  ADMIN_BOT_TOKEN,
   ADMIN_CHAT_ID,
   ADMIN_USER_ID,
   WEBHOOK_SECRET,
@@ -3719,6 +3728,7 @@ export default async function handler(req, res) {
   //// DISPATCH //
   try {
     if (isAdminWebhookRoute) {
+      if (!ADMIN_BOT_TOKEN) return res.status(503).json({ ok: false, error: "admin_bot_unconfigured" });
       await adminBot.handleUpdate(update);
       return res.status(200).json({ ok: true, bot: "admin" });
     }
