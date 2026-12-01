@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800&display=swap");
+﻿@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800&display=swap");
 .fx-ah-root {
   --ah-cyan: #39d6df;
   --ah-ink: #e8fbff;
@@ -702,7 +702,7 @@
     display: none;
   }
 }
-/* FX_ACCESS_BOT_INBOX_V1 — Telegram-verified private code notifications */
+/* FX_ACCESS_BOT_INBOX_V1 â€” Telegram-verified private code notifications */
 .fx-ah-root .fx-ah-bot-inbox {
   border-top: 1px solid rgba(77, 197, 203, 0.31);
   padding: 18px 2px 12px;
@@ -946,7 +946,7 @@
   display: none !important;
 }
 
-/* FX — PREMIUM IMAGE TYPOGRAPHY */
+/* FX â€” PREMIUM IMAGE TYPOGRAPHY */
 .fx-ah-root.fx-ah-editorial .fx-ah-memberships .fx-ah-tier-head h2 {
   display: inline-block !important;
   width: max-content;
@@ -960,13 +960,13 @@
   -webkit-text-stroke: 0 !important;
   text-shadow: none !important;
 }
-/* BASIC — RED ROSE INSIDE LETTERS */
+/* BASIC â€” RED ROSE INSIDE LETTERS */
 .fx-ah-root.fx-ah-editorial .fx-ah-memberships .fx-ah-basic h2 {
   background-color: #861027 !important;
   background-image: url("/assets/iconRosa.png") !important;
   background-position: center 45% !important;
 }
-/* PRO — BLUE CROWN INSIDE LETTERS */
+/* PRO â€” BLUE CROWN INSIDE LETTERS */
 .fx-ah-root.fx-ah-editorial .fx-ah-memberships .fx-ah-pro h2 {
   background-color: #06458f !important;
   background-image: url("/assets/iconCorona.png") !important;
@@ -1055,7 +1055,7 @@
   content: none !important;
   display: none !important;
 }
-/* VIP — ROYAL CROWN TEXTURE */
+/* VIP â€” ROYAL CROWN TEXTURE */
 .fx-ah-root.fx-ah-editorial
 .fx-ah-memberships .fx-ah-vip .fx-ah-tier-head h2 {
   display: inline-block !important;
@@ -1084,3 +1084,74 @@
   display: none !important;
   content: none !important;
 }
+
+/* FX ACCESS â€” RESTORE ORIGINAL 50/50 SIZE */
+@media (min-width: 800px) {
+  .fx-ah-root .fx-ah-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(10px, 1vw, 18px);
+    padding: clamp(10px, 1vw, 18px);
+    align-items: start;
+  }
+
+  .fx-ah-root .fx-ah-memberships,
+  .fx-ah-root .fx-ah-identity {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .fx-ah-root .fx-ah-identity {
+    padding: clamp(18px, 2vw, 32px);
+    gap: 14px;
+    min-height: 0;
+  }
+
+  .fx-ah-root .fx-ah-heading h1 {
+    font-size: clamp(30px, 3vw, 48px);
+    line-height: 1.08;
+  }
+
+  .fx-ah-root .fx-ah-telegram-zone {
+    min-height: 220px;
+    padding: clamp(15px, 1.5vw, 23px);
+  }
+}
+
+@media (max-width: 799px) {
+  .fx-ah-root .fx-ah-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* END FX ACCESS ORIGINAL SIZE */
+
+/* FX ACCESS — COMPACT PANEL */
+@media (min-width: 800px) {
+  .fx-ah-root .fx-ah-split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 650px);
+    gap: 14px;
+    align-items: start;
+  }
+
+  .fx-ah-root .fx-ah-identity {
+    width: 100%;
+    max-width: 650px;
+    min-height: 0;
+    padding: 20px;
+    gap: 12px;
+    justify-self: end;
+  }
+
+  .fx-ah-root .fx-ah-heading h1 {
+    font-size: clamp(28px, 2.5vw, 40px);
+  }
+
+  .fx-ah-root .fx-ah-telegram-zone {
+    flex: none;
+    min-height: 0;
+    padding: 16px;
+  }
+}
+/* END FX ACCESS COMPACT PANEL */
