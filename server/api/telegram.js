@@ -3717,8 +3717,16 @@ export default async function handler(req, res) {
     isAdmin: isAdminWebhookRoute,
     requestedBot: requestedBot || null,
   });
-  if (!isAdminWebhookRoute && !isUserWebhookRoute) {
-    logger.warn("TELEGRAM WEBHOOK UNAUTHORIZED");
+  // An explicitly addressed webhook must authenticate for that same bot.
+  // Never dispatch a user update through the administrative bot (or vice versa).
+  const roleMismatch = requestedBot !== "" && (
+    (requestedBot !== "user" && requestedBot !== "admin") ||
+    (requestedBot === "user" && !isUserWebhookRoute) ||
+    (requestedBot === "admin" && !isAdminWebhookRoute)
+  );
+  const ambiguousSecret = userSecret.length > 0 && adminSecret.length > 0 && secureCompare(userSecret, adminSecret);
+  if (roleMismatch || ambiguousSecret || (!isAdminWebhookRoute && !isUserWebhookRoute)) {
+    logger.warn("TELEGRAM WEBHOOK UNAUTHORIZED", { requestedBot: requestedBot || null, roleMismatch, ambiguousSecret });
     return res.status(401).json({ ok: false, error: "unauthorized" });
   }
   //// BODY //
