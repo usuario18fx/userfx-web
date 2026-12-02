@@ -152,6 +152,15 @@ function visibleSpecialText(value) {
 bot.telegram.webhookReply = false;
 adminBot.telegram.webhookReply = false;
 
+// Lightweight delivery check: no database or media dependency.
+for (const [targetBot, role] of [[bot, "USER"], [adminBot, "ADMIN"]]) {
+  targetBot.command("ping", async (ctx) => {
+    if (ctx.chat?.type !== "private" || (role === "ADMIN" && !isAdmin(ctx))) return;
+    await ctx.reply(`FX BOT · ${role} ONLINE`);
+    logger.info("BOT PING REPLIED", { role, updateId: ctx.update?.update_id });
+  });
+}
+
 bot.use(async (ctx, next) => {
   if (ctx.chat?.type === "private" && ctx.from?.id) {
     try {
@@ -1426,13 +1435,14 @@ async function getAccessState(userId) {
 async function sendMainPanel(ctx) {
   try {
     await typing(ctx);
-    await sendMediaSafe(ctx, "ᴠɪᴅᴇᴏ", ASSET_WELCOME_VIDEO);
     await ctx.reply(
       `𓂅 Ŧҳ🜲 |ᴇxᴄʟᴜꜱɪᴠᴇ ꜱᴘᴀᴄᴇ|
 ᴘʀᴇᴍɪᴜᴍ ᴀᴄᴄᴇꜱꜱ ᴘᴀɴᴇʟ.
 ᴜꜱᴇ ᴛʜᴇ ʙᴜᴛᴛᴏɴꜱ ʙᴇʟᴏᴡ ᴛᴏ ɴᴀᴠɪɢᴀᴛᴇ ᴏᴜʀ ᴘʀɪᴠᴀᴛᴇ ꜱᴇᴄᴛɪᴏɴꜱ.`,
       getMainKeyboard(),
     );
+    logger.info("MAIN PANEL DELIVERED", { updateId: ctx.update?.update_id });
+    await sendMediaSafe(ctx, "video", ASSET_WELCOME_VIDEO);
   } catch (error) {
     logger.error("MAIN PANEL ERROR", {
       ...getTelegramError(error),
@@ -2095,6 +2105,10 @@ async function handleUserStart(ctx) {
   }
 }
 bot.start(handleUserStart);
+adminBot.start(async (ctx) => {
+  if (!isAdmin(ctx) || ctx.chat?.type !== "private") return;
+  await ctx.reply("FX ADMIN · ONLINE\n/myid · /fxcall · /code");
+});
 //// PAYMENT SUPPORT //
 bot.command("paysupport", async (ctx) => {
   await ctx.reply(
