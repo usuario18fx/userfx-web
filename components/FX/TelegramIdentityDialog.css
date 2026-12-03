@@ -1,0 +1,353 @@
+
+.fx-telegram-dialog-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 10020;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(2,5,12,.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.fx-telegram-dialog {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  width: min(100%, 820px);
+  max-height: min(92dvh, 560px);
+  overflow: hidden;
+  border: 1px solid rgba(63,216,208,.38);
+  border-radius: 7px;
+  background: linear-gradient(155deg, #131c29, #070a11 75%);
+  box-shadow: 0 25px 100px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.06);
+  color: #f1f6ff;
+
+}
+.fx-telegram-dialog,
+.fx-telegram-dialog h2,
+.fx-telegram-dialog p,
+.fx-telegram-dialog label,
+.fx-telegram-dialog a,
+.fx-telegram-dialog button {
+  font-family: "Fredoka", sans-serif;
+  font-stretch: 100%;
+}
+/* Left column: brand */
+.fx-telegram-dialog-aside {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  min-width: 0;
+  padding: clamp(24px, 3.4vw, 38px);
+  overflow: hidden;
+  border-right: 1px solid rgba(63,216,208,.22);
+  background: #08121b url("/wallpaperVideo.png") center / cover no-repeat;
+}
+/* The same asset as the PRO price card, without its billing labels. */
+.fx-telegram-dialog-aside-video {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 48% center;
+  opacity: 1;
+  pointer-events: none;
+}
+.fx-telegram-dialog-aside::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(3,9,22,.52),rgba(1,5,14,.76)),
+    linear-gradient(90deg,rgba(5,15,33,.42),rgba(5,15,33,.08));
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-telegram-dialog-aside-video { 
+  display: none; 
+  }}
+.fx-telegram-dialog-emblem {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 73px;
+  padding: 4px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: #020910;
+  box-shadow: inset 0 0 0 1px #3fd8d038;
+  transform: translate(-20px) translateY(-26px);
+}
+.fx-telegram-dialog-emblem img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 7px;
+}
+.fx-telegram-dialog-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fx-telegram-dialog-brand strong {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+.fx-telegram-dialog-brand span {
+  color: #7fa7b5;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .18em;
+}
+.fx-telegram-dialog-motto {
+  margin: 0;
+  color: #b9c9d6;
+ font-family: "Fredoka", sans-serif !important;
+  font-size: clamp(17px, 1.7vw, 21px);
+  font-style: italic;
+  line-height: 1.35;
+}
+/* Right column: form */
+.fx-telegram-dialog-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: clamp(26px, 4vw, 44px);
+  overflow-y: auto;
+  /* Brick background behind the Telegram form. */
+  background: linear-gradient( #00626242, #002e2e2e);
+  justify-content: flex-start;
+  padding: 22px 20px 24px;
+  }
+.fx-telegram-dialog-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border:2px solid #005e63;
+  border-radius: 4px;
+  background: #00767e3e;
+  color: #f4f6f8;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+.fx-telegram-dialog-close:hover {
+color: #00e5f552;
+background: #00000052;
+border-color: #00e5f552;
+}
+.fx-telegram-dialog-close:focus-visible {
+outline: 2px solid #2c3333; outline-offset: 3px;
+}
+.fx-telegram-dialog-kicker {
+  color: #00d1cd;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .14em;
+}
+.fx-telegram-dialog h2 {
+  margin: 10px 0 8px;
+  font-size: clamp(24px, 3.2vw, 30px);
+  font-weight: 600;
+  letter-spacing: -.01em;
+  line-height: 1.15;
+}
+.fx-telegram-dialog-desc {
+  margin: 0 0 24px;
+  color: #a7b7c7;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.fx-telegram-dialog-form { display: flex;   flex-direction: column; gap: 11px; }
+.fx-telegram-dialog-form label {
+  color: #9db8c8;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .1em;
+}
+.fx-telegram-dialog-identity-panel {
+  padding: 9px;
+  border: 1px solid #2aabee8c;
+  border-radius: 2px;
+  background:radial-gradient(circle at 55% 0%, #00a1f790,transparent 55%),#09131d url("/wallLadrillos.png") center/cover no-repeat;
+}
+.fx-telegram-dialog-identity-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 9px;
+  color: #93d7f1;
+  font-family: "Fredoka", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+.fx-telegram-dialog-identity-head strong {
+  display: inline-flex;
+  padding: 6px 9px;
+  border-radius: 5px;
+  background: #2aabee;
+  color: #04131e;
+  font-size: 10px;
+  letter-spacing: .08em;
+}
+.fx-telegram-dialog-field {
+  display: grid;
+  grid-template-columns: 40px 22px minmax(0,1fr) 115px;
+  gap: 0;
+  align-items: center;
+  min-height: 50px;
+  border: 1px solid rgba(42,171,238,.6);
+  border-radius: 4px;
+  background: rgba(1,8,15,.93);
+}
+.fx-telegram-dialog-field:focus-within {
+border-color: #3fd8d0; box-shadow: 0 0 0 2px rgba(63,216,208,.15); }
+.fx-telegram-dialog-telegram-icon {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 50px;
+  border-right: 1px solid rgba(42,171,238,.45);
+}
+.fx-telegram-dialog-telegram-icon img { width: 23px; height: 23px; object-fit: contain; }
+.fx-telegram-dialog-field span,
+.fx-telegram-dialog-field input { font-family: "Fredoka", sans-serif; }
+.fx-telegram-dialog-at { color: #2aabee; font-size: 19px; font-weight: 700; text-align: center; }
+.fx-telegram-dialog-field input {
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+  padding: 0 5px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #f6f7fa;
+  font-size: 15px;
+  font-weight: 500;
+}
+.fx-telegram-dialog-field input::placeholder { color: #66869c; }
+.fx-telegram-dialog-submit {
+  min-width: 0;
+  height: 40px;
+  margin: 0 5px 0 0;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: linear-gradient(125deg, #35baf5, #1379b8);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  line-height: 1.15;
+  cursor: pointer;
+}
+.fx-telegram-dialog-submit:disabled { opacity: .55; cursor: progress; }
+.fx-telegram-dialog-submit:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.fx-telegram-dialog-error { margin: 0; color: #ff929e; font-size: 12px; font-weight: 500; line-height: 1.5; }
+.fx-telegram-dialog-bot {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: 18px;
+  color: #87c4e8;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* Mobile: stacked columns, brand becomes a top strip */
+@media (max-width: 680px) {
+  .fx-telegram-dialog-aside {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 16px 64px 16px 22px;
+    border-right: 0;
+    border-bottom: 1px solid #3fd8d038;
+  }
+  .fx-telegram-dialog-emblem {
+  width: 45px;
+  height: 56px;
+  border-radius: 5px; 
+  }
+  .fx-telegram-dialog-identity-head { font-size: 9px; }
+  .fx-telegram-dialog-identity-head strong { font-size: 9px;
+  }
+  .fx-telegram-dialog-field { grid-template-columns: 32px 19px minmax(0,1fr) 85px;
+  }
+  .fx-telegram-dialog-submit { font-size: 9px;
+  }
+  .fx-telegram-dialog-field input { font-size: 13px;
+  }
+  .fx-telegram-dialog-telegram-icon { height: 48px;
+  }
+  .fx-telegram-dialog-motto { display: none;
+  }}
+
+/* PROFILE — restore the existing dialog independently of the landing styles.
+   Keep the icon bounded and allow the form to scroll when the keyboard is open. */
+.fx-telegram-dialog-scrim {
+  box-sizing:border-box;
+  z-index:12010;
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.fx-telegram-dialog {
+  box-sizing:border-box;
+  width:min(100%,720px);
+  max-height:min(90dvh,560px);
+  grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);
+  min-width:0;
+  min-height:0;
+}
+.fx-telegram-dialog-aside { min-height:0; }
+.fx-telegram-dialog-emblem { transform:none; flex-shrink:0; }
+.fx-telegram-dialog-main { min-height:0; padding:36px 20px 24px; }
+.fx-telegram-dialog-field { grid-template-columns:36px 20px minmax(0,1fr) 100px; min-width:0; }
+.fx-telegram-dialog-field input { box-sizing:border-box; min-width:0; font-size:16px; }
+.fx-telegram-dialog-telegram-icon { min-width:0; overflow:hidden; }
+.fx-telegram-dialog-telegram-icon img { display:block;width:23px;height:23px;max-width:23px;max-height:23px;object-fit:contain;flex:none; }
+.fx-telegram-dialog-submit { min-height:44px; }
+.fx-telegram-dialog-close { width:44px;height:44px;top:8px;right:8px; }
+@media(max-width:680px) {
+  .fx-telegram-dialog { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); width:min(100%,420px); max-height:calc(100dvh - 32px); }
+  .fx-telegram-dialog-aside { padding:12px 62px 12px 16px; min-height:70px; gap:10px; }
+  .fx-telegram-dialog-emblem { width:48px;height:48px; }
+  .fx-telegram-dialog-main { padding:18px 14px; }
+  .fx-telegram-dialog-desc { margin-bottom:14px; }
+  .fx-telegram-dialog-identity-panel { padding:6px; }
+  .fx-telegram-dialog-field { grid-template-columns:28px 16px minmax(0,1fr) 76px; }
+  .fx-telegram-dialog-submit { font-size:9px; margin-right:3px; padding-inline:4px; }
+  .fx-telegram-dialog-telegram-icon img { width:18px;height:18px;max-width:18px;max-height:18px; }
+}
+@media(max-width:360px) {
+  .fx-telegram-dialog-field { grid-template-columns:28px 16px minmax(0,1fr); }
+  .fx-telegram-dialog-submit { grid-column:1/-1; margin:3px; width:auto; }
+}
+@media(max-height:440px) {
+  .fx-telegram-dialog { max-height:calc(100dvh - 24px); }
+  .fx-telegram-dialog-aside { display:none; }
+  .fx-telegram-dialog { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
+  .fx-telegram-dialog-main { padding-top:45px; }
+}
