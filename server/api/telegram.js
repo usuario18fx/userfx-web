@@ -31,7 +31,7 @@ import { createClient } from "@supabase/supabase-js";
           const WEBHOOK_SECRET = process.env.TELEGRAM_WEBHOOK_SECRET_USER || process.env.TELEGRAM_WEBHOOK_SECRET || "";
           const ADMIN_WEBHOOK_SECRET = process.env.TELEGRAM_WEBHOOK_SECRET_ADMIN || "";
           const REDIS_URL = process.env.REDIS_URL;
-          const ZOOM_URL = process.env.ZOOM_URL;
+          const FX_CALL_URL = process.env.FX_CALL_URL || "";
           const TELEGRAM_CALL_URL = process.env.TELEGRAM_CALL_URL;
           const SMOKELANDIA_GROUP_LINK = process.env.SMOKELANDIA_GROUP_LINK || "https://t.me/SmokelandiaFx_bot";
           const USER_GROUP_LINK = process.env.USER_GROUP_LINK || "https://t.me/+v57jkAGn3DA0NWJh";
@@ -81,6 +81,12 @@ function isVaultPayload(payload) {
   return /^(BSIC|PRX0|VIPX)-/i.test(value);
 }
 async function relayVaultUpdate(update) {
+  // The legacy path now reaches this handler; never relay updates back to it.
+  const target = new URL(VAULT_WEBHOOK_URL);
+  const site = new URL(USERFX_SITE_URL);
+  if (target.origin === site.origin && ["/api/telegram", "/api/telegram/webhook"].includes(target.pathname.replace(/\/$/, ""))) {
+    return false;
+  }
   if (!VAULT_WEBHOOK_URL || !VAULT_WEBHOOK_SECRET) {
     logger.error("VAULT WEBHOOK CONFIGURATION MISSING", {
       urlPresent: Boolean(VAULT_WEBHOOK_URL),
@@ -120,13 +126,16 @@ if (!BOT_TOKEN) {
   throw new Error("BOT_TOKEN is missing");
 }
 if (!ADMIN_BOT_TOKEN) {
-  throw new Error("ADMIN_BOT_TOKEN is missing");
+  logger.warn("ADMIN_BOT_TOKEN missing; administrative bot disabled");
 }
 // ======================================================
 // BOTS
 // ======================================================
 const bot = new Telegraf(BOT_TOKEN);
-const adminBot = new Telegraf(ADMIN_BOT_TOKEN);
+const adminBot = new Telegraf(ADMIN_BOT_TOKEN || "0:disabled");
+if (!ADMIN_BOT_TOKEN) {
+  adminBot.telegram.callApi = async () => { throw new Error("ADMIN_BOT_TOKEN is missing"); };
+}
 function syntheticUsernameForId(id) {
   const value = String(id || "").trim();
   return /^\d{5,20}$/.test(value) ? `id_${value}` : "";
@@ -142,6 +151,15 @@ function visibleSpecialText(value) {
 
 bot.telegram.webhookReply = false;
 adminBot.telegram.webhookReply = false;
+
+// Lightweight delivery check: no database or media dependency.
+for (const [targetBot, role] of [[bot, "USER"], [adminBot, "ADMIN"]]) {
+  targetBot.command("ping", async (ctx) => {
+    if (ctx.chat?.type !== "private" || (role === "ADMIN" && !isAdmin(ctx))) return;
+    await ctx.reply(`FX BOT · ${role} ONLINE`);
+    logger.info("BOT PING REPLIED", { role, updateId: ctx.update?.update_id });
+  });
+}
 
 bot.use(async (ctx, next) => {
   if (ctx.chat?.type === "private" && ctx.from?.id) {
@@ -413,6 +431,7 @@ async function validateBotTokens() {
       message: error?.message || null,
     });
   }
+  if (!ADMIN_BOT_TOKEN) return;
   try {
     const adminMe = await adminBot.telegram.getMe();
     logger.info("ADMIN BOT TOKEN OK", {
@@ -434,14 +453,12 @@ void validateBotTokens();
 // ======================================================
 const requiredEnv = {
   BOT_TOKEN,
-  ADMIN_BOT_TOKEN,
   ADMIN_CHAT_ID,
   ADMIN_USER_ID,
   WEBHOOK_SECRET,
   ADMIN_WEBHOOK_SECRET,
   REDIS_URL,
-  ZOOM_URL,
-  TELEGRAM_CALL_URL,
+
 };
 const missingEnv = Object.entries(requiredEnv)
   .filter(([, value]) => !value)
@@ -738,7 +755,8 @@ const BTN_BASIC = "🌹 ʙᴀꜱɪᴄ";
 const BTN_PRO = "🔥 ᴘʀᴏ";
 const BTN_CHANNELS = "ᴄʜᴀɴɴᴇʟꜱ";
 const BTN_REFRESH = "↻ ʀᴇꜰʀᴇꜱʜ";
-const BTN_ZOOM = "🟦 ᴢᴏᴏᴍ";
+const BTN_FX_CALL = "📹 FX-CALL";
+const LEGACY_ZOOM_BUTTON = "🟦 ᴢᴏᴏᴍ";
 const BTN_TELEGRAM = "💬 ᴛᴇʟᴇɢʀᴀᴍ";
 const BTN_CANCEL = "✖ ᴄᴀɴᴄᴇʟ";
 const BTN_BACK_MENU = "↽ ʙᴀᴄᴋ";
@@ -1259,14 +1277,14 @@ function getPendingPhotoKeyboard() {
   return Markup.keyboard([[BTN_PENDING_REQUEST], [BTN_CANCEL]]).resize();
 }
 function getApprovedVideocallKeyboard() {
-  return Markup.keyboard([[BTN_ZOOM, BTN_TELEGRAM], [BTN_BACK_MENU]]).resize();
+  return Markup.keyboard([[BTN_FX_CALL, ...(TELEGRAM_CALL_URL ? [BTN_TELEGRAM] : [])], [BTN_BACK_MENU]]).resize();
 }
 function getVideocallInlineKeyboard() {
   return {
     inline_keyboard: [
       [
-        { text: BTN_ZOOM, url: ZOOM_URL },
-        { text: BTN_TELEGRAM, url: TELEGRAM_CALL_URL },
+        { text: BTN_FX_CALL, callback_data: "fxcall_join" },
+        ...(TELEGRAM_CALL_URL ? [{ text: BTN_TELEGRAM, url: TELEGRAM_CALL_URL }] : []),
       ],],};}
 function getStarsVipKeyboard() {
   return Markup.inlineKeyboard([[Markup.button.callback(`| ✪ ${VIP_STARS_PRICE} |`, "pay_vip_stars")]]);
@@ -1417,13 +1435,14 @@ async function getAccessState(userId) {
 async function sendMainPanel(ctx) {
   try {
     await typing(ctx);
-    await sendMediaSafe(ctx, "ᴠɪᴅᴇᴏ", ASSET_WELCOME_VIDEO);
     await ctx.reply(
       `𓂅 Ŧҳ🜲 |ᴇxᴄʟᴜꜱɪᴠᴇ ꜱᴘᴀᴄᴇ|
 ᴘʀᴇᴍɪᴜᴍ ᴀᴄᴄᴇꜱꜱ ᴘᴀɴᴇʟ.
 ᴜꜱᴇ ᴛʜᴇ ʙᴜᴛᴛᴏɴꜱ ʙᴇʟᴏᴡ ᴛᴏ ɴᴀᴠɪɢᴀᴛᴇ ᴏᴜʀ ᴘʀɪᴠᴀᴛᴇ ꜱᴇᴄᴛɪᴏɴꜱ.`,
       getMainKeyboard(),
     );
+    logger.info("MAIN PANEL DELIVERED", { updateId: ctx.update?.update_id });
+    await sendMediaSafe(ctx, "video", ASSET_WELCOME_VIDEO);
   } catch (error) {
     logger.error("MAIN PANEL ERROR", {
       ...getTelegramError(error),
@@ -2086,6 +2105,10 @@ async function handleUserStart(ctx) {
   }
 }
 bot.start(handleUserStart);
+adminBot.start(async (ctx) => {
+  if (!isAdmin(ctx) || ctx.chat?.type !== "private") return;
+  await ctx.reply("FX ADMIN · ONLINE\n/myid · /fxcall · /code");
+});
 //// PAYMENT SUPPORT //
 bot.command("paysupport", async (ctx) => {
   await ctx.reply(
@@ -2198,7 +2221,7 @@ Item: ${mediaCount}`,
       const keyboard = Markup.inlineKeyboard([
         [Markup.button.callback("💬 ʀᴇᴘʟʏ ᴏᴘᴛɪᴏɴꜱ", "admin_message_to:" + userId)],
         [Markup.button.callback("ᴘᴀʏ ✪𝟭𝟯𝟬 ꜱᴛᴀʀꜱ", `approve_stars_${userId}`)],
-        [Markup.button.callback("ꜱᴇɴᴅ ᴢᴏᴏᴍ + ᴛᴇʟᴇɢʀᴀᴍ", `approve_call_${userId}`)],
+        [Markup.button.callback("ꜱᴇɴᴅ FX-CALL", `approve_call_${userId}`)],
         [Markup.button.callback("✘ ʀᴇᴊᴇᴄᴛ", `reject_video_${userId}`)],
       ]);
       await adminBot.telegram.sendMessage(ADMIN_CHAT_ID, "ᴄʜᴏᴏꜱᴇ ᴡʜᴇɴ ʏᴏᴜ'ʀᴇ ʀᴇᴀᴅʏ:", { reply_markup: keyboard.reply_markup });
@@ -2340,14 +2363,12 @@ bot.on("text", async (ctx, next) => {
     if (text === BTN_BACK_MENU) {
       return await sendMainPanel(ctx);
     }
-    // // ZOOM //
-    if (text === BTN_ZOOM) {
-      return await ctx.reply("📞ᴢᴏᴏᴍ ᴠɪᴅᴇᴏᴄᴀʟʟ", {
-        reply_markup: { inline_keyboard: [[{ text: "📹 ᴜɴɪʀꜱᴇ ᴀ ᴢᴏᴏᴍ", url: ZOOM_URL }]] },
-      });
+    if (text === BTN_FX_CALL || text === LEGACY_ZOOM_BUTTON) {
+      return await sendFxCallInvite(ctx);
     }
     //// TELEGRAM CALL //
     if (text === BTN_TELEGRAM) {
+      if (!TELEGRAM_CALL_URL) return ctx.reply("Telegram call unavailable. Use FX-CALL.");
       return await ctx.reply("💬ᴛᴇʟᴇɢʀᴀᴍ ᴠɪᴅᴇᴏᴄᴀʟʟ", {
         reply_markup: {
           inline_keyboard: [[{ text: "📹ɪɴɪᴄɪᴀʀ ᴠɪᴅᴇᴏᴄᴀʟʟ", url: TELEGRAM_CALL_URL }]],
@@ -3528,6 +3549,38 @@ for (const targetBot of [bot, adminBot]) {
   targetBot.action(/^manual_notify:((?:SPCL|BSIC|PRX0|VIPX)-[A-HJ-NP-Z2-9]{4})$/, handleManualNotice);
 }
 
+//// FX-CALL PRIVATE INVITATIONS //
+async function sendFxCallInvite(ctx) {
+  if (ctx.chat?.type !== "private") return;
+  const pending = await getVideoRequest(String(ctx.from?.id || ""));
+  if (!pending || ![REQUEST_STATUS.APPROVED, REQUEST_STATUS.PAID].includes(pending.status)) {
+    return ctx.reply("Your private call must be approved first.");
+  }
+  if (!pending.fxCallInvite) return ctx.reply("Your host will send a private FX-CALL invitation.");
+  return ctx.reply("PRIVATE FX-CALL", Markup.inlineKeyboard([[Markup.button.url("JOIN FX-CALL", pending.fxCallInvite)]]));
+}
+bot.action("fxcall_join", async (ctx) => {
+  await ctx.answerCbQuery();
+  return sendFxCallInvite(ctx);
+});
+adminBot.command("fxcall", async (ctx) => {
+  if (!isAdmin(ctx) || ctx.chat?.type !== "private") return;
+  const userId = getCommandArg(ctx, 0);
+  const raw = getCommandArg(ctx, 1);
+  if (!/^\d{5,20}$/.test(userId) || !raw) return ctx.reply("Usage: /fxcall TELEGRAM_ID PRIVATE_INVITE_URL");
+  let url;
+  try {
+    url = new URL(raw);
+    if (url.protocol !== "https:" || url.origin !== new URL(FX_CALL_URL).origin || url.username || url.password || !/^\/room\/[A-Za-z0-9_-]+\/?$/.test(url.pathname) || url.search || url.hash) throw new Error("Invalid");
+  } catch {
+    return ctx.reply("Invalid FX-CALL invite or FX_CALL_URL not configured.");
+  }
+  const pending = await getVideoRequest(userId);
+  if (!pending || ![REQUEST_STATUS.APPROVED, REQUEST_STATUS.PAID].includes(pending.status)) return ctx.reply("Approve the private call first.");
+  if (!(await setVideoRequest(userId, { ...pending, fxCallInvite: url.href }))) return ctx.reply("Could not save the invitation.");
+  await bot.telegram.sendMessage(userId, "YOUR PRIVATE FX-CALL INVITATION", Markup.inlineKeyboard([[Markup.button.url("JOIN FX-CALL", url.href)]]));
+  return ctx.reply("Invitation delivered. Edit its expiration or revoke it in FX-CALL.");
+});
 //// ADMIN CODE LOOKUP //
 adminBot.command("code", async (ctx) => {
   if (!isAdmin(ctx)) {
@@ -3664,8 +3717,16 @@ export default async function handler(req, res) {
     isAdmin: isAdminWebhookRoute,
     requestedBot: requestedBot || null,
   });
-  if (!isAdminWebhookRoute && !isUserWebhookRoute) {
-    logger.warn("TELEGRAM WEBHOOK UNAUTHORIZED");
+  // An explicitly addressed webhook must authenticate for that same bot.
+  // Never dispatch a user update through the administrative bot (or vice versa).
+  const roleMismatch = requestedBot !== "" && (
+    (requestedBot !== "user" && requestedBot !== "admin") ||
+    (requestedBot === "user" && !isUserWebhookRoute) ||
+    (requestedBot === "admin" && !isAdminWebhookRoute)
+  );
+  const ambiguousSecret = userSecret.length > 0 && adminSecret.length > 0 && secureCompare(userSecret, adminSecret);
+  if (roleMismatch || ambiguousSecret || (!isAdminWebhookRoute && !isUserWebhookRoute)) {
+    logger.warn("TELEGRAM WEBHOOK UNAUTHORIZED", { requestedBot: requestedBot || null, roleMismatch, ambiguousSecret });
     return res.status(401).json({ ok: false, error: "unauthorized" });
   }
   //// BODY //
@@ -3710,7 +3771,7 @@ export default async function handler(req, res) {
     updateId: update.update_id ?? null,
     hasMessage: Boolean(update.message),
     hasText: Boolean(update.message?.text),
-    messageText: update.message?.text?.slice(0, 100) || null,
+    // Never log message bodies containing private invitation URLs.
     messageType: Object.keys(update.message || {}).find((k) => ["text", "photo", "video", "document", "sticker", "animation", "voice", "video_note", "location", "contact", "poll"].includes(k)) || "other",
     hasCallback: Boolean(update.callback_query),
     hasPhoto: Boolean(update.message?.photo),
@@ -3719,6 +3780,7 @@ export default async function handler(req, res) {
   //// DISPATCH //
   try {
     if (isAdminWebhookRoute) {
+      if (!ADMIN_BOT_TOKEN) return res.status(503).json({ ok: false, error: "admin_bot_unconfigured" });
       await adminBot.handleUpdate(update);
       return res.status(200).json({ ok: true, bot: "admin" });
     }
