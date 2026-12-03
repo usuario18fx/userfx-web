@@ -14,7 +14,7 @@ import { FX } from "@/lib/assets";
 import { NAV, ENTER_URL } from "@/lib/content";
 import { EASE } from "@/lib/motion";
 import { AdminModeSwitch, useAdminMode } from "@/components/PrivateRoom/PR-AdminMode";
-import { acquireScrollLock, sectionTop, travelToPosition } from "./Motion";
+import { acquireScrollLock, sectionTop, jumpToPosition } from "./Motion";
 import FxChat from "./FxChat";
 import FXHoverText from "./FXHoverText";
 
@@ -24,6 +24,11 @@ export function useMenu() {
 }
 export function MenuProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const closeMenu = () => setOpen(false);
+    window.addEventListener("fx:close-menu", closeMenu);
+    return () => window.removeEventListener("fx:close-menu", closeMenu);
+  }, []);
   useEffect(() => {
     if (!open) return;
     const release = acquireScrollLock();
@@ -96,12 +101,12 @@ export function StickyHeader({ active, onOpenTelegram }: { active: string; onOpe
   return (
                 <AnimatePresence>
                  {!open && (
-                <motion.header initial={{ y: "-100%" }} animate={{ y: 0 }} exit={{ y: "-100%" }} transition={{ duration: 0.5, ease: EASE }} className="fixed inset-x-0 top-0 z-40 border-b border-ink/10 bg-sky/85 backdrop-blur-xl">
+                <motion.header initial={{ y: "-100%" }} animate={{ y: 0 }} exit={{ y: "-100%" }} transition={{ duration: 0.5, ease: EASE }} className="fx-site-header fixed inset-x-0 top-0 z-40 border-b border-ink/10 bg-sky/85 backdrop-blur-xl">
                 <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between px-6 md:px-10">
                 <Brand />
                 <nav aria-label="Main navigation" className="hidden items-center gap-10 md:flex">
                   {NAV.map((item) => (
-                <a key={item.id} href={`#${item.id}`} aria-current={active === item.id ? "page" : undefined} className={`group relative py-1 font-display text-xs transition-all duration-300 hover:opacity-100 ${active === item.id ? "text-gold opacity-100" : "opacity-40"}`}>
+                <a key={item.id} href={`#${item.id}`} onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; const target = document.getElementById(item.id); if (!target) return; event.preventDefault(); jumpToPosition(item.id === "home" ? 0 : sectionTop(target)); }} aria-current={active === item.id ? "page" : undefined} className={`group relative py-1 font-display text-xs transition-all duration-300 hover:opacity-100 ${active === item.id ? "text-gold opacity-100" : "opacity-40"}`}>
                   <FXHoverText>{item.label}</FXHoverText>
                 <span aria-hidden="true" className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-gold transition-transform duration-300 ease-out group-hover:scale-x-100 ${active === item.id ? "scale-x-100" : "scale-x-0"}`}/>
                 </a>
@@ -161,7 +166,7 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
     const frame = requestAnimationFrame(() => {
       pendingSection.current = null;
       const target = document.getElementById(id);
-      if (target) travelToPosition(sectionTop(target));
+      if (target) jumpToPosition(id === "home" ? 0 : sectionTop(target));
     });
     return () => cancelAnimationFrame(frame);
   }, [open]);
@@ -178,7 +183,7 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
     close();
   };
   return (
-    <AnimatePresence>
+    <>
       {open && (
         <motion.div ref={ref} role="dialog" aria-modal="true" aria-label="Site menu" id="site-menu" onClick={onMenuLink} data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch className="fx-menu-scroll fixed inset-0 z-[90] flex h-[100dvh] flex-col overflow-y-auto overscroll-y-contain bg-sky/98 px-6 backdrop-blur-2xl md:px-10" variants={panel} initial="hidden" animate="show" exit="exit" onKeyDown={(e) => { if (e.key !== "Tab") return; const nodes = Array.from( ref.current?.querySelectorAll<HTMLElement>("a[href],button:not([disabled])") ?? [], ); const first = nodes[0], last = nodes.at(-1); if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); } }}>
           <div className="mx-auto flex h-16 min-h-16 w-full max-w-[1440px] items-center justify-between gap-3">
@@ -215,6 +220,6 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
         </div> : null}
         </motion.div>
         )}
-        </AnimatePresence>
+        </>
   );
 }

@@ -265,3 +265,9 @@ html[data-fx-scroll-locked="true"] { overflow:hidden; overscroll-behavior-y:none
 #site-menu.fx-menu-scroll { min-height:0; max-height:100dvh; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; }
 #site-menu.fx-menu-scroll > * { flex-shrink:0; }
 .fx-telegram-dialog { overscroll-behavior-y:contain; touch-action:pan-y; -webkit-overflow-scrolling:touch; }
+
+/* Landing scroll is governed by live dialogs rather than stale lock attributes. */
+html[data-fx-scroll-locked="true"]:has(.fx-landing):not(:has(#site-menu,.fx-telegram-dialog-scrim,.fx-landing-access-modal)) { overflow:visible; overscroll-behavior-y:auto; }
+body[data-locked="true"]:has(.fx-landing):not(:has(#site-menu,.fx-telegram-dialog-scrim,.fx-landing-access-modal)) { overflow:visible; }
+.fx-site-header { z-index:80; pointer-events:auto; }
+#site-menu.fx-menu-scroll { z-index:90; }

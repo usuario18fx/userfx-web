@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import dynamic from "next/dynamic";
 import { MenuOverlay, MenuProvider, StickyHeader, useActiveSection } from "./Chrome";
-import { SmoothScroll, acquireScrollLock } from "./Motion";
+import { SmoothScroll, acquireScrollLock, jumpToPosition } from "./Motion";
 import ScrollStops from "./ScrollStops";
 import ScrollStory from "./ScrollStory";
 import CrownPlayground from "./CrownPlayground";
@@ -335,12 +335,12 @@ font-weight:650;
 .fx-footer-reveal {
   position: relative;
   z-index: 0;
-  height: calc(182px + 68svh);
-  min-height: 540px;
+  height: auto;
+  min-height: 0;
   width: 100%;
 }
 .fx-footer-bar {
-  position: fixed;
+  position: relative;
   inset-inline: 0;
   bottom: 0;
   z-index: 0;
@@ -355,10 +355,10 @@ font-weight:650;
   background: #020c0b;
   color: #f2eee2;
   box-shadow: 0 -20px 38px rgba(0, 0, 0, .16);
-  transform: translate3d(0, 102%, 0);
-  visibility: hidden;
-  pointer-events: none;
-  will-change: transform;
+  transform: none;
+  visibility: visible;
+  pointer-events: auto;
+  will-change: auto;
   backface-visibility: hidden;
 }
 .fx-footer-bar-actions {
@@ -1056,6 +1056,8 @@ const FOOTER_EXPERIMENTS = [
 ] as const;
 function FooterExperiment({ item }: { item: (typeof FOOTER_EXPERIMENTS)[number] }) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const backgroundRef = useRef<HTMLVideoElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
   const requestedRef = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -1084,18 +1086,31 @@ function FooterExperiment({ item }: { item: (typeof FOOTER_EXPERIMENTS)[number] 
     try { video.currentTime = 0; } catch {}
     }setPlaying(false);
   };
-  const PLAN_HOVER_VIDEOS = {
-  telegram: "/assets/FX-Y24V01.mp4",
-} as const;
+  useEffect(() => {
+    const element = previewRef.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || document.hidden) {
+        requestedRef.current = false;
+        videoRef.current?.pause();
+        backgroundRef.current?.pause();
+        setPlaying(false);
+      } else if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        void backgroundRef.current?.play().catch(() => {});
+      }
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   return (
-    <div className="fx-footer-experiment" role="button" tabIndex={0} aria-label={`Preview ${item.title}`} onMouseEnter={start} onMouseLeave={stop} onFocus={start} onBlur={stop} onClick={()=> playing ? stop() : start()} onKeyDown={(event) => {
+    <div ref={previewRef} className="fx-footer-experiment" role="button" tabIndex={0} aria-label={`Preview ${item.title}`} onMouseEnter={start} onMouseLeave={stop} onFocus={start} onBlur={stop} onClick={()=> playing ? stop() : start()} onKeyDown={(event) => {
     if (event.key === "Enter" || event.key === " ") { event.preventDefault();playing 
     ? stop() 
     : start();
     }}}>
     <img className="fx-footer-experiment-poster" src={item.poster} alt={item.title} loading="lazy" style={{ opacity: playing ? 0 : 1, transition: "opacity .25s ease" }}/>
     {backgroundVideo && (
-    <video className="fx-footer-experiment-default-video" src={backgroundVideo} poster={item.poster} autoPlay muted loop playsInline preload="auto" aria-hidden="true" onError={() => setBackgroundFailed(true)} style={{ opacity: backgroundFailed ? 0 : 1 }}/>
+    <video ref={backgroundRef} className="fx-footer-experiment-default-video" src={backgroundVideo} poster={item.poster} muted loop playsInline preload="none" aria-hidden="true" onError={() => setBackgroundFailed(true)} style={{ opacity: backgroundFailed ? 0 : 1 }}/>
     )}
     <video ref={videoRef} className="fx-footer-experiment-video" src={item.video} muted loop playsInline preload="metadata" aria-hidden="true" onCanPlay={() => { if (requestedRef.current && videoRef.current?.paused) { void videoRef.current.play().catch(() => {}); } }} onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => { requestedRef.current = false; setFailed(true); setPlaying(false); console.warn("[USER FX] Experiment video failed:", item.video); }} style={{ opacity: playing && !failed ? 1 : 0, transition: "opacity .25s ease" }} />
     <span className="fx-footer-experiment-index">
@@ -1115,8 +1130,6 @@ function FooterExperiment({ item }: { item: (typeof FOOTER_EXPERIMENTS)[number] 
     );
     }
 function FooterBar() {
-  const revealRef = useRef<HTMLDivElement>(null);
-  const footerRef = useRef<HTMLElement>(null);
   const [ratingOpen, setRatingOpen] = useState(false);
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
@@ -1127,49 +1140,10 @@ function FooterBar() {
       if (Number.isInteger(stored) && stored >= 1 && stored <= 5) setRating(stored);
     } catch {
     }
-    const stage = revealRef.current;
-    const footer = footerRef.current;
-    if (!stage || !footer) return;
-    let travel = 1;
-    let frame = 0;
-    const measure = () => {
-      const footerHeight = footer.getBoundingClientRect().height;
-      travel = Math.max(360, Math.round(window.innerHeight * 0.68));
-      stage.style.height = `${Math.ceil(footerHeight + travel)}px`;
-      update();
-    };
-    const update = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        frame = 0;
-        const top = stage.getBoundingClientRect().top;
-        const raw = Math.max(0, Math.min(1, (window.innerHeight - top) / travel));
-        // Ease-out gives the final part of the reveal a visible braking effect.
-        const eased = 1 - Math.pow(1 - raw, 3);
-        footer.style.transform = `translate3d(0, ${((1 - eased) * 102).toFixed(3)}%, 0)`;
-        footer.style.pointerEvents = raw > 0.9 ? "auto" : "none";
-        footer.style.visibility = raw <= 0 ? "hidden" : "visible";
-    });
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(footer); window.addEventListener("resize", measure, { passive: true });
-      window.addEventListener("scroll", update, { passive: true });
-    measure();
-    return () => { observer.disconnect();
-      window.removeEventListener("resize", measure);
-      window.removeEventListener("scroll", update);
-    if (frame) 
-      window.cancelAnimationFrame(frame);
-  };
   }, []);
   function backToBeginning() {
     setRatingOpen(false);
-    const beginning = document.getElementById("home");
-    if (beginning) {
-      beginning.scrollIntoView({ behavior: "smooth", block: "start" });
-      return;
-  }
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    jumpToPosition(0);
   }
   function selectRating(value: number) {
     setRating(value);
@@ -1179,8 +1153,8 @@ function FooterBar() {
 // Rating remains available for this session.
   }}
   return (
-      <div className="fx-footer-reveal" ref={revealRef}>
-      <footer ref={footerRef} className="fx-footer-bar" aria-label="USER FX footer">
+      <div className="fx-footer-reveal">
+      <footer className="fx-footer-bar" aria-label="USER FX footer">
       <section className="fx-footer-experiments" aria-label="USER FX experiments">
       <div className="fx-footer-experiments-heading">
       <strong>
@@ -1489,6 +1463,7 @@ export default function Landing() {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       event.stopPropagation();
+      window.dispatchEvent(new Event("fx:close-menu"));
       setAccessOpen(true);
     };
     document.addEventListener("click", onAccessClick, true);

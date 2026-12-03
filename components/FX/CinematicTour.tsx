@@ -1554,7 +1554,9 @@ export default function CinematicTour({
     let lastTvDraw = -Infinity;
     if (screenMode !== "videocall") onModeChangeRef.current?.(screenMode);
 
+    let sceneOnScreen = true;
     retryTvPlayback = () => {
+      if (!sceneOnScreen || document.hidden) return;
       for (const video of Object.values(tvVideos)) {
         blockedTvPlayback.delete(video);
         if (video.paused) playTv(video, true);
@@ -1562,7 +1564,7 @@ export default function CinematicTour({
       for (const video of Object.values(laptopVideos)) if (video.paused) void video.play().catch(() => {});
     };
     const resumeTvOnGesture = () => {
-      retryTvPlayback();
+      if (sceneOnScreen && !document.hidden) retryTvPlayback();
     };
     window.addEventListener("pointerdown", resumeTvOnGesture, { signal: abort.signal });
     window.addEventListener("keydown", resumeTvOnGesture, { signal: abort.signal });
@@ -1976,6 +1978,7 @@ export default function CinematicTour({
     let idleVideoOnly = false;
     const tick = (now: number) => {
       raf = 0;
+      if (!sceneOnScreen || document.hidden) return;
       if (idleVideoOnly && now - lastRenderAt < TUNING.idleFrameMs) {
         raf = requestAnimationFrame(tick);
         return;
@@ -2183,10 +2186,25 @@ export default function CinematicTour({
       }
     };
     const wake = () => {
-      if (raf) return;
+      if (raf || !sceneOnScreen || document.hidden) return;
       last = performance.now();
       raf = requestAnimationFrame(tick);
     };
+    const updateSceneVisibility = (visible: boolean) => {
+      sceneOnScreen = visible;
+      const playing = visible && !document.hidden;
+      if (!playing) {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+        for (const video of [...Object.values(tvVideos), ...Object.values(laptopVideos)]) video.pause();
+        return;
+      }
+      retryTvPlayback();
+      wake();
+    };
+    const sceneVisibility = new IntersectionObserver(([entry]) => updateSceneVisibility(entry.isIntersecting));
+    sceneVisibility.observe(el);
+    document.addEventListener("visibilitychange", () => updateSceneVisibility(sceneOnScreen), { signal: abort.signal });
     wakeRender.current = wake;
     wake();
     // Expone los contenedores a React para montar la interfaz con portales.
@@ -2204,6 +2222,7 @@ export default function CinematicTour({
       document.documentElement.removeEventListener("mouseleave", onDocLeave);
       laptopFocusRef.current = false;
       hostObserver.disconnect();
+      sceneVisibility.disconnect();
       if (cssRenderer.domElement.parentNode === el) el.removeChild(cssRenderer.domElement);
       renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
       renderer.domElement.removeEventListener("webglcontextrestored", onContextRestored);

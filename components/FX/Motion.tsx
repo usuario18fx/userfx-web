@@ -69,7 +69,7 @@ export function travelToPosition(top: number, _duration = 1.5) {
   window.scrollTo({ top: limitTop(top), behavior: "smooth" });
 }
 export function sectionTop(target: HTMLElement) {
-  const header = document.querySelector("header.fixed");
+  const header = document.querySelector(".fx-site-header");
   const offset = header?.getBoundingClientRect().height || 64;
   return target.getBoundingClientRect().top + window.scrollY - offset;
 }
@@ -82,7 +82,7 @@ export function SmoothScroll() {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
       const node = event.target;
       if (!(node instanceof Element)) return;
-      if (node.closest('[role="dialog"]') || scrollLocks.size) return;
+      if (node.closest('[role="dialog"]')) return;
       const link = node.closest('a[href^="#"]');
       const href = link?.getAttribute("href");
       if (!href || href === "#" || href.startsWith("#/")) return;
@@ -91,7 +91,7 @@ export function SmoothScroll() {
       const target = document.getElementById(id);
       if (!target) return;
       event.preventDefault();
-      travelToPosition(sectionTop(target));
+      jumpToPosition(id === "home" ? 0 : sectionTop(target));
     };
     document.addEventListener("click", click);
     return () => {

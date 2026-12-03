@@ -1050,3 +1050,6 @@
     animation-delay: 0ms !important;
   }
 }
+
+/* The fading loader is decorative once its final fade begins. */
+.fx-scene-loader.is-leaving { pointer-events:none; touch-action:pan-y; }
