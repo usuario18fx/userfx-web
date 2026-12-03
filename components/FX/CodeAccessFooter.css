@@ -237,7 +237,7 @@
   background:
     url("/assets/fx-call-metal/blue-top.png") center top / 100% var(--fx-panel-top) no-repeat,
     url("/assets/fx-call-metal/blue-bottom.png") center bottom / 100% var(--fx-panel-bottom) no-repeat,
-    url("/assets/fx-call-metal/blue-middle.png") center / 100% calc(100% - var(--fx-panel-top) - var(--fx-panel-bottom) + 2px) no-repeat;
+    url("/assets/fx-call-metal/blue-middle.png") center top calc(var(--fx-panel-top) - 1px) / 100% calc(100% - var(--fx-panel-top) - var(--fx-panel-bottom) + 2px) no-repeat;
   box-shadow:none;
   color:var(--fx-ink);
   font-family:var(--fx-text);
