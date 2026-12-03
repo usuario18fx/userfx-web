@@ -3754,3 +3754,66 @@
 @media(max-width:350px) {
   .pvr-direct-card.pvr-inline-code .pvr-direct-code-line { grid-template-columns:1fr!important; }
 }
+
+/* Royal blue / champagne gold: inline code entry only, preserve plan artwork. */
+.fx-code-access-panel .pvr-direct-card.pvr-inline-code .pvr-direct-form {
+  width:min(100%,480px)!important; max-width:480px!important;
+  padding:8px!important; border-radius:6px!important; border:1px solid #a68b565c!important;
+  background:linear-gradient(145deg,#132a45,#080f1e 65%,#11243a)!important;
+  box-shadow:inset 0 1px 0 #e8cf9630,0 4px 12px #0006!important;
+}
+.fx-code-access-panel .pvr-inline-code .pvr-direct-code-line {
+  grid-template-columns:minmax(0,1fr) 78px!important; gap:6px!important;
+}
+.fx-code-access-panel .pvr-inline-code .pvr-direct-inputs {
+  grid-template-columns:minmax(84px,1fr) 8px minmax(58px,1fr)!important; gap:4px!important;
+}
+.fx-code-access-panel .pvr-inline-code .pvr-direct-prefix,
+.fx-code-access-panel .pvr-inline-code .pvr-direct-inputs input,
+.fx-code-access-panel .pvr-inline-code .pvr-direct-code-enter {
+  height:44px!important; min-height:44px!important; border-radius:5px!important;
+}
+.fx-code-access-panel .pvr-inline-code .pvr-plan-prefix-art:is([data-plan-prefix="BSIC"],[data-plan-prefix="PRX0"],[data-plan-prefix="VIPX"]) {
+  border-color:#bf9e64!important;
+}
+.fx-code-access-panel .pvr-inline-code .pvr-prefix-label strong {
+  font:700 13px/1 var(--fx-access-display)!important; color:#f4e2b5!important; letter-spacing:.08em;
+}
+.fx-code-access-panel .pvr-inline-code .pvr-prefix-label small {
+  font:600 8px/1 var(--fx-access-sans)!important; color:#c0d6ed!important;
+}
+.fx-code-access-panel .pvr-inline-code .pvr-direct-prefix i {
+  border-right-color:#e4c68c!important; border-bottom-color:#e4c68c!important;
+}
+.fx-code-access-panel .pvr-inline-code .pvr-direct-inputs input {
+  border-color:#617d9c!important; background:linear-gradient(180deg,#050c19,#14253c)!important;
+  font:600 16px/1 var(--fx-access-sans)!important; letter-spacing:.17em!important;
+}
+.fx-code-access-panel .pvr-inline-code .pvr-direct-inputs input:focus {
+  border-color:#e4c68c!important; box-shadow:0 0 0 1px #e4c68c,inset 0 2px 7px #0008!important;
+}
+.fx-code-access-panel .pvr-inline-code .pvr-direct-code-enter,
+.fx-code-access-panel .pvr-inline-code .pvr-direct-code-enter.is-on {
+  background:linear-gradient(155deg,#d5b77b,#91703b 48%,#d8ba80)!important;
+  color:#101d31!important; -webkit-text-fill-color:#101d31!important;
+  border:1px solid #c3a46a!important; border-radius:5px!important;
+  font:700 11px/1.2 var(--fx-access-sans)!important;
+  box-shadow:inset 0 1px 0 #fff2cd88,0 3px 9px #0006!important;
+}
+.fx-code-access-panel .pvr-inline-code .pvr-direct-code-enter.is-on {
+  background:linear-gradient(155deg,#f0d69b,#b18c49 48%,#e6c889)!important;
+  box-shadow:inset 0 1px 0 #fff2cd88,0 0 10px #b9975b55!important;
+}
+.fx-code-access-panel .pvr-inline-code .pvr-direct-code-enter:disabled { opacity:.55!important; }
+.fx-code-access-panel .pvr-inline-code .pvr-direct-prefix-menu {
+  border-color:#b89b64!important; border-radius:6px!important; background:#081326!important;
+}
+.fx-code-access-panel .pvr-inline-code .pvr-direct-attempts { font-family:var(--fx-access-sans)!important; color:#a6b9cd!important; margin-top:7px!important; }
+@media(max-width:560px) {
+  .fx-code-access-panel .pvr-inline-code .pvr-direct-code-line { grid-template-columns:minmax(0,1fr) 62px!important; gap:4px!important; }
+  .fx-code-access-panel .pvr-inline-code .pvr-direct-inputs { grid-template-columns:minmax(75px,1fr) 6px minmax(45px,1fr)!important; gap:3px!important; }
+  .fx-code-access-panel .pvr-inline-code .pvr-prefix-label strong { font-size:12px!important; }
+}
+@media(max-width:350px) {
+  .fx-code-access-panel .pvr-inline-code .pvr-direct-code-line { grid-template-columns:1fr!important; }
+}
