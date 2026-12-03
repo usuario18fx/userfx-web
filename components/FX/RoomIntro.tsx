@@ -107,11 +107,6 @@ export default function RoomIntro({ onSceneReady }: { onSceneReady?: () => void 
   const lastProgress = useRef(0);
   const [unlocked, setUnlocked] = useState(0);
   const unlockedRef = useRef(0);
-  const [hintOn, setHintOn] = useState(false);
-  const [shake, setShake] = useState(false);
-  const hintTimer = useRef(0);
-  const shakeTimer = useRef(0);
-  const lastShake = useRef(0);
   const { scrollYProgress } = useScroll({
     target: section,
     offset: ["start start", "end end"],
@@ -154,7 +149,6 @@ export default function RoomIntro({ onSceneReady }: { onSceneReady?: () => void 
     if (next === unlockedRef.current) return;
     unlockedRef.current = next;
     setUnlocked(next);
-    setHintOn(false);
     try {
       window.sessionStorage.setItem(UNLOCK_KEY, String(next));
     } catch {
@@ -169,48 +163,8 @@ export default function RoomIntro({ onSceneReady }: { onSceneReady?: () => void 
       }} catch {
 /* ignore */
     }}, []);
-  const nudge = useCallback(() => {
-    setHintOn(true);
-    window.clearTimeout(hintTimer.current);
-    hintTimer.current = window.setTimeout(() => setHintOn(false), 2600);
-    const now = performance.now();
-    if (now - lastShake.current > 700) {
-      lastShake.current = now;
-      setShake(true);
-      window.clearTimeout(shakeTimer.current);
-      shakeTimer.current = window.setTimeout(() => setShake(false), 480);
-    }}, []);
-  useEffect(
-    () => () => {
-      window.clearTimeout(hintTimer.current);
-      window.clearTimeout(shakeTimer.current);
-    },[],);
-  // Bloqueo de scroll
-  useEffect(() => {
-    const read = () => {
-    const el = section.current;
-      if (!el) return null;
-    const r = el.getBoundingClientRect();
-    const range = el.offsetHeight - window.innerHeight;
-      if (range <= 0) return null;
-      return { r, range, p: -r.top / range };
-    };
-    const onWheel = (e: WheelEvent) => {
-      if (e.deltaY <= 0 || e.ctrlKey) return;
-      const s = read();
-      if (!s || s.r.top > 0) return;
-      const currentBlock = BLOCKS[Math.max(0, Math.floor((stepAt(s.p).index - 3) / 4))];
-      if (
-        currentBlock &&
-        s.p >= STOPS[currentBlock.lock] - 0.0015 &&
-        unlockedRef.current <= currentBlock.number - 1
-      ) {
-        e.preventDefault();
-        nudge();
-  }};
-    window.addEventListener("wheel", onWheel, { passive: false });
-    return () => window.removeEventListener("wheel", onWheel);
-  }, [nudge]);
+  // The stops are visual chapters, not authentication gates.
+  // Never intercept global wheel events; the user can leave any chapter.
   const goToStep = useCallback(
     (key: string, opts?: { force?: boolean; behavior?: "auto" | "smooth" }) => {
       if (!STEPS.some((s) => s.key === key)) return;
@@ -234,7 +188,13 @@ export default function RoomIntro({ onSceneReady }: { onSceneReady?: () => void 
     const onHash = () => fromHash("smooth");
     const raf = window.requestAnimationFrame(() => fromHash("auto"));
     window.addEventListener("hashchange", onHash);
+    const onTourJump = (event: Event) => {
+      const detail = (event as CustomEvent<{ key?: string }>).detail;
+      if (detail?.key) goToStep(detail.key, { behavior: "smooth" });
+    };
+    window.addEventListener("fx:tour-jump", onTourJump);
     return () => {
+      window.removeEventListener("fx:tour-jump", onTourJump);
       window.cancelAnimationFrame(raf);
       window.removeEventListener("hashchange", onHash);
   };
@@ -333,7 +293,7 @@ export default function RoomIntro({ onSceneReady }: { onSceneReady?: () => void 
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || document.body.dataset.locked === "true") return;
       const { actions: acts, active } = live.current;
       if (!active) return;
       if (e.key === "1" || e.key === "2" || e.key === "3") acts[Number(e.key) - 1]?.run();
@@ -346,7 +306,7 @@ export default function RoomIntro({ onSceneReady }: { onSceneReady?: () => void 
   // Bloques 1 y 3: laptop; bloques 2 y 4: TV.
   const screenOnLaptop = puzzle ? puzzle.block % 2 === 0 : true;
   const screenUi: ReactNode = puzzle && pzCopy && pzBlock ? (
-    <div className={`fx-scr fx-scr--${screenOnLaptop ? "laptop" : "tv"} is-${puzzle.phase} ${pzLocked ? "is-locked" : "is-open"}${shake ? " is-shake" : ""}`} key={`scr-${puzzle.block}`}>
+    <div className={`fx-scr fx-scr--${screenOnLaptop ? "laptop" : "tv"} is-${puzzle.phase} ${pzLocked ? "is-locked" : "is-open"}`} key={`scr-${puzzle.block}`}>
       <span className="fx-scr-badge">
         {pzCopy.badge}
       </span>
@@ -362,7 +322,7 @@ export default function RoomIntro({ onSceneReady }: { onSceneReady?: () => void 
         </span>
         <span className="fx-scr-chip">
           <LockIcon />
-          {pzLocked ? "SCROLL LOCKED" : "FREE SCROLL"}
+          {pzLocked ? "CHOOSE AN OPTION" : "FREE SCROLL"}
         </span>
       </div>
       <div className="fx-scr-actions">
@@ -436,17 +396,6 @@ export default function RoomIntro({ onSceneReady }: { onSceneReady?: () => void 
                 </span>
               </div>
             )}
-            <div className={`fx-lock-hint${hintOn && locked ? " is-on" : ""}`} role="status">
-              <LockIcon />
-              <span>
-                <strong>
-                  Choose an option to keep going
-                </strong>
-                <small>
-                  Ready for what's next? Select “{actions[0]?.title ?? "Continue"}”
-                </small>
-              </span>
-            </div>
             <button className="fx-btn-exit" onClick={() => scrollToProgress(0)}>
               SALIR
             </button>

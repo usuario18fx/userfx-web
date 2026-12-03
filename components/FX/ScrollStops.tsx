@@ -114,7 +114,7 @@ export default function ScrollStops() {
           {mobileOpen ? "×" : "⌃"}
         </span>
       </button>
-      <div id="fx-story-stops-options" className="fx-story-stops-list">
+      <div id="fx-story-stops-options" className="fx-story-stops-list" data-lenis-prevent>
         {STOPS.map((stop, index) => (
           <button type="button" key={stop.label} className={`fx-story-stop ${active === index ? "is-active" : ""}`} onClick={() => navigate(index)} aria-label={`Go to ${stop.label}`} aria-current={active === index ? "step" : undefined} title={stop.label}>
             <span className="fx-story-stop-label">

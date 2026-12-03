@@ -14,7 +14,7 @@ import { FX } from "@/lib/assets";
 import { NAV, ENTER_URL } from "@/lib/content";
 import { EASE } from "@/lib/motion";
 import { AdminModeSwitch, useAdminMode } from "@/components/PrivateRoom/PR-AdminMode";
-import { jumpToPosition, setSmoothScroll } from "./Motion";
+import { acquireScrollLock, sectionTop, travelToPosition } from "./Motion";
 import FxChat from "./FxChat";
 import FXHoverText from "./FXHoverText";
 
@@ -25,18 +25,15 @@ export function useMenu() {
 export function MenuProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    const previous = document.body.dataset.locked;
-    document.body.dataset.locked = String(open);
-    setSmoothScroll(!open);
+    if (!open) return;
+    const release = acquireScrollLock();
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
-    if (open) window.addEventListener("keydown", key);
+    window.addEventListener("keydown", key);
     return () => {
       window.removeEventListener("keydown", key);
-      setSmoothScroll(true);
-      if (previous === undefined) delete document.body.dataset.locked;
-      else document.body.dataset.locked = previous;
+      release();
     };
   }, [open]);
   return (
@@ -139,31 +136,51 @@ const row = {
 export function MenuOverlay({ children }: { children?: ReactNode }) {
   const { open, close } = useMenu();
   const ref = useRef<HTMLDivElement>(null);
+  const pendingSection = useRef<string | null>(null);
   const navigateToSection = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    const target = document.getElementById(id);
+    pendingSection.current = id;
     close();
-    if (!target) return;
-    window.requestAnimationFrame(() => {
-      jumpToPosition(target.getBoundingClientRect().top + window.scrollY - 72);
-    });
   };
-
+  // Close first and release the background lock before measuring the page.
+  // Focus restoration must not jump the page back to the header.
   useEffect(() => {
-    if (!open) return;
-    const previous = document.activeElement as HTMLElement | null;
-    const frame = requestAnimationFrame(() =>
-      ref.current?.querySelector<HTMLAnchorElement>("nav a")?.focus(),
-    );
-    return () => {
-      cancelAnimationFrame(frame);
-      previous?.focus();
-    };
+    if (open) {
+      const previous = document.activeElement as HTMLElement | null;
+      const frame = requestAnimationFrame(() =>
+        ref.current?.querySelector<HTMLAnchorElement>("nav a")?.focus({ preventScroll: true }),
+      );
+      return () => {
+        cancelAnimationFrame(frame);
+        if (!pendingSection.current && previous?.isConnected) previous.focus({ preventScroll: true });
+      };
+    }
+    const id = pendingSection.current;
+    if (!id) return;
+    const frame = requestAnimationFrame(() => {
+      pendingSection.current = null;
+      const target = document.getElementById(id);
+      if (target) travelToPosition(sectionTop(target));
+    });
+    return () => cancelAnimationFrame(frame);
   }, [open]);
+  const onMenuLink = (event: MouseEvent<HTMLDivElement>) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!(event.target instanceof Element)) return;
+    const href = event.target.closest("a[href]")?.getAttribute("href");
+    if (!href || !href.startsWith("#")) return;
+    if (href.startsWith("#/")) { close(); return; }
+    const id = href.slice(1);
+    if (!id || !document.getElementById(id)) return;
+    event.preventDefault();
+    pendingSection.current = id;
+    close();
+  };
   return (
     <AnimatePresence>
       {open && (
-        <motion.div ref={ref} role="dialog" aria-modal="true" aria-label="Site menu" id="site-menu" data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch className="fx-menu-scroll fixed inset-0 z-[90] flex h-[100dvh] flex-col overflow-y-auto overscroll-y-contain bg-sky/98 px-6 backdrop-blur-2xl md:px-10" variants={panel} initial="hidden" animate="show" exit="exit" onKeyDown={(e) => { if (e.key !== "Tab") return; const nodes = Array.from( ref.current?.querySelectorAll<HTMLElement>("a[href],button:not([disabled])") ?? [], ); const first = nodes[0], last = nodes.at(-1); if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); } }}>
+        <motion.div ref={ref} role="dialog" aria-modal="true" aria-label="Site menu" id="site-menu" onClick={onMenuLink} data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch className="fx-menu-scroll fixed inset-0 z-[90] flex h-[100dvh] flex-col overflow-y-auto overscroll-y-contain bg-sky/98 px-6 backdrop-blur-2xl md:px-10" variants={panel} initial="hidden" animate="show" exit="exit" onKeyDown={(e) => { if (e.key !== "Tab") return; const nodes = Array.from( ref.current?.querySelectorAll<HTMLElement>("a[href],button:not([disabled])") ?? [], ); const first = nodes[0], last = nodes.at(-1); if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); } }}>
           <div className="mx-auto flex h-16 min-h-16 w-full max-w-[1440px] items-center justify-between gap-3">
             <Brand />
             <div className="fx-header-right-controls flex shrink-0 items-center">

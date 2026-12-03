@@ -390,9 +390,12 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
     motion.lastY = event.clientY;
     pointerStartRef.current = { x: event.clientX, y: event.clientY };
     ignoreClickRef.current = false;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    event.currentTarget.dataset.grabbing = "true";
-    event.preventDefault();
+    if (event.pointerType === "mouse" || event.pointerType === "pen") {
+      event.currentTarget.setPointerCapture(event.pointerId);
+      event.currentTarget.dataset.grabbing = "true";
+      event.preventDefault();
+    }
+    // Touch keeps native vertical scrolling; horizontal motion can rotate the crown.
   };
   const move = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!interactive || !activeRef.current) return;
@@ -406,11 +409,20 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
     if (motion.pointerId !== event.pointerId) return;
     const dx = event.clientX - motion.lastX;
     const dy = event.clientY - motion.lastY;
+    if (event.pointerType === "touch") {
+      const start = pointerStartRef.current;
+      if (!start) return;
+      const totalX = Math.abs(event.clientX - start.x);
+      const totalY = Math.abs(event.clientY - start.y);
+      if (totalX < 10 || totalX <= totalY) return;
+      ignoreClickRef.current = true;
+      event.currentTarget.dataset.grabbing = "true";
+    }
     const worldPerPixel = 5.4 / rect.height;
     motion.posX = THREE.MathUtils.clamp(motion.posX + dx * worldPerPixel, -2.2, 2.2);
-    motion.posY = THREE.MathUtils.clamp(motion.posY - dy * worldPerPixel, -1.4, 1.4);
+    if (event.pointerType !== "touch") motion.posY = THREE.MathUtils.clamp(motion.posY - dy * worldPerPixel, -1.4, 1.4);
     motion.dragY = THREE.MathUtils.clamp(motion.dragY + dx * 0.009, -2.1, 2.1);
-    motion.dragX = THREE.MathUtils.clamp(motion.dragX + dy * 0.006, -0.75, 0.75);
+    if (event.pointerType !== "touch") motion.dragX = THREE.MathUtils.clamp(motion.dragX + dy * 0.006, -0.75, 0.75);
     motion.lastX = event.clientX;
     motion.lastY = event.clientY;
   };
@@ -422,7 +434,7 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
     motion.pointerId = null;
     delete event.currentTarget.dataset.grabbing;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-    ignoreClickRef.current = !start || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 9;
+    ignoreClickRef.current = event.type !== "pointerup" || ignoreClickRef.current || !start || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 9;
     if (event.type === 'pointerup' && !ignoreClickRef.current) {
       releaseOnClick();
     }
@@ -441,7 +453,7 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
     }
     const motion = interactionRef.current;
     const amount = 0.18;
-    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
+    if (["ArrowLeft", "ArrowRight"].includes(event.key) || (event.shiftKey && ["ArrowUp", "ArrowDown"].includes(event.key))) {
       event.preventDefault();
       const horizontal = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
       const vertical = event.key === "ArrowUp" ? 1 : event.key === "ArrowDown" ? -1 : 0;
@@ -984,7 +996,7 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
     <div className="pv-crown-layer" aria-hidden={interactive ? undefined : true} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
       <canvas ref={fallbackRef} className={className ?? "pv-crown"} style={{display: "none", opacity: 1, position: "absolute", inset: 0, width: "100%", height: "100%" }} />
       <canvas ref={canvasRef} className={className ?? "pv-crown"} style={{position: "absolute", inset: 0, width: "100%", height: "100%" }} />
-      {interactive && <div className="fx-crown-playground-hit" role="button" tabIndex={0} aria-label="Click to drop the crown particles to the floor; click again to rebuild. Drag to move or rotate. Enter or Space activates the fall. Arrow keys move; Escape resets the position." onPointerDown={grab} onPointerMove={move} onPointerUp={release} onClick={() => { if (!ignoreClickRef.current) releaseOnClick(); ignoreClickRef.current = false; }} onPointerCancel={release} onPointerLeave={leave} onDragStart={(event) => event.preventDefault()} onKeyDown={keys} />}
+      {interactive && <div className="fx-crown-playground-hit" role="button" tabIndex={0} aria-label="Click to drop the crown particles to the floor; click again to rebuild. Drag to move or rotate. Enter or Space activates the fall. Left and right arrows move; Shift and arrow keys rotate; Escape resets the position." onPointerDown={grab} onPointerMove={move} onPointerUp={release} onClick={() => { if (!ignoreClickRef.current) releaseOnClick(); ignoreClickRef.current = false; }} onPointerCancel={release} onLostPointerCapture={release} onPointerLeave={leave} onDragStart={(event) => event.preventDefault()} onKeyDown={keys} />}
     </div>
   );
 }

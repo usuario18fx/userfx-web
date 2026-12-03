@@ -259,3 +259,9 @@ html {
   #site-menu.fx-menu-scroll::-webkit-scrollbar-button { display:none; width:0; height:0; }
 }
 body[data-locked="true"]:has(#site-menu) .fx-story-stops { visibility:hidden; pointer-events:none; }
+
+/* V7.2: only an active modal locks the background. The dialog itself stays scrollable. */
+html[data-fx-scroll-locked="true"] { overflow:hidden; overscroll-behavior-y:none; }
+#site-menu.fx-menu-scroll { min-height:0; max-height:100dvh; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; }
+#site-menu.fx-menu-scroll > * { flex-shrink:0; }
+.fx-telegram-dialog { overscroll-behavior-y:contain; touch-action:pan-y; -webkit-overflow-scrolling:touch; }

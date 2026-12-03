@@ -15,7 +15,6 @@ import {
   useVelocity,
   wrap,
 } from "framer-motion";
-import Lenis from "lenis";
 import { EASE, maskWord, rise, stagger } from "@/lib/motion";
 
 export function MotionProvider({ children }: { children: ReactNode }) {
@@ -25,71 +24,81 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     </MotionConfig>
   );
 }
-let instance: Lenis | null = null;
+// Native scrolling is the only owner of wheel/touch input. The cinematic
+// animations continue to consume native scroll progress through Framer Motion.
+const scrollLocks = new Set<symbol>();
+let previousBodyLock: string | undefined;
+let previousRootLock: string | undefined;
+
+export function acquireScrollLock(): () => void {
+  const token = Symbol("fx-scroll-lock");
+  if (!scrollLocks.size) {
+    previousBodyLock = document.body.dataset.locked;
+    previousRootLock = document.documentElement.dataset.fxScrollLocked;
+    document.body.dataset.locked = "true";
+    document.documentElement.dataset.fxScrollLocked = "true";
+  }
+  scrollLocks.add(token);
+  return () => {
+    if (!scrollLocks.delete(token) || scrollLocks.size) return;
+    if (previousBodyLock === undefined) delete document.body.dataset.locked;
+    else document.body.dataset.locked = previousBodyLock;
+    if (previousRootLock === undefined) delete document.documentElement.dataset.fxScrollLocked;
+    else document.documentElement.dataset.fxScrollLocked = previousRootLock;
+  };
+}
+
+// Compatibility for existing callers outside the landing.
+let legacyRelease: (() => void) | undefined;
 export function setSmoothScroll(enabled: boolean) {
-  if (instance) enabled ? instance.start() : instance.stop();
+  if (enabled) {
+    legacyRelease?.();
+    legacyRelease = undefined;
+  } else if (!legacyRelease) legacyRelease = acquireScrollLock();
+}
+
+function limitTop(top: number) {
+  const root = document.scrollingElement || document.documentElement;
+  return Math.min(Math.max(0, top), Math.max(0, root.scrollHeight - root.clientHeight));
 }
 export function jumpToPosition(top: number) {
-  const target = Math.max(0, top);
-  if (instance) instance.scrollTo(target, { immediate: true, force: true });
-  else window.scrollTo({ top: target, behavior: "instant" });
+  window.scrollTo({ top: limitTop(top), behavior: "instant" });
 }
-export function travelToPosition(top: number, duration = 1.5) {
-  const target = Math.max(0, top);
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduced) return jumpToPosition(target);
-  if (instance) {
-    instance.scrollTo(target, {
-      duration,
-      force: true,
-      easing: (t: number) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2,
-    });
-  } else {
-    window.scrollTo({ top: target, behavior: "smooth" });
-  }
+export function travelToPosition(top: number, _duration = 1.5) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return jumpToPosition(top);
+  window.scrollTo({ top: limitTop(top), behavior: "smooth" });
 }
-
-
+export function sectionTop(target: HTMLElement) {
+  const header = document.querySelector("header.fixed");
+  const offset = header?.getBoundingClientRect().height || 64;
+  return target.getBoundingClientRect().top + window.scrollY - offset;
+}
 export function SmoothScroll() {
-  const reduced = useReducedMotion();
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 1, touchMultiplier: 1.6 });
-    instance = lenis;
-    if (document.body.dataset.locked === "true") lenis.stop();
-    const previous = document.documentElement.style.scrollBehavior;
-    document.documentElement.style.scrollBehavior = "auto";
-    let frame = requestAnimationFrame(function loop(time) {
-      lenis.raf(time);
-      frame = requestAnimationFrame(loop);
-    });
+    const root = document.documentElement;
+    const previous = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
     const click = (event: MouseEvent) => {
-      if (
-        event.defaultPrevented ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey ||
-        event.button !== 0
-      )
-        return;
-      const link = (event.target as HTMLElement)?.closest?.('a[href^="#"]');
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      const node = event.target;
+      if (!(node instanceof Element)) return;
+      if (node.closest('[role="dialog"]') || scrollLocks.size) return;
+      const link = node.closest('a[href^="#"]');
       const href = link?.getAttribute("href");
       if (!href || href === "#" || href.startsWith("#/")) return;
-      const target = document.getElementById(decodeURIComponent(href.slice(1)));
+      let id: string;
+      try { id = decodeURIComponent(href.slice(1)); } catch { return; }
+      const target = document.getElementById(id);
       if (!target) return;
       event.preventDefault();
-      lenis.scrollTo(target, { offset: -8, duration: 1.15 });
+      travelToPosition(sectionTop(target));
     };
     document.addEventListener("click", click);
     return () => {
       document.removeEventListener("click", click);
-      cancelAnimationFrame(frame);
-      lenis.destroy();
-      instance = null;
-      document.documentElement.style.scrollBehavior = previous;
+      root.style.scrollBehavior = previous;
     };
-  }, [reduced]);
+  }, []);
   return null;
 }
 export function RevealGroup({

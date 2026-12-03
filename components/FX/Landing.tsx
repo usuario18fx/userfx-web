@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import dynamic from "next/dynamic";
 import { MenuOverlay, MenuProvider, StickyHeader, useActiveSection } from "./Chrome";
-import { SmoothScroll, setSmoothScroll } from "./Motion";
+import { SmoothScroll, acquireScrollLock } from "./Motion";
 import ScrollStops from "./ScrollStops";
 import ScrollStory from "./ScrollStory";
 import CrownPlayground from "./CrownPlayground";
@@ -1472,10 +1472,8 @@ export default function Landing() {
     }, []);
   useEffect(() => {
     if (!accessOpen && !telegramOpen) return;
-    const previousOverflow = document.body.style.overflow;
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    document.body.style.overflow = "hidden";
-    setSmoothScroll(false);
+    const releaseScroll = acquireScrollLock();
     const onEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
       if (telegramOpen) setTelegramOpen(false);
@@ -1484,9 +1482,8 @@ export default function Landing() {
     document.addEventListener("keydown", onEscape);
     return () => {
       document.removeEventListener("keydown", onEscape);
-      document.body.style.overflow = previousOverflow;
-      setSmoothScroll(true);
-      previousFocus?.focus();
+      releaseScroll();
+      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
     };
     }, [accessOpen, telegramOpen]);
   return (

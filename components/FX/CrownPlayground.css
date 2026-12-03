@@ -27,7 +27,7 @@
   width: 75%;
   height: 78%;
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
   -webkit-user-drag: none;
