@@ -163,3 +163,48 @@
 .fx-inline-telegram-error { color:#ffb2b2; }
 .fx-inline-telegram-notice { color:#9ae1d7; }
 @media(max-width:360px) { .fx-inline-telegram-row { grid-template-columns:1fr; } }
+
+/* FX ACCESS — brushed blue steel, lightweight CSS-only surface treatment. */
+.fx-code-access-panel {
+  border-radius:16px;
+  border:1px solid #416777;
+  background:linear-gradient(155deg,#12232c 0%,#08131b 28%,#050a11 76%,#0c202b 100%);
+  box-shadow:inset 0 1px 0 #9ec9dc40,inset 0 -1px 0 #2b536d,0 22px 60px #0009;
+}
+.fx-code-access-panel::before { inset:0 10% auto; height:1px; background:linear-gradient(90deg,transparent,#acd8ef,transparent); }
+.fx-code-access-option {
+  isolation:isolate;
+  min-height:100px;
+  border-radius:9px;
+  border:1px solid #315875;
+  background:linear-gradient(155deg,#183c55,#0c2234 42%,#09121c 65%,#102c41);
+  box-shadow:inset 0 1px 0 #a3c5dc38,inset 0 -2px 0 #03090e,0 7px 18px #0005;
+}
+.fx-code-access-option--got { background:linear-gradient(145deg,#24303d,#111922 42%,#090f16 75%,#182b3b); }
+.fx-code-access-option strong { text-shadow:0 2px 4px #0008; }
+.fx-code-access-option[aria-expanded="true"] {
+  border-color:#8abfdf;
+  box-shadow:inset 0 1px 0 #b7e0ff70,inset 0 -2px 0 #1b80bb,0 0 18px #2687c62b;
+}
+.fx-code-access-option[aria-expanded="true"]::after {
+  content:""; position:absolute; bottom:0; left:22%; right:22%; height:2px;
+  background:linear-gradient(90deg,transparent,#b8eaff,transparent); pointer-events:none;
+}
+.fx-code-access-arrow { color:#a3c9e1; }
+.fx-code-access-inline { margin-top:14px; }
+.fx-code-access-note { color:#a4b5c2; }
+.fx-code-access-note .fx-code-access-get-link { color:#bde4ff; text-underline-offset:3px; }
+.fx-inline-telegram-row { width:min(100%,600px); margin-inline:auto; }
+.fx-inline-telegram-form label { width:min(100%,600px); margin-inline:auto; }
+.fx-inline-telegram-input {
+  border-color:#476b84; border-radius:6px; background:linear-gradient(180deg,#050b12,#142635);
+  box-shadow:inset 0 2px 6px #0008;
+}
+.fx-inline-telegram-submit {
+  border-color:#6da4cf; border-radius:6px; background:linear-gradient(155deg,#275c85,#103451 47%,#091c31 68%,#24567b);
+  box-shadow:inset 0 1px 0 #ccecff55,0 4px 12px #0007;
+}
+@media(max-width:560px) {
+  .fx-code-access-option { min-height:80px; }
+  .fx-code-access-panel { border-radius:12px; }
+}

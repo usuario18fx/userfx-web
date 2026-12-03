@@ -984,7 +984,7 @@ export default function PrivateRoomDirectGate({ children, forceOpen = false, onR
                   <div ref={prefixDropdownRef} className={`pvr-direct-prefixes ${prefixMenuOpen ? "is-open" : ""}`}>
                     <button type="button" className="pvr-direct-prefix pvr-plan-prefix-art" data-plan-prefix={prefix} onClick={() => !loading && attempts < MAX_ATTEMPTS && setPrefixMenuOpen((current) => !current)} disabled={loading || attempts >= MAX_ATTEMPTS} aria-haspopup="listbox" aria-expanded={prefixMenuOpen} aria-label="Access code prefix">
                       {prefix === "PRX0" && inlineActive && !reducedMotion && <video className="pvr-plan-prefix-video" src="/assets/FX-Y24V01.mp4" poster="/icon7.png" autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />}
-                      <span>{prefix}</span>
+                      {inlineCode ? <span className="pvr-prefix-label"><strong>{prefix}</strong><small>{prefix === "BSIC" ? "BASIC" : prefix === "PRX0" ? "PRO" : prefix === "VIPX" ? "VIP" : "SPECIAL"}</small></span> : <span>{prefix}</span>}
 
                       <i aria-hidden="true" />
                     </button>
@@ -1008,7 +1008,7 @@ export default function PrivateRoomDirectGate({ children, forceOpen = false, onR
                               setNotice("");
                             }}>
                             {plan === "PRX0" && prefixMenuOpen && inlineActive && !reducedMotion && <video className="pvr-plan-prefix-video" src="/assets/FX-Y24V01.mp4" poster="/icon7.png" autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />}
-                            <span>{plan}</span>
+                            {inlineCode ? <span className="pvr-prefix-label"><strong>{plan}</strong><small>{plan === "BSIC" ? "BASIC" : plan === "PRX0" ? "PRO" : plan === "VIPX" ? "VIP" : "SPECIAL"}</small></span> : <span>{plan}</span>}
                           </button>
                         ))}
                     </div>
