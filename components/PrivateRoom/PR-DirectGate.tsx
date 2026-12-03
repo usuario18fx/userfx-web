@@ -989,7 +989,7 @@ export default function PrivateRoomDirectGate({ children, forceOpen = false, onR
                       <i aria-hidden="true" />
                     </button>
 
-                    <div className="pvr-direct-prefix-menu" role="listbox" aria-label="Access code prefix options">
+                    <div className="pvr-direct-prefix-menu" hidden={inlineCode && !prefixMenuOpen} role="listbox" aria-label="Access code prefix options">
                       {(["BSIC", "PRX0", "VIPX", "SPCL"] as const)
                         .filter((plan) => plan !== prefix)
                         .map((plan) => (
