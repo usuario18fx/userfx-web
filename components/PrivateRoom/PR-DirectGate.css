@@ -3638,3 +3638,39 @@
   .pvr-direct-card.pvr-inline-code .pvr-direct-code-line { grid-template-columns:1fr!important; }
   .pvr-direct-card.pvr-inline-code .pvr-direct-code-enter { width:100%!important; }
 }
+
+/* Match the original pricing card artwork, including its PRO background video.
+   Static fallback on reduced-motion devices. Scope only to the three paid prefixes. */
+.pvr-plan-prefix-art[data-plan-prefix="BSIC"] {
+  --pvr-prefix-art:url("/assets/iconRosa.png");
+  --pvr-prefix-color:#6aeb009c;
+}
+.pvr-plan-prefix-art[data-plan-prefix="PRX0"] {
+  --pvr-prefix-art:url("/icon7.png");
+  --pvr-prefix-color:#d85b32;
+}
+.pvr-plan-prefix-art[data-plan-prefix="VIPX"] {
+  --pvr-prefix-art:url("/assets/iconCorona.png");
+  --pvr-prefix-color:#c800ff9c;
+}
+.pvr-direct-inputs .pvr-plan-prefix-art:is([data-plan-prefix="BSIC"],[data-plan-prefix="PRX0"],[data-plan-prefix="VIPX"]) {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:linear-gradient(180deg,#0a0f1438,#0a0f14b5),var(--pvr-prefix-art) center / cover no-repeat,#0a0f14!important;
+  border:1px solid var(--pvr-prefix-color)!important;
+  opacity:1!important;
+  color:#f5fbff!important;
+  -webkit-text-fill-color:#f5fbff!important;
+  text-shadow:0 1px 4px #000,0 0 8px #000;
+}
+.pvr-direct-inputs .pvr-plan-prefix-art > span,
+.pvr-direct-inputs .pvr-plan-prefix-art > i { position:relative; z-index:2; }
+.pvr-direct-inputs .pvr-direct-prefix.pvr-plan-prefix-art > i { position:absolute; }
+.pvr-plan-prefix-video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.72; pointer-events:none; z-index:0; }
+.pvr-plan-prefix-art[data-plan-prefix="PRX0"]::before { content:""; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(180deg,#0a0f1466,#0a0f14d9); }
+.pvr-direct-inputs .pvr-plan-prefix-art:is([data-plan-prefix="BSIC"],[data-plan-prefix="PRX0"],[data-plan-prefix="VIPX"]):hover,
+.pvr-direct-inputs .pvr-plan-prefix-art:is([data-plan-prefix="BSIC"],[data-plan-prefix="PRX0"],[data-plan-prefix="VIPX"]):focus-visible { filter:brightness(1.2); }
+.pvr-direct-secondary-stage .pvr-direct-prefix-menu { max-height:none!important; overflow:visible!important; }
+.pvr-direct-prefix-menu .pvr-plan-prefix-art { min-height:42px; }
+@media(prefers-reduced-motion:reduce) { .pvr-plan-prefix-video { display:none!important; } }

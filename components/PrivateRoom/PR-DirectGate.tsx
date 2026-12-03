@@ -982,7 +982,8 @@ export default function PrivateRoomDirectGate({ children, forceOpen = false, onR
               <div className="pvr-direct-code-line">
                 <div className={`pvr-direct-inputs ${prefix === "SPCL" || suffix.length > 0 ? "is-on" : "is-off"}`} data-prefix={prefix}>
                   <div ref={prefixDropdownRef} className={`pvr-direct-prefixes ${prefixMenuOpen ? "is-open" : ""}`}>
-                    <button type="button" className="pvr-direct-prefix" onClick={() => !loading && attempts < MAX_ATTEMPTS && setPrefixMenuOpen((current) => !current)} disabled={loading || attempts >= MAX_ATTEMPTS} aria-haspopup="listbox" aria-expanded={prefixMenuOpen} aria-label="Access code prefix">
+                    <button type="button" className="pvr-direct-prefix pvr-plan-prefix-art" data-plan-prefix={prefix} onClick={() => !loading && attempts < MAX_ATTEMPTS && setPrefixMenuOpen((current) => !current)} disabled={loading || attempts >= MAX_ATTEMPTS} aria-haspopup="listbox" aria-expanded={prefixMenuOpen} aria-label="Access code prefix">
+                      {prefix === "PRX0" && inlineActive && !reducedMotion && <video className="pvr-plan-prefix-video" src="/assets/FX-Y24V01.mp4" poster="/icon7.png" autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />}
                       <span>{prefix}</span>
 
                       <i aria-hidden="true" />
@@ -997,7 +998,8 @@ export default function PrivateRoomDirectGate({ children, forceOpen = false, onR
                             type="button"
                             role="option"
                             aria-selected={prefix === plan}
-                            className={prefix === plan ? "is-selected" : ""}
+                            className={`pvr-plan-prefix-art ${prefix === plan ? "is-selected" : ""}`}
+                            data-plan-prefix={plan}
                             onClick={() => {
                               setPrefix(plan);
                               setSuffix("");
@@ -1005,7 +1007,8 @@ export default function PrivateRoomDirectGate({ children, forceOpen = false, onR
                               setError("");
                               setNotice("");
                             }}>
-                            {plan}
+                            {plan === "PRX0" && prefixMenuOpen && inlineActive && !reducedMotion && <video className="pvr-plan-prefix-video" src="/assets/FX-Y24V01.mp4" poster="/icon7.png" autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />}
+                            <span>{plan}</span>
                           </button>
                         ))}
                     </div>
