@@ -1501,7 +1501,7 @@ export default function Landing() {
       <ScrollStops />
       <StickyHeader active={active} onOpenTelegram={openTelegram} />
       <MenuOverlay>
-      <SiteFooter onVerified={() => void handleTelegramVerified()} onEnterCode={openCodeEntry} onGetCode={openPlanList} />
+      <SiteFooter onVerified={() => void handleTelegramVerified()} onTelegram={openTelegram} onEnterCode={openCodeEntry} onGetCode={openPlanList} />
       </MenuOverlay>
       <div className="fx-landing">
       <main>
@@ -1511,7 +1511,7 @@ export default function Landing() {
       <SectionMethod />
       <SectionPricing />
       <SectionFaq />
-      <CodeAccessFooter onEnterCode={openCodeEntry} onGetCode={openPlanList} />
+      <CodeAccessFooter onTelegram={openTelegram} onEnterCode={openCodeEntry} onGetCode={openPlanList} />
       </main>
       </div>
       <FooterBar />

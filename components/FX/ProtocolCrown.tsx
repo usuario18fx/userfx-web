@@ -27,7 +27,25 @@ const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const PARTICLE_FLOOR_Y = -1.97;
 // FX_CROWN_CLICK_FALL_V1
 const CROWN_SIDE_RADIUS = 1.58; // Rounder when seen from the side (was 1.05)
-const CROWN_RELEASE_MS = 1900; // Particle fall duration
+const CROWN_RELEASE_MS = 2350; // Staggered free fall.
+const FLOOR_CENTER_Z = -0.85;
+const FLOOR_RADIUS_X = 3.25;
+const FLOOR_RADIUS_Z = 2.15;
+
+// Project landing targets onto the compact fixed floor, never onto the camera.
+function floorFit(x: number, z: number): [number, number] {
+  const dz = z - FLOOR_CENTER_Z;
+  const norm = Math.hypot(x / FLOOR_RADIUS_X, dz / FLOOR_RADIUS_Z);
+  const scale = norm > 1 ? 1 / norm : 1;
+  return [x * scale, FLOOR_CENTER_Z + dz * scale];
+}
+
+// Independent release delays and accelerating gravity, with no synchronized easing-out.
+function grainFall(t: number, phase: number): number {
+  const delay = (phase / (Math.PI * 2)) * 0.19;
+  const elapsed = clamp((t - delay) / (1 - delay));
+  return elapsed * elapsed;
+}
 // FX_CROWN_VISIBLE_FALL_V3
 const FALL_FADE_START = 0.86; // Keep grains visible until they reach the floor
 const ease = (v: number) => {
@@ -481,8 +499,7 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
       advanceInteraction(motion);
       const turn = -0.20 + (reduced ? 0 : Math.sin(ms * 0.00055) * 0.10) + p * 0.30 + motion.hoverY + motion.dragY;
       const cos = Math.cos(turn), sin = Math.sin(turn);
-      const free = clickFall > 0 ? 1 - Math.pow(1 - clickFall, 2.6) : broken * broken;
-      const sideDrift = clickFall > 0 ? 0.12 : 1;
+      const free = broken;
       const floorVisibility = 1;
       fallbackContext.save();
       // Pintar el mismo borde antes que los puntos (modo sin WebGL).
@@ -526,13 +543,16 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
       fallbackContext.globalAlpha = clickReleaseRef.current === null ? opacity * 0.35 * (1 - clickFall) : opacity * 0.35;
       fallbackContext.strokeStyle = "#2db9bf";
       fallbackContext.beginPath();
-      fallbackContext.ellipse(cx, cy - PARTICLE_FLOOR_Y * scale, scale * 1.95, scale * 0.2, 0, 0, Math.PI * 2);
+      fallbackContext.ellipse(fallbackW * (fallbackW < 700 ? 0.51 : 0.56), fallbackH * 0.48 - PARTICLE_FLOOR_Y * scale - scale * .12, scale * 1.62, scale * .14, 0, 0, Math.PI * 2);
       fallbackContext.stroke();
 
       for (let i = 0; i < fOriginal.length; i += 3) {
-        const x = fOriginal[i] + fScatter[i] * free * sideDrift;
-        const y = fOriginal[i + 1] + (PARTICLE_FLOOR_Y + ((i / 3) % 7) * 0.008 - fOriginal[i + 1]) * free;
-        const z = fOriginal[i + 2] + fScatter[i + 2] * free * sideDrift;
+        const j = i / 3;
+        const fall = grainFall(free, fallbackData.phase[j]);
+        const [landX, landZ] = floorFit(fOriginal[i] + fScatter[i] * .34, fOriginal[i + 2] + fScatter[i + 2] * .3 - .52);
+        const x = fOriginal[i] + (landX - fOriginal[i]) * fall;
+        const y = fOriginal[i + 1] + (PARTICLE_FLOOR_Y + (j % 7) * .008 - fOriginal[i + 1]) * fall;
+        const z = fOriginal[i + 2] + (landZ - fOriginal[i + 2]) * fall;
         const rx = x * cos - z * sin;
         const rz = x * sin + z * cos;
         const perspective = 5.8 / (5.8 - rz * 0.28);
@@ -544,7 +564,7 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
         fallbackContext.globalAlpha = opacity * (shade >= 4 ? 0.88 : 0.58) * floorVisibility;
         fallbackContext.fillStyle = fallbackPalette[shade];
         const size = (shade >= 4 ? 1.5 : 1.0) * perspective;
-        if (free > .985) {
+        if (fall > .985) {
           // Only settled grains change appearance in the non-WebGL fallback.
           fallbackContext.beginPath();
           fallbackContext.arc(px, py, size * 1.12, 0, Math.PI * 2);
@@ -657,7 +677,7 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
     }
     const fxStageFloorTexture = new THREE.CanvasTexture(fxStageFloorCanvas);
     fxStageFloorTexture.colorSpace = THREE.SRGBColorSpace;
-    const fxStageFloorGeometry = new THREE.CircleGeometry(5.2, 96);
+    const fxStageFloorGeometry = new THREE.CircleGeometry(FLOOR_RADIUS_X + .15, 96);
     const fxStageFloorMaterial = new THREE.MeshBasicMaterial({
       map: fxStageFloorTexture,
       transparent: true,
@@ -668,7 +688,8 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
     });
     const fxStageFloor = new THREE.Mesh(fxStageFloorGeometry, fxStageFloorMaterial);
     fxStageFloor.rotation.x = -Math.PI / 2;
-    fxStageFloor.position.set(0, PARTICLE_FLOOR_Y - 0.045, 0);
+    fxStageFloor.position.set(0, PARTICLE_FLOOR_Y - 0.045, FLOOR_CENTER_Z);
+    fxStageFloor.scale.y = (FLOOR_RADIUS_Z + .15) / (FLOOR_RADIUS_X + .15);
     fxStageFloor.renderOrder = -2;
     scene.add(fxStageFloor); // Fixed world-space ground, outside draggable crown.
 
@@ -769,9 +790,9 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
         floorNdc.set(floorPointer.x * 2 - 1, 1 - floorPointer.y * 2);
         floorRaycaster.setFromCamera(floorNdc, camera);
         hit = floorRaycaster.ray.intersectPlane(floorPlane, floorHit) !== null
-          && Math.abs(floorHit.x) < 7 && Math.abs(floorHit.z) < 6;
-        impulseX = THREE.MathUtils.clamp(floorPointer.dx * 0.008, -0.24, 0.24);
-        impulseZ = THREE.MathUtils.clamp(-floorPointer.dy * 0.012, -0.24, 0.24);
+          && Math.hypot(floorHit.x / FLOOR_RADIUS_X, (floorHit.z - FLOOR_CENTER_Z) / FLOOR_RADIUS_Z) < 1.12;
+        impulseX = THREE.MathUtils.clamp(floorPointer.dx * 0.0045, -0.13, 0.13);
+        impulseZ = THREE.MathUtils.clamp(-floorPointer.dy * 0.006, -0.13, 0.13);
       }
       floorPointer.moved = false;
       for (const layer of groundLayers) {
@@ -789,20 +810,21 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
               const strength = 1 - distance / 0.73;
               layer.velocityX[j] += (impulseX + dx / Math.max(distance, 0.08) * 0.016) * strength;
               layer.velocityZ[j] += (impulseZ + dz / Math.max(distance, 0.08) * 0.016) * strength;
-              layer.lift[j] = Math.min(.17, layer.lift[j] + .046 * strength);
+              layer.lift[j] = Math.min(.055, layer.lift[j] + .011 * strength);
             }
           }
-          layer.velocityX[j] *= 0.88;
-          layer.velocityZ[j] *= 0.88;
-          layer.lift[j] *= .87;
+          layer.velocityX[j] *= 0.93;
+          layer.velocityZ[j] *= 0.93;
+          layer.lift[j] *= .92;
           const floorY = PARTICLE_FLOOR_Y + (j % 7) * .008 + layer.lift[j];
           if (Math.abs(positions[i + 1] - floorY) > .0001) {
-            positions[i + 1] = floorY;
+            positions[i + 1] += (floorY - positions[i + 1]) * .32;
             changed = true;
           }
           if (Math.abs(layer.velocityX[j]) + Math.abs(layer.velocityZ[j]) < 0.0001) continue;
-          positions[i] = THREE.MathUtils.clamp(positions[i] + layer.velocityX[j], -5.2, 5.2);
-          positions[i + 2] = THREE.MathUtils.clamp(positions[i + 2] + layer.velocityZ[j], -5.2, 5.2);
+          const [x, z] = floorFit(positions[i] + layer.velocityX[j], positions[i + 2] + layer.velocityZ[j]);
+          positions[i] = x;
+          positions[i + 2] = z;
           changed = true;
         }
         if (changed) attr.needsUpdate = true;
@@ -886,16 +908,17 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
       inverseWorld.copy(group.matrixWorld).invert();
 
       // Gravity lands at the same world Y irrespective of crown tilt/drag.
-      const free = mobileFree ?? (clickFall > 0
-        ? 1 - Math.pow(1 - clickFall, 2.6) : broken * broken);
-      const sideDrift = clickFall > 0 ? 0.12 : 1;
+      const free = mobileFree ?? broken;
       for (let i = 0; i < arr.length; i += 3) {
         const j = i / 3;
         startWorld.set(original[i], original[i + 1], original[i + 2]).applyMatrix4(group.matrixWorld);
+        const fall = grainFall(free, data.phase[j]);
+        const [landX, landZ] = floorFit(startWorld.x + scatter[i] * .34, startWorld.z + scatter[i + 2] * .30 - .52);
+        const drift = reduced ? 0 : Math.sin(Math.PI * fall) * Math.sin(data.phase[j] + fall * 2.2) * .12;
         pointWorld.set(
-          startWorld.x + scatter[i] * free * sideDrift,
-          startWorld.y + (PARTICLE_FLOOR_Y + (j % 7) * 0.008 - startWorld.y) * free,
-          startWorld.z + scatter[i + 2] * free * sideDrift,
+          startWorld.x + (landX - startWorld.x) * fall + drift,
+          startWorld.y + (PARTICLE_FLOOR_Y + (j % 7) * .008 - startWorld.y) * fall,
+          startWorld.z + (landZ - startWorld.z) * fall + drift * .4,
         ).applyMatrix4(inverseWorld);
         arr[i] = pointWorld.x;
         arr[i + 1] = pointWorld.y;

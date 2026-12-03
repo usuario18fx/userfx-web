@@ -6,7 +6,6 @@ import { useMenu } from "./Chrome";
 import { AdminModeSwitch, useAdminMode } from "@/components/PrivateRoom/PR-AdminMode";
 import "./ScrollStory.css";
 import FXHoverText from "./FXHoverText";
-import Crown4D from "../Crown4D/Crown4D";
 
 export default function ScrollStory({ onOpenTelegram }: { onOpenTelegram: () => void }) {
   const reduced = useReducedMotion();
@@ -77,16 +76,8 @@ export default function ScrollStory({ onOpenTelegram }: { onOpenTelegram: () => 
               <p className="fx-scroll-hero-subtitle">
                 unlocked with your code.
               </p>
-              <button type="button" className="fx-telegram-launch fx-telegram-launch--hero" aria-label="Verify Telegram username" title="Telegram identity" onClick={onOpenTelegram}>
-                <img src="/assets/room-priv-user-lock.webp" alt="" aria-hidden="true" />
-              </button>
             </motion.div>
           </motion.div>
-          <div className="fx-rose-stage">
-            <div className="fx-rose-stage-particles">
-              <Crown4D />
-            </div>
-          </div>
           <motion.div className="fx-scroll-parallax fx-scroll-parallax--aside" style={reduced ? undefined : { y: asideY, opacity: asideOpacity }}>
             <motion.aside className="fx-scroll-hero-aside" initial={reduced ? false : { opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.25, duration: 0.85 }}>
               <strong>

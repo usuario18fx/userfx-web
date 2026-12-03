@@ -239,3 +239,23 @@ html {
 .fx-site-footer .fx-identity-feedback {
   font-family: "Fredoka", system-ui, sans-serif;
 }
+
+/* V7.1 menu-only metallic blue scroll. Preserve independent native wheel/touch scrolling. */
+#site-menu.fx-menu-scroll {
+  overscroll-behavior-y:contain;
+  touch-action:pan-y;
+  scrollbar-gutter:stable;
+  scrollbar-width:thin;
+  scrollbar-color:#648ab1 #0b111c;
+}
+@supports selector(::-webkit-scrollbar) {
+  #site-menu.fx-menu-scroll { scrollbar-width:auto; scrollbar-color:auto; }
+  #site-menu.fx-menu-scroll::-webkit-scrollbar { width:8px; }
+  #site-menu.fx-menu-scroll::-webkit-scrollbar-track { background:#080e17; border-radius:12px; }
+  #site-menu.fx-menu-scroll::-webkit-scrollbar-thumb {
+    border:2px solid #080e17; border-radius:12px;
+    background:linear-gradient(180deg,#b5d1ec,#477ba9 38%,#203653 80%,#6ba0c5);
+  }
+  #site-menu.fx-menu-scroll::-webkit-scrollbar-button { display:none; width:0; height:0; }
+}
+body[data-locked="true"]:has(#site-menu) .fx-story-stops { visibility:hidden; pointer-events:none; }

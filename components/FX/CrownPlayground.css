@@ -92,3 +92,11 @@
     bottom: 15%;
   }
 }
+
+/* V7.1: recessed ground lighting, matching the tighter world-space deposit. */
+.fx-crown-playground-sticky::before {
+  left:27%; right:19%; bottom:20%; height:11%;
+}
+@media(max-width:700px) {
+  .fx-crown-playground-sticky::before { left:15%; right:15%; bottom:20%; }
+}

@@ -25,6 +25,7 @@ const COLUMNS = [
 ] as const;
 type FooterProps = {
   onVerified: () => void;
+  onTelegram?: () => void;
   onEnterCode?: () => void;
   onGetCode?: () => void;
 };
@@ -34,7 +35,7 @@ type TelegramUser = {
   username: string;
 };
 
-function TelegramSignIn({ onVerified, onEnterCode, onGetCode }: FooterProps) {
+function TelegramSignIn({ onVerified, onTelegram, onEnterCode, onGetCode }: FooterProps) {
   const [user, setUser] = useState<TelegramUser | null>(null);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -113,16 +114,17 @@ function TelegramSignIn({ onVerified, onEnterCode, onGetCode }: FooterProps) {
         )}
 
         <div className="fx-footer-tg-actions" role="group" aria-label="Private access options">
-          <button type="button" onClick={onGetCode || (() => { window.location.hash = "#/private-room-access/plans"; })} className="fx-footer-tg-primary" aria-label="Choose BASIC, PRO or VIP access plan">
+          <button type="button" onClick={onTelegram || (() => { window.open("https://t.me/User18Fx_bot", "_blank", "noopener,noreferrer"); })} className="fx-footer-tg-primary" aria-label="Open Telegram identity">
             <img src="/assets/iconos/telegram.png" alt="" />
-            GET CODE
+            TELEGRAM
             <span aria-hidden="true">↗</span>
           </button>
           <button type="button" className="fx-footer-tg-secondary" onClick={onEnterCode || onVerified}>
-            GOT CODE
+            GOT A CODE
           </button>
         </div>
 
+        <button type="button" className="fx-footer-tg-get-link" onClick={onGetCode || (() => { window.location.hash = "#/private-room-access/plans"; })}>GET CODE</button>
         {!ready && <p className="fx-footer-tg-message" role="status">CHECKING YOUR SESSION…</p>}
         {busy && <p className="fx-footer-tg-message" role="status">DISCONNECTING TELEGRAM…</p>}
         {error && <p className="fx-footer-tg-error" role="alert">{error}</p>}
@@ -134,7 +136,7 @@ function TelegramSignIn({ onVerified, onEnterCode, onGetCode }: FooterProps) {
   );
 }
 
-export default function SiteFooter({ onVerified, onEnterCode, onGetCode }: FooterProps) {
+export default function SiteFooter({ onVerified, onTelegram, onEnterCode, onGetCode }: FooterProps) {
   const { close } = useMenu();
   const openAccess = () => {
     close();
@@ -145,7 +147,7 @@ export default function SiteFooter({ onVerified, onEnterCode, onGetCode }: Foote
             <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-0 h-[480px] w-[480px] rounded-full opacity-[.12] blur-[120px]" style={{ background: ACCENT }} />
             <div className="relative mx-auto w-full max-w-[1440px] px-6 pb-10 pt-20 md:px-10 md:pt-28">
             <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.7, ease: EASE }} className="grid gap-16 lg:grid-cols-[1.2fr_1fr]">
-            <TelegramSignIn onVerified={openAccess} onEnterCode={onEnterCode ? () => { close(); onEnterCode(); } : openAccess} onGetCode={onGetCode ? () => { close(); onGetCode(); } : undefined} />
+            <TelegramSignIn onVerified={openAccess} onTelegram={onTelegram ? () => { close(); onTelegram(); } : undefined} onEnterCode={onEnterCode ? () => { close(); onEnterCode(); } : openAccess} onGetCode={onGetCode ? () => { close(); onGetCode(); } : undefined} />
             <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3">
             {COLUMNS.map((col) => (
             <div key={col.title}>
