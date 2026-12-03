@@ -415,3 +415,13 @@
   #access .fx-plan-cta {
     transition: none;
   }}
+
+/* FX V7 editorial boundaries. Decorative only: never clip forms or change anchor offsets. */
+.fx-landing main > .fx-section::before {
+  content:""; position:absolute; z-index:1; pointer-events:none;
+  inset:0 0 auto; height:clamp(12px,3.3vh,36px);
+  background:linear-gradient(90deg,#101925,#263a50 48%,#0e1723);
+  clip-path:polygon(0 0,100% 0,100% 22%,70% 72%,70% 23%,47% 23%,47% 100%,0 38%);
+  opacity:.85;
+}
+.fx-landing main > .fx-section:nth-of-type(even)::before { scale:-1 1; }

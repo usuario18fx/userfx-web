@@ -571,3 +571,21 @@
   .cinematic-tour .fx-cover-scroll-pulse,
   .cinematic-tour .fx-cover-mobile-swipe { animation: none !important; opacity: .6; }
 }
+
+/* FX V7: solid extruded WELCOME; other cover words and coordinates stay intact. */
+.cinematic-tour .fx-welcome-restored .ct-cover-title > .ct-chrome {
+  font-family:"Arial Black","Fredoka",system-ui,sans-serif;
+  font-weight:900;
+  letter-spacing:-.048em;
+  color:#f5f5ff;
+  background:none;
+  -webkit-text-fill-color:#f5f5ff;
+  -webkit-text-stroke:.4px #f5f5ff;
+  text-shadow:1px 1px #b6c4e9,2px 2px #a4b6df,3px 3px #91a5d3,4px 4px #7b91c4,5px 5px #677eaf,6px 6px #5871a5,7px 7px #4a6090,8px 8px #3c507b,9px 9px #34456a,10px 10px #293858,11px 11px #21304c,12px 12px #19253d,14px 17px 20px #03050bc9;
+  filter:none;
+}
+@media(max-width:767px) {
+  .cinematic-tour .fx-welcome-restored .ct-cover-title > .ct-chrome {
+    text-shadow:1px 1px #b6c4e9,2px 2px #91a5d3,3px 3px #677eaf,4px 4px #4a6090,5px 5px #34456a,6px 6px #21304c,8px 11px 12px #03050bc9;
+  }
+}

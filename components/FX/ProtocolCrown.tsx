@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type PointerEvent as ReactPointerEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import * as THREE from "three";
+import { createFxGrainTexture } from "./FXGrainMaterial";
 import type { MotionValue } from "framer-motion";
 
 export type CrownTL = {
@@ -543,7 +544,16 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
         fallbackContext.globalAlpha = opacity * (shade >= 4 ? 0.88 : 0.58) * floorVisibility;
         fallbackContext.fillStyle = fallbackPalette[shade];
         const size = (shade >= 4 ? 1.5 : 1.0) * perspective;
-        fallbackContext.fillRect(px, py, size, size);
+        if (free > .985) {
+          // Only settled grains change appearance in the non-WebGL fallback.
+          fallbackContext.beginPath();
+          fallbackContext.arc(px, py, size * 1.12, 0, Math.PI * 2);
+          fallbackContext.fill();
+          fallbackContext.fillStyle = "#d8e4f5";
+          fallbackContext.beginPath();
+          fallbackContext.arc(px - size * .3, py - size * .35, size * .32, 0, Math.PI * 2);
+          fallbackContext.fill();
+        } else fallbackContext.fillRect(px, py, size, size);
       }
       fallbackContext.restore();
     };
@@ -697,23 +707,26 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
     group.add(halo);
 
     // FX_FIXED_GROUND_V2: capped world-space deposits never inherit crown motion.
+    const groundGrainTexture = createFxGrainTexture();
     const groundLayers = Array.from({ length: 3 }, () => {
       const geometry = data.geometry.clone();
       const material = new THREE.PointsMaterial({
-        size: isMobile ? 0.019 : 0.016,
+        size: isMobile ? 0.033 : 0.029,
+        map: groundGrainTexture,
+        alphaTest: 0.18,
         vertexColors: true,
         transparent: true,
-        opacity: 0.6,
-        depthWrite: false,
+        opacity: 0.94,
+        depthWrite: true,
         sizeAttenuation: true,
-        blending: THREE.AdditiveBlending,
+        blending: THREE.NormalBlending,
       });
       const particles = new THREE.Points(geometry, material);
       particles.visible = false;
       particles.frustumCulled = false;
       particles.renderOrder = 3;
       scene.add(particles);
-      return { geometry, material, particles, velocityX: new Float32Array(data.phase.length), velocityZ: new Float32Array(data.phase.length) };
+      return { geometry, material, particles, velocityX: new Float32Array(data.phase.length), velocityZ: new Float32Array(data.phase.length), lift: new Float32Array(data.phase.length) };
     });
     let depositIndex = 0;
     let settledAt: number | null = null;
@@ -739,6 +752,7 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
       storedColors.needsUpdate = true;
       layer.velocityX.fill(0);
       layer.velocityZ.fill(0);
+      layer.lift.fill(0);
       layer.particles.visible = true;
       depositIndex += 1;
     };
@@ -775,10 +789,17 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
               const strength = 1 - distance / 0.73;
               layer.velocityX[j] += (impulseX + dx / Math.max(distance, 0.08) * 0.016) * strength;
               layer.velocityZ[j] += (impulseZ + dz / Math.max(distance, 0.08) * 0.016) * strength;
+              layer.lift[j] = Math.min(.17, layer.lift[j] + .046 * strength);
             }
           }
           layer.velocityX[j] *= 0.88;
           layer.velocityZ[j] *= 0.88;
+          layer.lift[j] *= .87;
+          const floorY = PARTICLE_FLOOR_Y + (j % 7) * .008 + layer.lift[j];
+          if (Math.abs(positions[i + 1] - floorY) > .0001) {
+            positions[i + 1] = floorY;
+            changed = true;
+          }
           if (Math.abs(layer.velocityX[j]) + Math.abs(layer.velocityZ[j]) < 0.0001) continue;
           positions[i] = THREE.MathUtils.clamp(positions[i] + layer.velocityX[j], -5.2, 5.2);
           positions[i + 2] = THREE.MathUtils.clamp(positions[i + 2] + layer.velocityZ[j], -5.2, 5.2);
@@ -924,6 +945,7 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
       material.dispose();
       haloMaterial.dispose();
       for (const layer of groundLayers) { layer.geometry.dispose(); layer.material.dispose(); }
+      groundGrainTexture.dispose();
       fxContour.geometries.forEach((geometry) => geometry.dispose());
       fxContour.materials.forEach((material) => material.dispose());
             fxStageFloorGeometry.dispose();

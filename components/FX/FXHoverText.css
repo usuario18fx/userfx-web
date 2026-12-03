@@ -1,0 +1,13 @@
+
+/* FX V7: diagonal sweep emerges from staggered glyphs, not a tilted word. */
+.fx-hover-word { position:relative; display:inline-block; vertical-align:middle; line-height:1.25; white-space:nowrap; }
+.fx-hover-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.fx-hover-mask { display:inline-flex; height:1.25em; line-height:1.25; overflow:hidden; vertical-align:top; }
+.fx-hover-letter { display:inline-block; white-space:pre; line-height:1.25; transform:translate3d(0,0,0); text-shadow:0 1.25em currentColor; transition:transform .43s cubic-bezier(.65,.05,.12,1); transition-delay:var(--fx-letter-delay,0ms); }
+@media (hover:hover) and (pointer:fine) {
+  :is(a,button):hover .fx-hover-letter { transform:translate3d(0,-1.25em,0); }
+}
+:is(a,button):focus-visible .fx-hover-letter { transform:translate3d(0,-1.25em,0); }
+@media (prefers-reduced-motion:reduce) {
+  .fx-hover-letter { transition:none!important; transform:none!important; }
+}

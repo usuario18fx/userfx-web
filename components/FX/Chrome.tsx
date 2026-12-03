@@ -16,6 +16,7 @@ import { EASE } from "@/lib/motion";
 import { AdminModeSwitch, useAdminMode } from "@/components/PrivateRoom/PR-AdminMode";
 import { jumpToPosition, setSmoothScroll } from "./Motion";
 import FxChat from "./FxChat";
+import FXHoverText from "./FXHoverText";
 
 const Context = createContext({ open: false, toggle: () => {}, close: () => {} });
 export function useMenu() {
@@ -104,7 +105,7 @@ export function StickyHeader({ active, onOpenTelegram }: { active: string; onOpe
                 <nav aria-label="Main navigation" className="hidden items-center gap-10 md:flex">
                   {NAV.map((item) => (
                 <a key={item.id} href={`#${item.id}`} aria-current={active === item.id ? "page" : undefined} className={`group relative py-1 font-display text-xs transition-all duration-300 hover:opacity-100 ${active === item.id ? "text-gold opacity-100" : "opacity-40"}`}>
-                  {item.label}
+                  <FXHoverText>{item.label}</FXHoverText>
                 <span aria-hidden="true" className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-gold transition-transform duration-300 ease-out group-hover:scale-x-100 ${active === item.id ? "scale-x-100" : "scale-x-0"}`}/>
                 </a>
               ))}
@@ -183,7 +184,7 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
                 {/* línea dorada que barre la fila en hover / foco */}
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-gold transition-transform duration-500 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100" />
         <span className="font-display text-[13vw] font-semibold uppercase leading-[.9] tracking-[-.03em] text-white/60 transition-all duration-300 group-hover:translate-x-3 group-hover:text-gold group-focus-visible:text-gold md:text-[7vw]">
-                  {item.label}
+                  <FXHoverText>{item.label}</FXHoverText>
         </span>
 {/* número grande: contorno dorado, se rellena en hover */}
         <span aria-hidden="true" className="select-none text-[72px] font-light leading-none tracking-[-.08em] text-transparent transition-all duration-300 [-webkit-text-stroke:1px_rgba(206,182,123,.55)] group-hover:-translate-y-1 group-hover:text-gold/90 group-focus-visible:text-gold/90 md:text-[140px]">

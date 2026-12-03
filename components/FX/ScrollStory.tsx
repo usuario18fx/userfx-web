@@ -5,6 +5,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import { useMenu } from "./Chrome";
 import { AdminModeSwitch, useAdminMode } from "@/components/PrivateRoom/PR-AdminMode";
 import "./ScrollStory.css";
+import FXHoverText from "./FXHoverText";
 import Crown4D from "../Crown4D/Crown4D";
 
 export default function ScrollStory({ onOpenTelegram }: { onOpenTelegram: () => void }) {
@@ -33,10 +34,10 @@ export default function ScrollStory({ onOpenTelegram }: { onOpenTelegram: () => 
             <AdminModeSwitch />
           </div>
           <nav className="fx-scroll-quick-nav" aria-label="Landing navigation">
-            <a href="#landing">Home</a>
-            <a href="#spaces">Inside</a>
-            <a href="#protocol">Protocol</a>
-            <a href="#access">Access</a>
+            <a href="#landing"><FXHoverText>Home</FXHoverText></a>
+            <a href="#spaces"><FXHoverText>Inside</FXHoverText></a>
+            <a href="#protocol"><FXHoverText>Protocol</FXHoverText></a>
+            <a href="#access"><FXHoverText>Access</FXHoverText></a>
             <span className="fx-scroll-nav-actions">
               <button type="button" className="fx-scroll-nav-icon" aria-label="Open chat" title="Open chat" onClick={() => document.querySelector<HTMLButtonElement>("#fx-chat-dock .fx-web-chat-launcher")?.click()}>
                 <img src="/assets/my-room/chat.png" alt="" />
