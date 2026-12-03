@@ -1255,11 +1255,13 @@ const AccessGate = dynamic(() => import("@/components/PrivateRoom/PR-DirectGate"
 type TelegramDialogProps = {
   onClose: () => void;
   onVerified: (username: string) => void;
+  inline?: boolean;
 };
-function TelegramIdentityDialog({ onClose, onVerified }: TelegramDialogProps) {
+function TelegramIdentityDialog({ onClose, onVerified, inline = false }: TelegramDialogProps) {
   const [username, setUsername] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [inlineVerified, setInlineVerified] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLElement>(null);
 
@@ -1269,6 +1271,7 @@ function TelegramIdentityDialog({ onClose, onVerified }: TelegramDialogProps) {
     } catch {
       // Storage may be disabled by the browser.
     }
+    if (inline) return;
     inputRef.current?.focus();
     const dialog = dialogRef.current;
     const trapFocus = (event: KeyboardEvent) => {
@@ -1287,7 +1290,7 @@ function TelegramIdentityDialog({ onClose, onVerified }: TelegramDialogProps) {
     };
     dialog?.addEventListener("keydown", trapFocus);
     return () => dialog?.removeEventListener("keydown", trapFocus);
-  }, []);
+  }, [inline]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -1318,12 +1321,31 @@ function TelegramIdentityDialog({ onClose, onVerified }: TelegramDialogProps) {
       } catch {
         // The access gate can still continue without local storage.
       }
+      if (inline) setInlineVerified(true);
       onVerified(verified);
       } catch (reason) {
       setError(reason instanceof Error ? reason.message : "TELEGRAM VERIFICATION FAILED");
       } finally {
       setLoading(false);
       }};
+  if (inline) {
+    return (
+      <form className="fx-inline-telegram-form" onSubmit={handleSubmit}>
+        <label htmlFor="fx-inline-telegram-username">TELEGRAM USERNAME</label>
+        <div className="fx-inline-telegram-row">
+          <div className="fx-inline-telegram-input">
+            <span aria-hidden="true">@</span>
+            <input ref={inputRef} id="fx-inline-telegram-username" type="text" value={username}
+              onChange={(event) => { setUsername(event.target.value.replace(/^@+/, "")); setError(""); setInlineVerified(false); }}
+              placeholder="username" maxLength={33} autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required disabled={loading} />
+          </div>
+          <button type="submit" className="fx-inline-telegram-submit" disabled={loading}>{loading ? "CHECKING…" : "VERIFY USER"}</button>
+        </div>
+        {error && <p className="fx-inline-telegram-error" role="alert">{error}</p>}
+        {inlineVerified && !error && <p className="fx-inline-telegram-notice" role="status">USERNAME CHECKED · ENTER YOUR CODE WHEN YOU'RE READY</p>}
+      </form>
+    );
+  }
   return (
           <div className="fx-telegram-dialog-scrim" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
           <section ref={dialogRef} className="fx-telegram-dialog" role="dialog" aria-modal="true" aria-labelledby="fx-telegram-dialog-title">
@@ -1426,9 +1448,11 @@ export default function Landing() {
   // A username eligibility check is not a room access grant.
   // Close identity modals after Telegram verification; only a server-authenticated
   // access session may navigate straight into the private room.
-  const handleTelegramVerified = async () => {
-    setTelegramOpen(false);
-    setAccessOpen(false);
+  const handleTelegramVerified = async (inline = false) => {
+    if (!inline) {
+      setTelegramOpen(false);
+      setAccessOpen(false);
+    }
     try {
       const response = await fetch("/api/access-session", {
         method: "GET",
@@ -1445,7 +1469,7 @@ export default function Landing() {
     } catch {
       // No authenticated room session: leave the private room locked.
     }
-    setIdentityNotice("USERNAME CHECKED · ENTER YOUR CODE WHEN YOU'RE READY");
+    if (!inline) setIdentityNotice("USERNAME CHECKED · ENTER YOUR CODE WHEN YOU'RE READY");
     };
   useEffect(() => {
     if (!identityNotice) return;
@@ -1508,7 +1532,15 @@ export default function Landing() {
       <SectionMethod />
       <SectionPricing />
       <SectionFaq />
-      <CodeAccessFooter onTelegram={openTelegram} onEnterCode={openCodeEntry} onGetCode={openPlanList} />
+      <CodeAccessFooter
+        telegramForm={<TelegramIdentityDialog inline onClose={() => {}} onVerified={() => void handleTelegramVerified(true)} />}
+        renderCodeForm={(active) => (
+          <AccessGate forceOpen inlineCode inlineActive={active}>
+            <EnterAuthorizedRoom />
+          </AccessGate>
+        )}
+        onGetCode={openPlanList}
+      />
       </main>
       </div>
       <FooterBar />

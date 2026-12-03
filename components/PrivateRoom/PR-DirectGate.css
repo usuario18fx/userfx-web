@@ -3588,3 +3588,53 @@
 @media (prefers-reduced-motion: reduce) {
   .pvr-direct-card.is-paid-chooser .pvr-direct-secondary-actions > button { transition: none !important; }
 }
+
+/* Embedded code form: reuse the original verifier and controls without its full-screen shell. */
+.pvr-direct-card.pvr-inline-code {
+  --fx-gate-base-transform:none;
+  position:relative!important; inset:auto!important; width:100%!important; max-width:none!important;
+  height:auto!important; min-height:0!important; max-height:none!important; margin:0!important;
+  padding:0!important; transform:none!important; overflow:visible!important; border:0!important;
+  background:transparent!important; box-shadow:none!important; border-radius:0!important; isolation:auto!important;
+}
+.pvr-direct-card.pvr-inline-code::before,.pvr-direct-card.pvr-inline-code::after { display:none!important; }
+.pvr-direct-card.pvr-inline-code .pvr-direct-secondary-stage.is-open {
+  width:100%!important; height:auto!important; margin:0!important; overflow:visible!important;
+}
+.pvr-direct-card.pvr-inline-code .pvr-direct-form {
+  width:100%!important; max-width:none!important; margin:0!important; padding:10px!important;
+  background:#07191f!important; border:1px solid #408c90!important; border-radius:8px!important;
+}
+.pvr-direct-card.pvr-inline-code .pvr-direct-code-line {
+  grid-template-columns:minmax(0,1fr) auto!important; gap:8px!important;
+}
+.pvr-direct-card.pvr-inline-code .pvr-direct-inputs {
+  width:100%!important; min-width:0!important; max-width:none!important;
+  grid-template-columns:minmax(65px,.85fr) 20px minmax(0,1fr)!important; gap:5px!important;
+}
+.pvr-direct-card.pvr-inline-code .pvr-direct-prefixes,
+.pvr-direct-card.pvr-inline-code .pvr-direct-prefix,
+.pvr-direct-card.pvr-inline-code .pvr-direct-inputs input {
+  width:100%!important; min-width:0!important; max-width:none!important;
+}
+.pvr-direct-card.pvr-inline-code .pvr-direct-prefix,
+.pvr-direct-card.pvr-inline-code .pvr-direct-inputs input,
+.pvr-direct-card.pvr-inline-code .pvr-direct-code-enter {
+  height:44px!important; min-height:44px!important;
+}
+.pvr-direct-card.pvr-inline-code .pvr-direct-inputs input { font-size:16px!important; }
+.pvr-direct-card.pvr-inline-code .pvr-direct-code-enter {
+  width:auto!important; min-width:64px!important; padding:0 10px!important; font-size:11px!important;
+}
+.pvr-direct-card.pvr-inline-code .pvr-direct-prefix-menu {
+  min-width:100%!important; width:max-content!important; max-height:none!important;
+}
+.pvr-direct-card.pvr-inline-code .pvr-direct-error,
+.pvr-direct-card.pvr-inline-code .pvr-direct-notice,
+.pvr-direct-card.pvr-inline-code .pvr-direct-attempts {
+  font-size:11px!important; line-height:1.4!important; white-space:normal!important; overflow-wrap:anywhere;
+}
+@media(max-width:380px) {
+  .pvr-direct-card.pvr-inline-code .pvr-direct-code-line { grid-template-columns:1fr!important; }
+  .pvr-direct-card.pvr-inline-code .pvr-direct-code-enter { width:100%!important; }
+}
