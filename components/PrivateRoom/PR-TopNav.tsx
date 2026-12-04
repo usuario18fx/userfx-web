@@ -87,7 +87,7 @@ import { AdminModeSwitch, useAdminMode } from "./PR-AdminMode";
                   <button
                     type="button"
                     className="pvr-club-brand"
-                    aria-label="UserFX · MyRoom"
+                    aria-label="FX-CALL · MyRoom"
                     onClick={() => {
                       if (admin.revealSwitch()) return;
                       window.location.hash = "#/private-room";
@@ -96,11 +96,11 @@ import { AdminModeSwitch, useAdminMode } from "./PR-AdminMode";
                       <img src="/assets/userfx-logo-sin.png" alt="USER FX" />
                     </span>
                     <span className="pvr-club-brand-live" aria-hidden="true" />
-                    <span className="pvr-club-brand-copy">| PRIV⭑VAULT |</span>
+                    <span className="pvr-club-brand-copy">FX-CALL</span>
                   </button>
                   <AdminModeSwitch />
                   </div>
-                  <nav className="pvr-club-tabs" aria-label="Private Room navigation">
+                  <nav className="pvr-club-tabs" aria-label="FX-CALL navigation">
                     {NAV_ITEMS.map((item) => {
 
                       return (
@@ -165,7 +165,7 @@ import { AdminModeSwitch, useAdminMode } from "./PR-AdminMode";
           </button>
         </div>
       </div>
-      <nav className="pvr-club-mobile-tabs" aria-label="Private Room mobile navigation">
+      <nav className="pvr-club-mobile-tabs" aria-label="FX-CALL mobile navigation">
         {insideTelegram && (
           <button type="button" className="pvr-open-browser pvr-open-browser--mobile" onClick={openInBrowser}>
             OPEN IN BROWSER

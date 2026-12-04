@@ -36,7 +36,7 @@ export default function RoomNetwork({ space }: { space: Space }) {
   if (!data) return (
 <section className="ufx-network ufx-loading" aria-live="polite">
 <span className="ufx-wordmark">
-USER FX
+FX-CALL
 </span>
 <h1>
 {error ? "Connection paused." : "Opening your space."}
@@ -406,7 +406,7 @@ setCameraOffset((current) => ({ x: current.x + Math.max(8 - box.left, Math.min(M
 }}><span aria-hidden="true">⠿</span></button>}
 <span>
 <i className={call.joined ? "is-live" : ""} />
-{isStage ? call.joined ? "ROOMFX LIVE" : stageMain ? "CAMARA PRINCIPAL" : "VISTA DE MUESTRA" : call.joined ? "LIVE CONNECTION" : "PRIVATE SPACE"}
+{isStage ? call.joined ? "FX-CALL LIVE" : stageMain ? "CAMARA PRINCIPAL" : "VISTA DE MUESTRA" : call.joined ? "LIVE CONNECTION" : "PRIVATE SPACE"}
 </span>
 <div className="ufx-frame-actions">
 {!isStage && (cameraOffset.x !== 0 || cameraOffset.y !== 0) && <button type="button" title="Reset position" aria-label="Reset camera position" onClick={() => setCameraOffset({ x: 0, y: 0 })}><Icon name="home" size={16} /></button>}
@@ -467,7 +467,7 @@ CHAT
 <div>
 <span className="ufx-eyebrow">
 USER FX ·
-{isStage ? "ROOMFX LIVE" : isGallery ? "PRIVATE COLLECTION" : isInbox ? "YOUR PRIVATE LINE" : isDirectory ? "FIND YOUR CIRCLE" : "ENTER YOUR ELEMENT"}
+{isStage ? "FX-CALL LIVE" : isGallery ? "PRIVATE COLLECTION" : isInbox ? "YOUR PRIVATE LINE" : isDirectory ? "FIND YOUR CIRCLE" : "ENTER YOUR ELEMENT"}
 </span>
 <h1>
 {isStage ? "STAGE" : isGallery ? "GALLERY" : isDirectory ?
