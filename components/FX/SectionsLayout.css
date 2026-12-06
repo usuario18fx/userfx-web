@@ -415,3 +415,57 @@
   #access .fx-plan-cta {
     transition: none;
   }}
+
+/* FX CALL METAL — membership cards, no pricing or access logic changes. */
+#access .fx-pricing-grid {
+  gap: clamp(12px, 1.5vw, 18px);
+}
+#access .fx-plan-card {
+  --fx-plan-metal: #527989;
+  --fx-card-top: 38px;
+  --fx-card-bottom: 24px;
+  min-width: 0;
+  border: 1px solid var(--fx-plan-metal);
+  border-radius: 6px;
+  background:
+    url("/assets/fx-call-metal/blue-top.png") center top / 100% var(--fx-card-top) no-repeat,
+    url("/assets/fx-call-metal/blue-bottom.png") center bottom / 100% var(--fx-card-bottom) no-repeat,
+    url("/assets/fx-call-metal/blue-middle.png") center top calc(var(--fx-card-top) - 1px) / 100% calc(100% - var(--fx-card-top) - var(--fx-card-bottom) + 2px) no-repeat;
+  box-shadow: 0 10px 25px #0007;
+}
+#access .fx-plan-card.plan-basic { --fx-plan-metal: #9c6877; }
+#access .fx-plan-card.plan-pro { --fx-plan-metal: #74bed9; }
+#access .fx-plan-card.plan-vip { --fx-plan-metal: #b9a474; }
+#access .fx-plan-card.is-featured {
+  border-color: var(--fx-plan-metal);
+  box-shadow: 0 10px 25px #0007;
+}
+#access .fx-plan-card:is(:hover,:focus-within) {
+  border-color: var(--fx-plan-metal);
+  box-shadow: 0 10px 28px #0009,0 0 12px color-mix(in srgb,var(--fx-plan-metal),transparent 65%);
+}
+#access .fx-plan-card .fx-plan-bg {
+  position: absolute;
+  inset: 9px 8px;
+  overflow: hidden;
+  border-radius: 3px;
+}
+#access .fx-plan-card .fx-plan-content { padding: clamp(16px, 2vw, 24px); }
+#access .fx-plan-card .fx-plan-header { gap: 9px; margin-bottom: 12px; }
+#access .fx-plan-card .fx-plan-icon-wrap { width: 36px; height: 36px; flex-basis: 36px; border-radius: 5px; }
+#access .fx-plan-card .fx-plan-icon-wrap .fx-prefix-illustration { width: 24px; height: 24px; }
+#access .fx-plan-card .fx-plan-name { font: 600 clamp(19px,2.3vw,29px)/1.1 "Cormorant Garamond",Georgia,serif; letter-spacing: .08em; overflow-wrap: anywhere; }
+#access .fx-plan-card .fx-plan-body { gap: 12px; }
+#access .fx-plan-card .fx-plan-footer { gap: 10px; margin-top: 14px; padding-top: 12px; }
+#access .fx-plan-card .fx-plan-cta {
+  min-height: 48px;
+  padding: 8px 10px;
+  border-radius: 5px;
+  background: linear-gradient(180deg,#274858d6,#071722ee),url("/assets/fx-call-metal/blue-middle.png") center / cover;
+  box-shadow: inset 0 0 0 2px #84aebb22;
+}
+#access .fx-plan-card .fx-plan-cta-icon { width: 30px; height: 30px; flex-basis: 30px; border-radius: 5px; }
+@media(max-width:600px) {
+  #access .fx-plan-card .fx-plan-content { padding: 16px; }
+  #access .fx-plan-card .fx-plan-name { font-size: 22px; }
+}
