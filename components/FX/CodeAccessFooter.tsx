@@ -226,7 +226,7 @@ export default function CodeAccessFooter({ onEnterCode, onGetCode }: Props) {
               <div className="fx-code-access-paid">
                 <div className="fx-code-access-zone-header">
                   <span className="fx-code-access-paid-emblem">✪</span>
-                  <div><strong>PAID ACCESS CODE</strong><small>TELEGRAM STARS · PRIVATE CHECKOUT</small></div>
+                  <div><small>TELEGRAM STARS · PRIVATE CHECKOUT</small></div>
                 </div>
                 <form onSubmit={verifyPaid} className="fx-code-access-form">
                   <label htmlFor="fx-ca-paid">ENTER YOUR 4-CHARACTER CODE</label>
@@ -243,9 +243,9 @@ export default function CodeAccessFooter({ onEnterCode, onGetCode }: Props) {
                       {paidBusy ? "CHECKING…" : "ENTER"}
                     </button>
                   </div>
-                  <small className="fx-code-access-attempts">
-                    {attempts >= MAX_ATTEMPTS ? "CODE ENTRY PAUSED · CONTACT SUPPORT" : `${MAX_ATTEMPTS - attempts} ATTEMPTS AVAILABLE`}
-                  </small>
+                  {attempts >= MAX_ATTEMPTS && (
+                    <small className="fx-code-access-attempts" role="status">CODE ENTRY PAUSED · CONTACT SUPPORT</small>
+                  )}
                   {paidMessage && <p className="fx-code-access-feedback" role="alert">{paidMessage}</p>}
                 </form>
                 <button className="fx-code-access-support fx-code-access-secondary-link" type="button" onClick={onEnterCode}>FULL CODE ENTRY ↗</button>
