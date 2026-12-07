@@ -104,9 +104,7 @@ export default function ScrollStory({ onOpenTelegram }: { onOpenTelegram: () => 
                 <span>
                   SCROLL DOWN
                 </span>
-                <span aria-hidden="true">
-                  ↓
-                </span>
+                <span aria-hidden="true">&#8595;</span>
               </a>
             </motion.aside>
           </motion.div>
