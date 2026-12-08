@@ -8,7 +8,7 @@ const Portal = dynamic(() => import("../PrivateRoom/PrivateRoomRouter").then((mo
   ssr: false,
   loading: () => (
     <div className="grid min-h-svh place-items-center text-gold" role="status">
-      Opening your ROOM…
+      ENTRANDO A PRIVROOM…
     </div>
   ),});
 export default function Experience() {

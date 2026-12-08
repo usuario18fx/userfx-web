@@ -112,13 +112,9 @@
   right: 0;
   bottom: 0;
   height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    #8cc8dc4d 14%,
-    #8cc8dc4d 86%,
-    transparent 100%
-  );
+  background: linear-gradient(90deg,
+    transparent 0%,#8cc8dc4d 14%,
+    #8cc8dc4d 86%, transparent 100%);
   pointer-events: none;
 }
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier:last-child::after {
@@ -179,28 +175,37 @@
   object-fit: cover;
   filter: saturate(1.05) contrast(1.04);
 }
-.fx-ah-root.fx-ah-manifesto .fx-ah-tier:hover .fx-ah-tier-image,
-.fx-ah-root.fx-ah-manifesto .fx-ah-tier:focus-within .fx-ah-tier-image,
-.fx-ah-root.fx-ah-manifesto .fx-ah-tier:hover .fx-ah-tier-video,
-.fx-ah-root.fx-ah-manifesto .fx-ah-tier:focus-within .fx-ah-tier-video {
-  opacity: 0.88;
-  transform: translateX(0);
+/* BASIC — ROSA */
+.fx-ah-root.fx-ah-manifesto .fx-ah-tier.fx-ah-basic:hover .fx-ah-tier-image,
+.fx-ah-root.fx-ah-manifesto .fx-ah-tier.fx-ah-basic:focus-within .fx-ah-tier-image {
+  opacity: 0.80;
+  transform: translateX(-60px) scale(1.4);
 }
-
 .fx-ah-root.fx-ah-manifesto .fx-ah-basic .fx-ah-tier-image {
-  background-image: url("/assets/iconRosa.png");
+  background-image: url("/assets/iconos/rosa.png");
   background-position: right 60% center;
   background-size: auto 120%;
+}
+/* VIP — CORONA */
+.fx-ah-root.fx-ah-manifesto .fx-ah-tier.fx-ah-vip:hover .fx-ah-tier-image,
+.fx-ah-root.fx-ah-manifesto .fx-ah-tier.fx-ah-vip:focus-within .fx-ah-tier-image {
+  opacity: 0.80;
+  transform: translateX(-4px) translateY(2px) scale(1.8);
 }
 .fx-ah-root.fx-ah-manifesto .fx-ah-vip .fx-ah-tier-image {
-  background-image: url("/assets/iconCorona.png");
+  background-image: url("/assets/iconCoronaFx.png");
   background-position: right 60% center;
   background-size: auto 120%;
+}
+/* PRO — VIDEO */
+.fx-ah-root.fx-ah-manifesto .fx-ah-tier.fx-ah-pro:hover .fx-ah-tier-video,
+.fx-ah-root.fx-ah-manifesto .fx-ah-tier.fx-ah-pro:focus-within .fx-ah-tier-video {
+  opacity: 0.80;
+  transform: translateX(-60px) scale(1.4);
 }
 .fx-ah-root.fx-ah-manifesto .fx-ah-pro .fx-ah-tier-image {
   display: none;
 }
-
 /* Content */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-content {
   position: relative;
@@ -213,7 +218,6 @@
   margin-left: clamp(70px, 8vw, 130px);
   min-width: 0;
 }
-
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-top {
   display: flex;
   align-items: flex-start;
@@ -296,7 +300,6 @@
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier:focus-within .fx-ah-tier-description {
   color: rgba(232, 248, 252, 0.92);
 }
-
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-bottom {
   display: flex;
   align-items: center;
@@ -578,130 +581,6 @@
 .fx-ah-footer a {
   color: #93d1d6;
 }
-/* ================ RESPONSIVE ==================== */
-@media (max-width: 1150px) and (min-width: 800px) {
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier {
-    padding: clamp(18px, 2vw, 28px);
-  }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-title-block h2 {
-    font-size: clamp(34px, 4vw, 58px);
-  }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-numeral {
-    font-size: clamp(120px, 15vw, 200px);
-    left: -22px;
-  }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-content {
-    margin-left: clamp(60px, 6vw, 100px);
-  }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-bottom {
-    flex-wrap: wrap;
-  }
-}
-@media (max-width: 799px) {
-  .fx-ah-topbar-label {
-    display: none;
-  }
-  .fx-ah-split {
-    grid-template-columns: 1fr;
-    min-height: 0;
-  }
-  .fx-ah-identity {
-    min-height: 0;
-  }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier {
-    min-height: 220px;
-  }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-title-block h2 {
-    font-size: clamp(46px, 10vw, 74px);
-  }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-numeral {
-    font-size: clamp(150px, 26vw, 240px);
-    left: -26px;
-  }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-content {
-    margin-left: clamp(70px, 11vw, 120px);
-  }
-}
-@media (max-width: 540px) {
-  .fx-ah-topbar {
-    height: 56px;
-  }
-  .fx-ah-back {
-    font-size: 9px;
-    padding: 7px 9px;
-  }
-  .fx-ah-identity {
-    padding: 17px;
-  }
-  .fx-ah-heading h1 {
-    font-size: 36px;
-  }
-  .fx-ah-input-row {
-    flex-wrap: wrap;
-  }
-  .fx-ah-input-row input {
-    flex: 1;
-    min-width: 95px;
-  }
-  .fx-ah-input-row button {
-    flex: 1;
-  }
-  .fx-ah-paid-form .fx-ah-input-row select {
-    width: 115px;
-  }
-  .fx-ah-telegram-zone {
-    padding: 15px;
-  }
-  .fx-ah-zone-heading small {
-    font-size: 9px;
-  }
-
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier {
-    padding: 20px 18px;
-    min-height: 210px;
-  }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-numeral {
-    font-size: clamp(120px, 24vw, 170px);
-    left: -18px;
-    -webkit-text-stroke-width: 1px;
-  }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-content {
-    margin-left: clamp(56px, 12vw, 88px);
-  }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-title-block h2 {
-    font-size: clamp(38px, 11vw, 58px);
-  }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-price strong {
-    font-size: clamp(14px, 4vw, 20px);
-  }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-price span {
-    font-size: 8px;
-  }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-description {
-    font-size: 12px;
-  }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-bottom {
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-cta {
-    font-size: 10px;
-    letter-spacing: 0.2em;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-numeral,
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-image,
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-video,
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-cta,
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-cta span {
-    transition: none !important;
-    transform: none !important;
-  }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-video {
-    display: none;
-  }
-}
 /* FX_ACCESS_BOT_INBOX_V1 â€” Telegram-verified private code notifications */
 .fx-ah-root .fx-ah-bot-inbox {
   border-top: 1px solid rgba(77, 197, 203, 0.31);
@@ -891,29 +770,6 @@
   margin: 10px 0 0;
   font-size: 12px;
 }
-@media (max-width: 540px) {
-  .fx-ah-root .fx-ah-bot-inbox-top {
-    gap: 8px;
-  }
-  .fx-ah-root .fx-ah-bot-inbox-title strong {
-    font-size: 11px;
-  }
-  .fx-ah-root .fx-ah-bot-link-row {
-    flex-wrap: wrap;
-  }
-  .fx-ah-root .fx-ah-bot-link-row input {
-    width: 100%;
-  }
-  .fx-ah-root .fx-ah-bot-inbox-title small {
-    font-size: 9px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .fx-ah-root .fx-ah-bot-live {
-    box-shadow: none;
-  }
-}
-
 /* BASIC: Rose texture inside the letters */
 .fx-ah-root.fx-ah-editorial .fx-ah-basic .fx-ah-tier-head h2 {
   background-image: url("/assets/iconRosa.png") !important;
@@ -945,7 +801,6 @@
 .fx-ah-pro .fx-ah-tier-title::before {
   display: none !important;
 }
-
 /* FX â€” PREMIUM IMAGE TYPOGRAPHY */
 .fx-ah-root.fx-ah-editorial .fx-ah-memberships .fx-ah-tier-head h2 {
   display: inline-block !important;
@@ -977,7 +832,6 @@
   content: none !important;
   display: none !important;
 }
-
 /* FX_LETTER_FILL_V2: real image texture inside heading letter shapes; not an overlay behind the text. */
 .fx-ah-root.fx-ah-editorial .fx-ah-tier-head h2 > .fx-ah-letter-art {
   display: inline-block !important;
@@ -1016,8 +870,6 @@
   content: none !important;
   display: none !important;
 }
-
-
 .fx-ah-root.fx-ah-editorial .fx-ah-basic h2:not(:has(> span)),
 .fx-ah-root.fx-ah-editorial .fx-ah-basic h2 > span,
 .fx-ah-root.fx-ah-editorial .fx-ah-pro h2:not(:has(> span)),
@@ -1043,7 +895,9 @@
 }
 .fx-ah-root.fx-ah-editorial .fx-ah-pro h2:not(:has(> span)),
 .fx-ah-root.fx-ah-editorial .fx-ah-pro h2 > span {
-  background-image: url('/assets/iconCorona.png'), linear-gradient(135deg, #b9f5ff 0%, #148fff 40%, #073b9d 77%, #80c9ff 100%) !important;
+  background-image: url('/assets/iconCorona.png'), linear-gradient(135deg, #b9f5ff 0%, #148fff 40%, #073b9d 77%, #80c9ff 100%)
+   !important;
+   transform: scale(1.9); 
   -webkit-text-stroke: 1px rgba(162, 232, 255, .88) !important;
   filter: drop-shadow(0 3px 7px rgba(0, 4, 38, .6)) !important;
 }
@@ -1055,20 +909,15 @@
   content: none !important;
   display: none !important;
 }
-/* VIP â€” ROYAL CROWN TEXTURE */
+/* VIP ROYAL CROWN TEXTURE */
 .fx-ah-root.fx-ah-editorial
 .fx-ah-memberships .fx-ah-vip .fx-ah-tier-head h2 {
   display: inline-block !important;
   width: max-content;
-  background-image:
-    url("/assets/iconCorona.png"),
-    linear-gradient(
-      135deg,
-      #fce8a2 0%,
-      #d8ad55 35%,
-      #125ccc 70%,
-      #e5c77e 100%
-    ) !important;
+  background-image: url("/assets/iconCorona.png"),
+    linear-gradient(135deg,
+    #fce8a2 0%,#d8ad55 35%,
+    #125ccc 70%,#e5c77e 100%) !important;
   background-position: center 48%, center !important;
   background-size: cover, 100% 100% !important;
   background-repeat: no-repeat !important;
@@ -1084,7 +933,162 @@
   display: none !important;
   content: none !important;
 }
-
+/* END FX ACCESS COMPACT PANEL */
+/* FX PROFILE - ANIMATED BACKGROUNDS */
+.fx-ah-root .fx-ah-memberships .fx-ah-basic::before {
+    background-image: url("/assets/my-room/rosaGif.gif") !important;
+}
+.fx-ah-root .fx-ah-memberships .fx-ah-vip::before {
+    background-image: url("/assets/my-room/coronaGif.gif") !important;
+}
+.fx-ah-root .fx-ah-memberships :is(.fx-ah-basic,.fx-ah-vip)::before {
+    content: "" !important;
+    display: block !important;
+    background-size: contain !important;
+    background-position: 75% center !important;
+    background-repeat: no-repeat !important;
+    opacity: 0.75 !important;
+    pointer-events: none;
+}
+/* ================ RESPONSIVE ==================== */
+@media (max-width: 1150px) and (min-width: 800px) {
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier {
+    padding: clamp(18px, 2vw, 28px);
+  }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-title-block h2 {
+    font-size: clamp(34px, 4vw, 58px);
+  }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-numeral {
+    font-size: clamp(120px, 15vw, 200px);
+    left: -22px;
+  }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-content {
+    margin-left: clamp(60px, 6vw, 100px);
+  }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-bottom {
+    flex-wrap: wrap;
+  }}
+@media (max-width: 799px) {
+  .fx-ah-topbar-label {
+    display: none;
+  }
+  .fx-ah-split {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .fx-ah-identity {
+    min-height: 0;
+  }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier {
+    min-height: 220px;
+  }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-title-block h2 {
+    font-size: clamp(46px, 10vw, 74px);
+  }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-numeral {
+    font-size: clamp(150px, 26vw, 240px);
+    left: -26px;
+  }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-content {
+    margin-left: clamp(70px, 11vw, 120px);
+  }}
+@media (max-width: 540px) {
+  .fx-ah-topbar {
+    height: 56px;
+  }
+  .fx-ah-back {
+    font-size: 9px;
+    padding: 7px 9px;
+  }
+  .fx-ah-identity {
+    padding: 17px;
+  }
+  .fx-ah-heading h1 {
+    font-size: 36px;
+  }
+  .fx-ah-input-row {
+    flex-wrap: wrap;
+  }
+  .fx-ah-input-row input {
+    flex: 1;
+    min-width: 95px;
+  }
+  .fx-ah-input-row button {
+    flex: 1;
+  }
+  .fx-ah-paid-form .fx-ah-input-row select {
+    width: 115px;
+  }
+  .fx-ah-telegram-zone {
+    padding: 15px;
+  }
+  .fx-ah-zone-heading small {
+    font-size: 9px;
+  }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier {
+    padding: 20px 18px;
+    min-height: 210px;
+  }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-numeral {
+    font-size: clamp(120px, 24vw, 170px);
+    left: -18px;
+    -webkit-text-stroke-width: 1px;
+  }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-content {
+    margin-left: clamp(56px, 12vw, 88px);
+  }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-title-block h2 {
+    font-size: clamp(38px, 11vw, 58px);
+  }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-price strong {
+    font-size: clamp(14px, 4vw, 20px);
+  }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-price span {
+    font-size: 8px;
+  }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-description {
+    font-size: 12px;
+  }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-bottom {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-cta {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+  }}
+@media (prefers-reduced-motion: reduce) {
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-numeral,
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-image,
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-video,
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-cta,
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-cta span {
+    transition: none !important;
+    transform: none !important;
+  }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-video {
+    display: none;
+  }}
+@media (max-width: 540px) {
+  .fx-ah-root .fx-ah-bot-inbox-top {
+    gap: 8px;
+  }
+  .fx-ah-root .fx-ah-bot-inbox-title strong {
+    font-size: 11px;
+  }
+  .fx-ah-root .fx-ah-bot-link-row {
+    flex-wrap: wrap;
+  }
+  .fx-ah-root .fx-ah-bot-link-row input {
+    width: 100%;
+  }
+  .fx-ah-root .fx-ah-bot-inbox-title small {
+    font-size: 9px;
+  }}
+@media (prefers-reduced-motion: reduce) {
+  .fx-ah-root .fx-ah-bot-live {
+    box-shadow: none;
+  }}
 /* FX ACCESS â€” RESTORE ORIGINAL 50/50 SIZE */
 @media (min-width: 800px) {
   .fx-ah-root .fx-ah-split {
@@ -1094,39 +1098,30 @@
     padding: clamp(10px, 1vw, 18px);
     align-items: start;
   }
-
   .fx-ah-root .fx-ah-memberships,
   .fx-ah-root .fx-ah-identity {
     width: 100%;
     max-width: 100%;
     min-width: 0;
   }
-
   .fx-ah-root .fx-ah-identity {
     padding: clamp(18px, 2vw, 32px);
     gap: 14px;
     min-height: 0;
   }
-
   .fx-ah-root .fx-ah-heading h1 {
     font-size: clamp(30px, 3vw, 48px);
     line-height: 1.08;
   }
-
   .fx-ah-root .fx-ah-telegram-zone {
     min-height: 220px;
     padding: clamp(15px, 1.5vw, 23px);
-  }
-}
-
+  }}
 @media (max-width: 799px) {
   .fx-ah-root .fx-ah-split {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
+  }}
 /* END FX ACCESS ORIGINAL SIZE */
-
 /* FX ACCESS — COMPACT PANEL */
 @media (min-width: 800px) {
   .fx-ah-root .fx-ah-split {
@@ -1134,7 +1129,6 @@
     gap: 14px;
     align-items: start;
   }
-
   .fx-ah-root .fx-ah-identity {
     width: 100%;
     max-width: 650px;
@@ -1143,15 +1137,11 @@
     gap: 12px;
     justify-self: end;
   }
-
   .fx-ah-root .fx-ah-heading h1 {
     font-size: clamp(28px, 2.5vw, 40px);
   }
-
   .fx-ah-root .fx-ah-telegram-zone {
     flex: none;
     min-height: 0;
     padding: 16px;
-  }
-}
-/* END FX ACCESS COMPACT PANEL */
+  }}

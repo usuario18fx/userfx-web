@@ -45,7 +45,24 @@ export default function Friends() {
     const refresh = async () => {
       if (!active || document.hidden || pending || Date.now() < retryAfter) return; pending = true;
       try {
-        const response = await fetch(url, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "heartbeat", inPrivateRoom: /^#\/private-room(?:[/?]|$)/.test(window.location.hash) }), signal: controller.signal });
+        
+        const session = await fetch("/api/access-session", {
+          credentials: "same-origin",
+          cache: "no-store",
+          signal: controller.signal
+        }).then(r => r.ok ? r.json() : null);
+
+        if (session?.authenticated !== true) {
+          if (active) {
+            setData(null);
+            setOpen(false);
+            setNotice("");
+          }
+          return;
+        }
+
+        const response = await fetch(url, { method: "POST"
+, credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "heartbeat", inPrivateRoom: /^#\/private-room(?:[/?]|$)/.test(window.location.hash) }), signal: controller.signal });
         if (response.ok) { retryAfter = 0; const next = await response.json(); if (active) update(next); } else if (response.status === 429 || response.status === 503) { retryAfter = Date.now() + 60000; }
         else if (response.status === 401 || response.status === 403) { if (active) setData(null); }
       } catch {} finally { pending = false; }

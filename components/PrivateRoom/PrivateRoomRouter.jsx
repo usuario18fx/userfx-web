@@ -27,7 +27,10 @@ function PrivateRoomRoute({ route }) {
     "#/private-room/buzon": "buzon",
     "#/private-room/profiles": "profiles",
   };
-  return <RoomNetwork space={spaces[route.split("?")[0]] || "myroom"} />;
+  const space = spaces[route.split("?")[0]];
+  if (space) return <RoomNetwork space={space} />;
+  if (route.split("?")[0] === "#/private-room/legacy" || route.includes("?")) return <RoomNetwork space="myroom" />;
+  return <PrivateRoomMyRoom />;
 }
 export function UserFXApp() {
   const [route, setRoute] = useState(getRoute);

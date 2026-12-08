@@ -368,3 +368,47 @@
 @media (prefers-reduced-motion: reduce) {
   .fx-scroll-story .fx-scroll-cover-crown { transition: none; }
 }
+
+/* FX SCROLL DOWN - FIX */
+.fx-scroll-hero-aside .fx-scroll-cue {
+    align-self: center;
+    margin-top: 12px;
+    margin-right: 70px;
+    gap: 0;
+}
+.fx-scroll-cue span[aria-hidden="true"] {
+    display: none !important;
+}
+.fx-scroll-cue span:first-child {
+    font-size: 11px;
+    animation: fx-cue-bob 1.9s ease-in-out infinite;
+}
+
+
+/* FX - BACKGROUND NUMBER 01 */
+@media (min-width: 901px) {
+    .fx-scroll-hero-grid {
+        isolation: isolate;
+    }
+
+    .fx-scroll-hero-aside strong {
+        visibility: hidden;
+    }
+
+    .fx-scroll-hero-grid::before {
+        content: "01";
+        position: absolute;
+        right: 8%;
+        top: 52%;
+        transform: translateY(-50%);
+        font-family: "IBM Plex Mono", monospace;
+        font-size: clamp(92px, 15vw, 232px);
+        font-weight: 400;
+        letter-spacing: -.065em;
+        color: #3fd8d0;
+        opacity: .60;
+        z-index: -1;
+        pointer-events: none;
+    }
+}
+

@@ -1415,7 +1415,27 @@ export default function Landing() {
   const [introComplete, setIntroComplete] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
   const [sceneTimedOut, setSceneTimedOut] = useState(false);
-  const showIntro = !introComplete || (!sceneReady && !sceneTimedOut);
+  
+  const [introChecked, setIntroChecked] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem("fx_intro_seen") === "1") {
+        setIntroComplete(true);
+      }
+    } catch {}
+    setIntroChecked(true);
+  }, []);
+
+  const finishIntro = () => {
+    try {
+      sessionStorage.setItem("fx_intro_seen", "1");
+    } catch {}
+    setIntroComplete(true);
+  };
+
+  const showIntro = introChecked && !introComplete;
+
   const openTelegram = () => setTelegramOpen(true);
   // Paid-code entry uses the actual application route (not the identity modal).
   const openCodeEntry = () => {
@@ -1503,7 +1523,7 @@ export default function Landing() {
 {TELEGRAM_DIALOG_STYLES}
 </style>
       {showIntro && (
-      <FxSceneLoader sceneReady={sceneReady || sceneTimedOut} onComplete={() => setIntroComplete(true)} />
+      <FxSceneLoader sceneReady={sceneReady || sceneTimedOut} onComplete={finishIntro} />
       )}
       <SmoothScroll />
       <ScrollStops />

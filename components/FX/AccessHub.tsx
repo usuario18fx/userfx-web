@@ -1,8 +1,8 @@
 /* FX_ACCESS_BOT_INBOX_V1 */
 "use client";
-
 // FX_ACCESS_HUB_FULLSCREEN_V1: full viewport, real backend checks only.
 // FX_ACCESS_MANIFESTO_V5: ghost numerals, hairline dividers, image reveals from right on hover.
+import AccessHubVideo from "./AccessHubVideo";
 import {
   useCallback,
   useEffect,
@@ -14,10 +14,8 @@ import {
 import { FX } from "@/lib/assets";
 import { PLAN_DAYS, PLAN_STARS, PLAN_SESSION_LABELS } from "@/lib/access-plans.js";
 import "./AccessHub.css";
-
 const PLANS = [
-  {
-    id: "basic",
+  { id: "basic",
     name: "BASIC",
     numeral: "01",
     prefix: "BSIC",
@@ -28,8 +26,7 @@ const PLANS = [
     description: "Your first private collection.",
     cta: "BEGIN",
   },
-  {
-    id: "pro",
+  { id: "pro",
     name: "PRO",
     numeral: "02",
     prefix: "PRX0",
@@ -40,8 +37,7 @@ const PLANS = [
     description: "More room for your moment.",
     cta: "ASCEND",
   },
-  {
-    id: "vip",
+  { id: "vip",
     name: "VIP",
     numeral: "03",
     prefix: "VIPX",
@@ -68,15 +64,12 @@ type AccessInboxPayload = {
   error?: string;
 };
 const BOT_LINK_TERMS = "2026-11-08-v1";
-
 const CODE_PATTERN = /^[A-HJ-NP-Z2-9]{4}$/;
 const USERNAME_PATTERN = /^[A-Za-z0-9_]{5,32}$/;
 const MAX_ATTEMPTS = 5;
-
 function getErrorMessage(value: unknown, fallback: string) {
   return value instanceof Error && value.message ? value.message : fallback;
 }
-
 function openRoom(code: string, planId?: string) {
   try {
     sessionStorage.setItem("vault_unlocked", "true");
@@ -87,8 +80,7 @@ function openRoom(code: string, planId?: string) {
     /* Storage can be unavailable in private browsers. */
   }
   window.location.assign("/#/private-room");
-}
-
+  }
 export default function AccessHub() {
   const [username, setUsername] = useState("");
   const [identityOk, setIdentityOk] = useState(false);
@@ -112,16 +104,13 @@ export default function AccessHub() {
   const [botError, setBotError] = useState("");
   const [botNewMessage, setBotNewMessage] = useState(false);
   const lastBotCodeRef = useRef("");
-
   useEffect(() => {
     try {
       const saved = (localStorage.getItem("userfx_telegram_username") || "").replace(/^@+/, "");
       if (USERNAME_PATTERN.test(saved)) setUsername(saved);
     } catch {
       /* Private storage is optional. */
-    }
-  }, []);
-
+  }}, []);
   const loadBotInbox = useCallback(async () => {
     const response = await fetch("/api/access-inbox", {
       credentials: "same-origin",
@@ -139,14 +128,13 @@ export default function AccessHub() {
     if (current && current !== lastBotCodeRef.current) setBotNewMessage(true);
     lastBotCodeRef.current = current;
   }, []);
-
   useEffect(() => {
     let mounted = true;
     const check = () => {
       if (!mounted || document.hidden) return;
       void loadBotInbox().catch(() => {
-        // Do not invent a delivery confirmation when offline.
-      });
+// Do not invent a delivery confirmation when offline.
+    });
     };
     check();
     const timer = window.setInterval(check, 8000);
@@ -155,9 +143,8 @@ export default function AccessHub() {
       mounted = false;
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", check);
-    };
+  };
   }, [loadBotInbox]);
-
   async function connectBotInbox(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!botConsent || botLinkBusy) return;
@@ -179,12 +166,11 @@ export default function AccessHub() {
           code: normalized,
           accepted: true,
           termsVersion: BOT_LINK_TERMS,
-        }),
-      });
+    }),});
       const data = (await response.json().catch(() => ({}))) as {
         linked?: boolean;
         error?: string;
-      };
+    };
       if (!response.ok || !data.linked) throw new Error(data.error || "COULD NOT LINK TELEGRAM");
       setBotLinkCode("");
       setBotConnectOpen(false);
@@ -193,9 +179,7 @@ export default function AccessHub() {
       setBotError(getErrorMessage(error, "LINK UNAVAILABLE · TRY AGAIN"));
     } finally {
       setBotLinkBusy(false);
-    }
-  }
-
+    }}
   function useBotCode(item: AccessInboxNotice) {
     const match = item.code.match(/^(BSIC|PRX0|VIPX)-([A-HJ-NP-Z2-9]{4})$/);
     if (!match) return;
@@ -205,23 +189,19 @@ export default function AccessHub() {
     setBotNewMessage(false);
     paidInputRef.current?.focus();
   }
-
   async function copyBotCode(code: string) {
     try {
       await navigator.clipboard.writeText(code);
       setBotNewMessage(false);
     } catch {
       setBotError("COPY UNAVAILABLE · TAP USE TO FILL YOUR CODE");
-    }
-  }
-
+    }}
   const pickPlan = (value: PaidPrefix) => {
     setPrefix(value);
     setSuffix("");
     setCodeError("");
     paidInputRef.current?.focus();
   };
-
   function pastePaidCode(event: ClipboardEvent<HTMLInputElement>) {
     const pasted = event.clipboardData.getData("text").trim().toUpperCase().replace(/\s+/g, "");
     const match = pasted.match(/^(BSIC|PRX0|VIPX)-?([A-HJ-NP-Z2-9]{4})$/);
@@ -231,7 +211,6 @@ export default function AccessHub() {
     setSuffix(match[2]);
     setCodeError("");
   }
-
   async function submitTelegram(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (identityBusy) return;
@@ -251,8 +230,7 @@ export default function AccessHub() {
           credentials: "same-origin",
           cache: "no-store",
           headers: { Accept: "application/json" },
-        },
-      );
+    },);
       const result: { eligible?: boolean; username?: string; error?: string } = await response
         .json()
         .catch(() => ({}));
@@ -273,9 +251,7 @@ export default function AccessHub() {
       setIdentityMessage(getErrorMessage(error, "TELEGRAM VERIFICATION UNAVAILABLE"));
     } finally {
       setIdentityBusy(false);
-    }
-  }
-
+    }}
   async function submitSpecial(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!identityOk || specialBusy) return;
@@ -314,9 +290,7 @@ export default function AccessHub() {
       setSpecialMessage(getErrorMessage(error, "SIGN-IN UNAVAILABLE"));
     } finally {
       setSpecialBusy(false);
-    }
-  }
-
+    }}
   async function submitPaidCode(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (codeBusy || attempts >= MAX_ATTEMPTS) return;
@@ -357,8 +331,7 @@ export default function AccessHub() {
       setCodeError(getErrorMessage(error, "VERIFICATION UNAVAILABLE"));
     } finally {
       setCodeBusy(false);
-    }
-  }
+    }}
   return (
     <main className="fx-ah-root fx-ah-manifesto">
       {/* HEADER */}
@@ -369,11 +342,9 @@ export default function AccessHub() {
 USER FX
 </span>
         </a>
-
         <span className="fx-ah-topbar-label">
 ᴘʀɪᴠᴀᴛᴇ ᴀᴄᴄᴇꜱꜱ / ɪᴅᴇɴᴛɪᴛʏ
 </span>
-
         <a className="fx-ah-back" href="/#landing">
           BACK TO WEBSITE
           <span aria-hidden="true">
@@ -458,59 +429,57 @@ TELEGRAM STARS
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Get ${plan.name} membership through Telegram Stars`}
-                    title="Open Telegram payment">
-                    {plan.cta}
-                    <span aria-hidden="true">
-↗
-</span>
-                  </a>
-                </div>
-              </div>
-            </article>
-          ))}
-        </section>
-
-        {/* RIGHT: PRIVATE IDENTITY */}
-        <section className="fx-ah-identity" aria-labelledby="fx-ah-title">
-          <div className="fx-ah-heading">
+                     title="Open Telegram payment">
+            {plan.cta}
+           <span aria-hidden="true">
+            ↗
+           </span>
+           </a>
+           </div>
+           </div>
+           </article>
+            ))}
+           </section>
+{/* RIGHT: PRIVATE IDENTITY */}
+            <section data-fx-video-zone="" className="fx-ah-identity"    aria-labelledby="fx-ah-title">
+            <AccessHubVideo />
+            <div className="fx-ah-heading">
             <span className="fx-ah-eyebrow">
-USER FX / PRIVATE IDENTITY
-</span>
+             USER FX / PRIVATE IDENTITY
+            </span>
             <h1 id="fx-ah-title">
-              YOUR PRIVATE <em>
-ACCESS.
-</em>
+              YOUR PRIVATE 
+            <em>
+             ACCESS.
+            </em>
             </h1>
             <p>
-              Two ways to enter your world. Verify your Telegram identity or use the code received
-              after payment.
+              Verify your Telegram username to discover if you qualify for exclusive access and unlock all the benefits of the USER FX experience.
             </p>
-          </div>
-
-          {/* TELEGRAM SIGN-IN */}
-          <div className="fx-ah-telegram-zone">
-            <div className="fx-ah-zone-heading">
-              <span className="fx-ah-telegram-logo">
-                <img src="/assets/iconos/telegram.png" alt="" />
-              </span>
-              <div>
-                <strong>
-TELEGRAM IDENTITY
-</strong>
-                <small>
-PERSONAL ACCESS · USERNAME + SPCL CODE
-</small>
-              </div>
             </div>
-
-            <form className="fx-ah-telegram-form" onSubmit={submitTelegram}>
-              <label htmlFor="fx-ah-username">
-YOUR TELEGRAM USERNAME
-</label>
-              <div className="fx-ah-input-row">
-                <span className="fx-ah-at" aria-hidden="true">
-                  @
-                </span>
+{/* TELEGRAM SIGN-IN */}
+            <div data-fx-video-card="" className="fx-ah-telegram-zone">
+            <div className="fx-ah-zone-heading">
+            <span className="fx-ah-telegram-logo">
+            <img src="/assets/iconos/telegram.png" alt="" />
+            </span>
+            <div>
+            <strong> 
+             TELEGRAM IDENTITY
+            </strong>
+            <small>
+             PERSONAL ACCESS · USERNAME + SPCL CODE
+            </small>
+            </div>
+            </div>
+            <form className="fx-ah-telegram-form" onSubmit= {submitTelegram}>
+            <label htmlFor="fx-ah-username">
+             YOUR TELEGRAM USERNAME
+            </label>
+            <div className="fx-ah-input-row">
+            <span className="fx-ah-at" aria-hidden="true">
+            @
+            </span>
                 <input id="fx-ah-username" type="text" value={username} onChange={(event) => { setUsername(event.target.value.replace(/^@+/, "")); setIdentityOk(false); setIdentityMessage(""); }} placeholder="username" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={32} required />
                 <button type="submit" disabled={identityBusy}>
                   {identityBusy ? "CHECKING…" : "VERIFY USER"}

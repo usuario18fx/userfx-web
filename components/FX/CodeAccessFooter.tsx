@@ -387,11 +387,13 @@ VIPX
                     </button>
                   </div>
 
-                  <small className="fx-code-access-attempts" id="fx-ca-paid-attempts">
+                  <div className="fx-paid-footer"><small className="fx-code-access-attempts" id="fx-ca-paid-attempts">
                     {attempts >= MAX_ATTEMPTS
                       ? "CODE ENTRY PAUSED · CONTACT SUPPORT"
                       : `${MAX_ATTEMPTS - attempts} ATTEMPTS AVAILABLE`}
-                  </small>
+                  </small><span aria-hidden="true">-</span><button className="fx-code-access-support fx-code-access-secondary-link" type="button" onClick={onEnterCode} >
+                  FULL CODE ENTRY ↗
+                </button></div>
 
                   {paidMessage && (
                     <p className="fx-code-access-feedback" role="alert">
@@ -400,9 +402,7 @@ VIPX
                   )}
                 </form>
 
-                <button className="fx-code-access-support fx-code-access-secondary-link" type="button" onClick={onEnterCode} >
-                  FULL CODE ENTRY ↗
-                </button>
+                
               </div>
             )}
 

@@ -1,0 +1,23 @@
+
+[data-fx-video-zone] {
+  position:relative;
+  isolation:isolate;
+}
+.fx-access-video-bg {
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  object-fit:cover;
+  object-position:center;
+  opacity:.45;
+  border-radius:inherit;
+  pointer-events:none;
+  z-index:-1;
+}
+[data-fx-video-card] {
+  background:rgba(3,16,25,.42)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .fx-access-video-bg{display:none}
+}
