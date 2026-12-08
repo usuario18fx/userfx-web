@@ -2164,7 +2164,7 @@ function isAcceptableMedia(ctx) {
   return mime.startsWith("image/") || mime.startsWith("video/");
 }
 async function sendExchangeReplyMedia(ctx) {
-  const options = { reply_markup: getVideocallInlineKeyboard() };
+  const options = {};
   try {
     await ctx.replyWithPhoto(VIDEOCALL_REPLY_IMAGE, options);
     return true;
@@ -2181,7 +2181,7 @@ async function sendExchangeReplyMedia(ctx) {
         userId: String(ctx.from?.id || ""),
         ...getTelegramError(fallbackError),
       });
-      await ctx.reply("📞 ᴘɪᴄᴋ ʏᴏᴜʀ ᴠɪᴅᴇᴏᴄᴀʟʟ ᴏᴘᴛɪᴏɴ", options).catch(() => {});
+      await ctx.reply("Photo temporarily unavailable.").catch(() => {});
       return false;
     }
   }
@@ -2223,7 +2223,17 @@ Item: ${mediaCount}`,
         [Markup.button.callback("ꜱᴇɴᴅ FX-CALL", `approve_call_${userId}`)],
         [Markup.button.callback("✘ ʀᴇᴊᴇᴄᴛ", `reject_video_${userId}`)],
       ]);
-      await adminBot.telegram.sendMessage(ADMIN_CHAT_ID, "ᴄʜᴏᴏꜱᴇ ᴡʜᴇɴ ʏᴏᴜ'ʀᴇ ʀᴇᴀᴅʏ:", { reply_markup: keyboard.reply_markup });
+      await adminBot.telegram.sendMessage(
+        ADMIN_CHAT_ID,
+        `<b>NEW PRIVATE MEDIA</b>
+Name: ${escapeHtml(user.fullName)}
+Username: ${escapeHtml(user.username)}
+ID: ${escapeHtml(userId)}
+Type: ${escapeHtml(kind)}
+
+ᴄʜᴏᴏꜱᴇ ᴡʜᴇɴ ʏᴏᴜ'ʀᴇ ʀᴇᴀᴅʏ:`,
+        { parse_mode: "HTML", reply_markup: keyboard.reply_markup }
+      );
     }
     await setVideoRequest(userId, {
       ...pending,
