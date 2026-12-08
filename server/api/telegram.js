@@ -1440,7 +1440,7 @@ async function sendMainPanel(ctx) {
       getMainKeyboard(),
     );
     logger.info("MAIN PANEL DELIVERED", { updateId: ctx.update?.update_id });
-    await sendMediaSafe(ctx, "video", ASSET_WELCOME_VIDEO);
+
   } catch (error) {
     logger.error("MAIN PANEL ERROR", {
       ...getTelegramError(error),
