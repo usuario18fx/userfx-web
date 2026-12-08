@@ -1,15 +1,12 @@
 /* USER FX · line-based scroll navigation V2
    Replaces the eight distracting dots with a compact segmented axis.
    Mobile retains the expandable section selector. */
-
 body[data-locked="true"] .fx-story-stops {
   display: none !important;
 }
-
 .fx-story-stops-progress {
   display: none;
 }
-
 @media (min-width: 769px) {
   .fx-story-stops,
   .fx-story-stops.is-compact {
@@ -35,7 +32,6 @@ body[data-locked="true"] .fx-story-stops {
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
   }
-
   .fx-story-stops-progress,
   .fx-story-stops.is-compact .fx-story-stops-progress {
     display: block;
@@ -48,16 +44,13 @@ body[data-locked="true"] .fx-story-stops {
     letter-spacing: -.07em;
     border-bottom: 1px solid rgba(63, 216, 208, .2);
   }
-
   .fx-story-stops-progress span {
     color: rgba(143, 181, 187, .57);
   }
-
   .fx-story-stops-mobile-toggle,
   .fx-story-stops.is-compact .fx-story-stops-mobile-toggle {
     display: none;
   }
-
   .fx-story-stops-list,
   .fx-story-stops.is-compact .fx-story-stops-list,
   .fx-story-stops.is-compact.is-mobile-open .fx-story-stops-list {
@@ -80,7 +73,6 @@ body[data-locked="true"] .fx-story-stops {
     box-shadow: none;
     backdrop-filter: none;
   }
-
   .fx-story-stops-list::before {
     content: "";
     position: absolute;
@@ -91,7 +83,6 @@ body[data-locked="true"] .fx-story-stops {
     background: linear-gradient(180deg, transparent, rgba(63, 216, 208, .32) 16%, rgba(63, 216, 208, .32) 84%, transparent);
     pointer-events: none;
   }
-
   .fx-story-stop,
   .fx-story-stops.is-compact .fx-story-stop {
     display: grid;
@@ -108,7 +99,6 @@ body[data-locked="true"] .fx-story-stops {
     transform: none;
     cursor: pointer;
   }
-
   .fx-story-stop-dot,
   .fx-story-stops.is-compact .fx-story-stop-dot {
     order: 0;
@@ -123,7 +113,6 @@ body[data-locked="true"] .fx-story-stops {
     transform: none;
     transition: width .2s ease, height .2s ease, background .2s ease, box-shadow .2s ease, opacity .2s ease;
   }
-
   .fx-story-stop:hover .fx-story-stop-dot,
   .fx-story-stops.is-compact .fx-story-stop:hover .fx-story-stop-dot {
     width: 4px;
@@ -132,7 +121,6 @@ body[data-locked="true"] .fx-story-stops {
     opacity: 1;
     box-shadow: 0 0 8px rgba(63, 216, 208, .32);
   }
-
   .fx-story-stop.is-active .fx-story-stop-dot,
   .fx-story-stops.is-compact .fx-story-stop.is-active .fx-story-stop-dot {
     flex-basis: auto;
@@ -142,7 +130,6 @@ body[data-locked="true"] .fx-story-stops {
     opacity: 1;
     box-shadow: 0 0 9px rgba(63, 216, 208, .6);
   }
-
   .fx-story-stop-label,
   .fx-story-stops.is-compact .fx-story-stop-label {
     position: absolute;
@@ -169,7 +156,6 @@ body[data-locked="true"] .fx-story-stops {
     pointer-events: none;
     transition: opacity .2s ease, transform .2s ease, visibility .2s;
   }
-
   .fx-story-stop:hover .fx-story-stop-label,
   .fx-story-stop:focus-visible .fx-story-stop-label,
   .fx-story-stops.is-compact .fx-story-stop:hover .fx-story-stop-label,
@@ -178,33 +164,29 @@ body[data-locked="true"] .fx-story-stops {
     visibility: visible;
     opacity: 1;
     transform: translate(0, -50%);
-  }
-}
-
+  }}
 @media (max-width: 768px) {
   .fx-story-stops-progress {
     display: none;
   }
-
   .fx-story-stops-mobile-toggle {
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
   }
-
   .fx-story-stops-list {
     overscroll-behavior-y: contain;
     scrollbar-width: thin;
     scrollbar-color: #3fd8d0 rgba(4, 12, 20, .8);
-  }
-}
-
+  }}
 @media (prefers-reduced-motion: reduce) {
   .fx-story-stop-dot,
   .fx-story-stop-label {
     transition: none !important;
-  }
-}
-
+  }}
 /* Native scrolling for the expanded chapter picker, independent of the page. */
 .fx-story-stops-list { touch-action:pan-y; }
 @media(max-width:768px) { .fx-story-stops-list { overscroll-behavior-y:contain; -webkit-overflow-scrolling:touch; } }
+.fx-scroll-stops-rail,
+.fx-scroll-stops-rail-v2 {
+  display: none !important;
+}

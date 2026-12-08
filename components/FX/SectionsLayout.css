@@ -49,6 +49,32 @@
   transform: scale(1.2) rotate(90deg);
   pointer-events: none;
 }
+/* ===== VIP CARD CROWN BACKGROUND ===== */
+#access .fx-plan-card.fx-plan-vip,
+#access .fx-plan-card--vip,
+#access .fx-plan-vip {
+  position: relative;
+  overflow: hidden;
+}
+#access .fx-plan-card.fx-plan-vip::before,
+#access .fx-plan-card--vip::before,
+#access .fx-plan-vip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(5, 10, 16, 0.22), rgba(5, 10, 16, 0.68)),
+    url("/assets/my-room/coronaGif.gif") center center / cover no-repeat;
+  opacity: 0.32;
+  z-index: 0;
+  pointer-events: none;
+}
+#access .fx-plan-card.fx-plan-vip > *,
+#access .fx-plan-card--vip > *,
+#access .fx-plan-vip > * {
+  position: relative;
+  z-index: 1;
+}
 #access .fx-plan-card.plan-vip .fx-plan-bg::before {
   content: "";
   position: absolute;
@@ -517,3 +543,31 @@
 #access .fx-plan-footer { margin-top:12px; padding-top:10px; gap:10px; }
 #access .fx-plan-cta { min-height:46px; padding-block:6px; }
 /* END FX_MEMBERSHIP_COMPACT_V5 */
+/* ===== VIP CARD CROWN BACKGROUND ===== */
+#access .fx-plan-card.fx-plan-vip,
+#access .fx-plan-card--vip,
+#access .fx-plan-vip {
+  position: relative;
+  overflow: hidden;
+}
+
+#access .fx-plan-card.fx-plan-vip::before,
+#access .fx-plan-card--vip::before,
+#access .fx-plan-vip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(5, 10, 16, 0.22), rgba(5, 10, 16, 0.68)),
+    url("/assets/my-room/coronaGif.gif") center center / cover no-repeat;
+  opacity: 0.32;
+  z-index: 0;
+  pointer-events: none;
+}
+
+#access .fx-plan-card.fx-plan-vip > *,
+#access .fx-plan-card--vip > *,
+#access .fx-plan-vip > * {
+  position: relative;
+  z-index: 1;
+}

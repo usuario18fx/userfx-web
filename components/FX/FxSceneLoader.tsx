@@ -117,7 +117,7 @@ export default function FxSceneLoader({ onComplete, sceneReady }: Props) {
     };
 
     new GLTFLoader().load(
-      "/logoFX.glb",
+      "/assets/logos.glb/logoFX.glb",
       (gltf) => {
         if (disposed) return;
         statue = gltf.scene;

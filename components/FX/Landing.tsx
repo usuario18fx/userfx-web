@@ -1547,10 +1547,14 @@ export default function Landing() {
         })),
         { id: "rooms", hold: .65, content: <JourneyRoomPreviews /> },
         { id: "access", hold: .2, content: <SectionPricing /> },
-        { id: "faq", hold: .2, content: <SectionFaq /> },
-        { id: "fx-access-modal", hold: .2, content: <CodeAccessFooter onEnterCode={openCodeEntry} onGetCode={openPlanList} /> },
-        { id: "fx-footer", hold: .35, content: <FooterBar horizontal /> }
+        { id: "faq", hold: .2, content: <SectionFaq /> }
       ]} />
+      <div id="fx-access-modal" className="fx-vertical-access">
+        <CodeAccessFooter onEnterCode={openCodeEntry} onGetCode={openPlanList} />
+      </div>
+      <div id="fx-footer" className="fx-vertical-footer">
+        <FooterBar horizontal />
+      </div>
       </main>
       </div>
       {identityNotice && (

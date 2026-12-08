@@ -26,7 +26,8 @@
 .fx-journey-panel > #access,.fx-journey-panel > #faq { flex:none; padding-block:clamp(12px,2.5vh,30px)!important; margin:0!important; }
 .fx-journey-panel > #access .mb-8 { margin-bottom:16px!important; }
 .fx-journey-panel > #faq > div > div { row-gap:14px!important; }
-.fx-journey-panel > #faq .fx-faq button { padding-block:clamp(7px,1.1vh,13px); }
+.fx-journey-panel > #faq .fx-faq button { padding-block:clamp(7px,1.1vh,13px); 
+}
 .fx-journey-panel--fx-access-modal .fx-code-access-section { flex:none; padding:18px 12px!important; }
 .fx-journey-panel--fx-footer .fx-footer-reveal { position:relative!important; height:auto!important; min-height:0!important; flex:none; }
 .fx-journey-panel--fx-footer .fx-footer-bar { position:relative!important; inset:auto!important; transform:none!important; visibility:visible!important; pointer-events:auto!important; }
@@ -42,14 +43,91 @@
   .fx-journey .pv-journey-protocol .pv-content { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); align-items:start; padding:14px 20px; gap:8px; }
   .fx-journey .pv-journey-protocol .pv-title { font-size:clamp(28px,7vw,50px); }
   .fx-journey .pv-journey-protocol .pv-left { gap:5px; }
-  .fx-journey .pv-journey-protocol .pv-intro { font-size:12px; line-height:1.3; max-width:100%; }
-}
+  .fx-journey .pv-journey-protocol .pv-intro { font-size:12px; line-height:1.3; max-width:100%; 
+  }}
 @media(max-width:767px) { .fx-journey-photo { flex-basis:100%; width:100%; } .fx-journey-photo img { object-fit:contain; background:#05070b; } }
 @media(min-width:769px) { .fx-story-stops .fx-story-stop,.fx-story-stops.is-compact .fx-story-stop { height:clamp(15px,3.3vh,25px); min-height:0; flex-basis:clamp(15px,3.3vh,25px); } .fx-story-stops .fx-story-stop.is-active .fx-story-stop-dot { height:17px; } }
-@media(prefers-reduced-motion:reduce) { .fx-journey-track { will-change:auto; } }
-
+@media(prefers-reduced-motion:reduce) { .fx-journey-track { will-change:auto; 
+} }
 /* BEGIN FX_PROTOCOL_CONTROLS_V5 */
 .fx-journey-protocol-controls { display:flex; gap:8px; }
 .fx-journey-protocol-controls button { width:38px; height:34px; border:1px solid #42636c; border-radius:5px; background:#0c1c24; color:#8ae6e3; }
 .fx-journey-protocol-controls button:disabled { opacity:.35; }
 /* END FX_PROTOCOL_CONTROLS_V5 */
+/* ===== HIDE RIGHT RAIL / BOTTOM STRIP ===== */
+.fx-hj-rail,
+.fx-hj-progress,
+.fx-hj-scrollbar,
+.fx-stop-rail,
+.fx-stop-rail-v2,
+.fx-scroll-indicator,
+.fx-section-indicator,
+.fx-floating-progress,
+.fx-right-progress,
+.fx-journey-progress,
+.fx-journey-rail,
+.fx-journey-scroll,
+.fx-scroll-stops-rail,
+.fx-scroll-stops-rail-v2 {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.fx-hj-bottom,
+.fx-bottom-strip,
+.fx-bottom-bar,
+.fx-bottom-nav,
+.fx-bottom-dock,
+.fx-journey-bottom,
+.fx-journey-footer,
+.fx-journey-mini-nav,
+.fx-journey-pager,
+.fx-journey-controls {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.fx-hj-shell,
+.fx-hj-root,
+.fx-horizontal-journey,
+.fx-journey-shell {
+  padding-right: 0 !important;
+  padding-bottom: 0 !important;
+}
+/* FX_VERTICAL_END_V6 */
+.fx-vertical-access {
+    position: relative;
+    min-height: calc(100svh - 64px);
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    scroll-margin-top: 64px;
+    background: #05070b;
+}
+
+.fx-vertical-footer .fx-footer-reveal {
+    position: relative !important;
+    height: auto !important;
+    min-height: 0 !important;
+}
+
+.fx-vertical-footer .fx-footer-bar {
+    position: relative !important;
+    inset: auto !important;
+    transform: none !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+}
+
+.fx-story-stops {
+    display: none !important;
+}
+
+.fx-journey-panel {
+    scrollbar-width: none;
+}
+
+.fx-journey-panel::-webkit-scrollbar {
+    display: none;
+}
