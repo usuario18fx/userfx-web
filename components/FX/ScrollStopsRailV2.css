@@ -204,3 +204,7 @@ body[data-locked="true"] .fx-story-stops {
     transition: none !important;
   }
 }
+
+/* Native scrolling for the expanded chapter picker, independent of the page. */
+.fx-story-stops-list { touch-action:pan-y; }
+@media(max-width:768px) { .fx-story-stops-list { overscroll-behavior-y:contain; -webkit-overflow-scrolling:touch; } }

@@ -12,6 +12,7 @@ import { useAdminMode } from "../PR-AdminMode";
 import { SpaceMotion, SpacePanel } from "../../FX/SpaceMotion";
 import { useFxSound } from "./use-fx-sound";
 import "./RoomNetwork.css";
+import FXRoomGrainField from "./FXRoomGrainField";
 type Space = "myroom" | "stage" | "buzon" | "profiles" | "gallery";
 type Bootstrap = { profile: Profile; myRoom: { id: string }; iceServers: RTCIceServer[] };
 export default function RoomNetwork({ space }: { space: Space }) {
@@ -641,6 +642,7 @@ YOU'RE IN
 <div className="ufx-stage-grid" aria-label="Stage camera layout">
 <article className="ufx-stage-main" aria-label="Main stage camera">
 {stageStream && stageMain?.cameraOn ? <VideoStream stream={stageStream} mirrored={stageMain.id === profile.id} /> : stageMain ? <Avatar name={stageMain.name} large /> : <div className="ufx-stage-welcome">
+<FXRoomGrainField />
 <img className="ufx-stage-poster" src="/assets/userFX.png" alt="" />
 <div className="ufx-stage-welcome-copy">
 <span>NO HAY DOS ENCUENTROS IGUALES</span>
@@ -664,6 +666,7 @@ YOU'RE IN
 </div>
  :
 <div className="ufx-scene">
+<FXRoomGrainField />
 <div className="ufx-orbit ufx-orbit-one" />
 <div className="ufx-orbit ufx-orbit-two" />
 <div className="ufx-scene-mark">

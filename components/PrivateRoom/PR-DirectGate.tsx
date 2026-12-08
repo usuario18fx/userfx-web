@@ -24,6 +24,8 @@
             children: ReactNode;
             forceOpen?: boolean;
             onRequestClose?: () => void;
+            inlineCode?: boolean;
+            inlineActive?: boolean;
           };
 
           type SessionResponse = {
@@ -144,9 +146,9 @@ function normalizeSpecialSuffix(value: string) {
     .slice(0, 4);
 }
 
-export default function PrivateRoomDirectGate({ children, forceOpen = false, onRequestClose }: DirectGateProps) {
+export default function PrivateRoomDirectGate({ children, forceOpen = false, onRequestClose, inlineCode = false, inlineActive = true }: DirectGateProps) {
   const accessHash = typeof window !== "undefined" ? window.location.hash : "";
-  const forceGate = forceOpen || accessHash.startsWith("#/private-room-access");
+  const forceGate = inlineCode || forceOpen || accessHash.startsWith("#/private-room-access");
 
   const [checking, setChecking] = useState(!forceGate);
 
@@ -167,7 +169,7 @@ export default function PrivateRoomDirectGate({ children, forceOpen = false, onR
   const [prefixMenuOpen, setPrefixMenuOpen] = useState(false);
 
   const [secondaryMode, setSecondaryMode] = useState<SecondaryMode>(
-    forceGate ? (accessHash.startsWith("#/private-room-access/plans") ? "plans" : "none") : "none"
+    inlineCode ? "code" : forceGate ? (accessHash.startsWith("#/private-room-access/plans") ? "plans" : "none") : "none"
   );
   useEffect(() => {
     const supplied = new URLSearchParams(window.location.search).get("code");
@@ -286,6 +288,7 @@ export default function PrivateRoomDirectGate({ children, forceOpen = false, onR
   /* ─────   SAVED TELEGRAM USERNAME ─────── */
 
   useEffect(() => {
+    if (inlineCode && !inlineActive) return;
     try {
       const saved = normalizeTelegramUsername(localStorage.getItem(USERNAME_STORAGE_KEY) || "");
 
@@ -294,7 +297,7 @@ export default function PrivateRoomDirectGate({ children, forceOpen = false, onR
         setUsernameRemembered(true);
       }
     } catch {}
-  }, []);
+  }, [inlineCode, inlineActive]);
 
   /* ═══════════ VERIFIED TRANSITION ═══════════ */
 
@@ -594,7 +597,7 @@ export default function PrivateRoomDirectGate({ children, forceOpen = false, onR
   /* ─────   LOCK PRIVATE GATE VIEWPORT ─────── */
 
   useEffect(() => {
-    if (checking || authenticated) return;
+    if (inlineCode || checking || authenticated) return;
 
     if (typeof window === "undefined") return;
 
@@ -609,7 +612,7 @@ export default function PrivateRoomDirectGate({ children, forceOpen = false, onR
     return () => {
       document.body.style.overflow = bodyOverflow;
     };
-  }, [checking, authenticated]);
+  }, [checking, authenticated, inlineCode]);
 
   /* ─────   VERIFY CODE ─────── */
 
@@ -971,6 +974,105 @@ export default function PrivateRoomDirectGate({ children, forceOpen = false, onR
 
   if (authenticated) {
     return <>{children}</>;
+  }
+
+  // Both the full-page gate and the landing card use this exact same form and verifier.
+  const codeEntry = (
+            <form className="pvr-direct-form pvr-direct-secondary-panel" onSubmit={handleSubmit}>
+              <div className="pvr-direct-code-line">
+                <div className={`pvr-direct-inputs ${prefix === "SPCL" || suffix.length > 0 ? "is-on" : "is-off"}`} data-prefix={prefix}>
+                  <div ref={prefixDropdownRef} className={`pvr-direct-prefixes ${prefixMenuOpen ? "is-open" : ""}`}>
+                    <button type="button" className="pvr-direct-prefix pvr-plan-prefix-art" data-plan-prefix={prefix} onClick={() => !loading && attempts < MAX_ATTEMPTS && setPrefixMenuOpen((current) => !current)} disabled={loading || attempts >= MAX_ATTEMPTS} aria-haspopup="listbox" aria-expanded={prefixMenuOpen} aria-label="Access code prefix">
+                      {prefix === "PRX0" && inlineActive && !reducedMotion && <video className="pvr-plan-prefix-video" src="/assets/FX-Y24V01.mp4" poster="/icon7.png" autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />}
+                      {inlineCode ? <span className="pvr-prefix-label"><strong>{prefix}</strong><small>{prefix === "BSIC" ? "BASIC" : prefix === "PRX0" ? "PRO" : prefix === "VIPX" ? "VIP" : "SPECIAL"}</small></span> : <span>{prefix}</span>}
+
+                      <i aria-hidden="true" />
+                    </button>
+
+                    <div className="pvr-direct-prefix-menu" hidden={inlineCode && !prefixMenuOpen} role="listbox" aria-label="Access code prefix options">
+                      {(["BSIC", "PRX0", "VIPX", "SPCL"] as const)
+                        .filter((plan) => plan !== prefix)
+                        .map((plan) => (
+                          <button
+                            key={plan}
+                            type="button"
+                            role="option"
+                            aria-selected={prefix === plan}
+                            className={`pvr-plan-prefix-art ${prefix === plan ? "is-selected" : ""}`}
+                            data-plan-prefix={plan}
+                            onClick={() => {
+                              setPrefix(plan);
+                              setSuffix("");
+                              setPrefixMenuOpen(false);
+                              setError("");
+                              setNotice("");
+                            }}>
+                            {plan === "PRX0" && prefixMenuOpen && inlineActive && !reducedMotion && <video className="pvr-plan-prefix-video" src="/assets/FX-Y24V01.mp4" poster="/icon7.png" autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />}
+                            {inlineCode ? <span className="pvr-prefix-label"><strong>{plan}</strong><small>{plan === "BSIC" ? "BASIC" : plan === "PRX0" ? "PRO" : plan === "VIPX" ? "VIP" : "SPECIAL"}</small></span> : <span>{plan}</span>}
+                          </button>
+                        ))}
+                    </div>
+                  </div>
+
+                  <span className="pvr-direct-code-emoji" aria-hidden="true">
+                    {prefix === "BSIC" ? "🌹" : prefix === "PRX0" ? "🔥" : prefix === "VIPX" ? "👑" : "✦"}
+                  </span>
+
+                  <input
+                    type="text"
+                    value={suffix}
+                    onChange={(event) => {
+                      setSuffix(event.target.value.toUpperCase());
+                      setNotice("");
+                    }}
+                    placeholder="CODE"
+                    maxLength={4}
+                    autoCapitalize="characters"
+                    autoComplete="off"
+                    onPaste={(event) => {
+                      const pasted = event.clipboardData.getData("text").trim().toUpperCase().replace(/\s+/g, "");
+                      const full = pasted.match(/^(BSIC|PRX0|VIPX|SPCL)-?([A-HJ-NP-Z2-9]{4})$/);
+                      if (!full) return;
+                      event.preventDefault();
+                      setPrefix(full[1]);
+                      setSuffix(full[2]);
+                      setError("");
+                      setNotice("");
+                    }}
+                    disabled={loading || attempts >= MAX_ATTEMPTS}
+                    aria-label="Access code suffix; paste the full code to auto-select its plan"
+                  />
+                </div>
+
+                <button type="submit" className={`pvr-direct-code-enter ${suffix.length === 4 ? "is-on" : "is-off"}`} data-prefix={prefix} disabled={loading || attempts >= MAX_ATTEMPTS}>
+                  {loading ? "VERIFYING…" : "ENTER"}
+                </button>
+              </div>
+
+              {error && (
+                <p className="pvr-direct-error" role="alert">
+                  {error}
+                </p>
+              )}
+
+              {notice && (
+                <p className="pvr-direct-notice" role="status">
+                  {notice}
+                </p>
+              )}
+
+              <small className="pvr-direct-attempts">{attempts >= MAX_ATTEMPTS ? "ACCESS TEMPORARILY LOCKED · REFRESH TO TRY AGAIN" : `${MAX_ATTEMPTS - attempts} ATTEMPTS AVAILABLE`}</small>
+            </form>
+  );
+
+  if (inlineCode) {
+    return (
+      <div className="pvr-direct-card pvr-inline-code">
+        <div className="pvr-direct-secondary-stage is-open">
+          {codeEntry}
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -1353,92 +1455,7 @@ export default function PrivateRoomDirectGate({ children, forceOpen = false, onR
         )}
 
         <div className={`pvr-direct-secondary-stage ${secondaryMode !== "none" ? "is-open" : ""}`}>
-          {secondaryMode === "code" && (
-            /* ───── PANEL “ALREADY GOT CODE” ───── */
-
-            <form className="pvr-direct-form pvr-direct-secondary-panel" onSubmit={handleSubmit}>
-              <div className="pvr-direct-code-line">
-                <div className={`pvr-direct-inputs ${prefix === "SPCL" || suffix.length > 0 ? "is-on" : "is-off"}`} data-prefix={prefix}>
-                  <div ref={prefixDropdownRef} className={`pvr-direct-prefixes ${prefixMenuOpen ? "is-open" : ""}`}>
-                    <button type="button" className="pvr-direct-prefix" onClick={() => !loading && attempts < MAX_ATTEMPTS && setPrefixMenuOpen((current) => !current)} disabled={loading || attempts >= MAX_ATTEMPTS} aria-haspopup="listbox" aria-expanded={prefixMenuOpen} aria-label="Access code prefix">
-                      <span>{prefix}</span>
-
-                      <i aria-hidden="true" />
-                    </button>
-
-                    <div className="pvr-direct-prefix-menu" role="listbox" aria-label="Access code prefix options">
-                      {(["BSIC", "PRX0", "VIPX", "SPCL"] as const)
-                        .filter((plan) => plan !== prefix)
-                        .map((plan) => (
-                          <button
-                            key={plan}
-                            type="button"
-                            role="option"
-                            aria-selected={prefix === plan}
-                            className={prefix === plan ? "is-selected" : ""}
-                            onClick={() => {
-                              setPrefix(plan);
-                              setSuffix("");
-                              setPrefixMenuOpen(false);
-                              setError("");
-                              setNotice("");
-                            }}>
-                            {plan}
-                          </button>
-                        ))}
-                    </div>
-                  </div>
-
-                  <span className="pvr-direct-code-emoji" aria-hidden="true">
-                    {prefix === "BSIC" ? "🌹" : prefix === "PRX0" ? "🔥" : prefix === "VIPX" ? "👑" : "✦"}
-                  </span>
-
-                  <input
-                    type="text"
-                    value={suffix}
-                    onChange={(event) => {
-                      setSuffix(event.target.value.toUpperCase());
-                      setNotice("");
-                    }}
-                    placeholder="CODE"
-                    maxLength={4}
-                    autoCapitalize="characters"
-                    autoComplete="off"
-                    onPaste={(event) => {
-                      const pasted = event.clipboardData.getData("text").trim().toUpperCase().replace(/\s+/g, "");
-                      const full = pasted.match(/^(BSIC|PRX0|VIPX|SPCL)-?([A-HJ-NP-Z2-9]{4})$/);
-                      if (!full) return;
-                      event.preventDefault();
-                      setPrefix(full[1]);
-                      setSuffix(full[2]);
-                      setError("");
-                      setNotice("");
-                    }}
-                    disabled={loading || attempts >= MAX_ATTEMPTS}
-                    aria-label="Access code suffix; paste the full code to auto-select its plan"
-                  />
-                </div>
-
-                <button type="submit" className={`pvr-direct-code-enter ${suffix.length === 4 ? "is-on" : "is-off"}`} data-prefix={prefix} disabled={loading || attempts >= MAX_ATTEMPTS}>
-                  {loading ? "VERIFYING…" : "ENTER"}
-                </button>
-              </div>
-
-              {error && (
-                <p className="pvr-direct-error" role="alert">
-                  {error}
-                </p>
-              )}
-
-              {notice && (
-                <p className="pvr-direct-notice" role="status">
-                  {notice}
-                </p>
-              )}
-
-              <small className="pvr-direct-attempts">{attempts >= MAX_ATTEMPTS ? "ACCESS TEMPORARILY LOCKED · REFRESH TO TRY AGAIN" : `${MAX_ATTEMPTS - attempts} ATTEMPTS AVAILABLE`}</small>
-            </form>
-          )}
+          {secondaryMode === "code" && codeEntry}
 
           {secondaryMode === "plans" && (
             /* ───── PANEL “GET MY CODE” (PLANES) ───── */

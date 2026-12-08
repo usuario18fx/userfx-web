@@ -47,7 +47,6 @@ const ROOM_VIDEOS = [
   "/assets/my-room/room4.mp4",
 ] as const;
 
-const LEFT_HIDDEN = "inset(0% 100% 0% 0%)";
 const RIGHT_HIDDEN = "inset(0% 0% 0% 100%)";
 const VISIBLE = "inset(0% 0% 0% 0%)";
 
@@ -60,7 +59,7 @@ const ROOM_CORNERS = [
 
 const STEP_ANGLE = 32;
 const STEP_SCROLL = 60;
-const PHOTO_SCROLL = 45;
+const PHOTO_SCROLL = 64;
 const VIDEO_STEP = 70;
 
 function timeline(steps: number) {
@@ -201,14 +200,15 @@ function PhotoPanel({
   const clipPath = useTransform(
     progress,
     range,
-    [index % 2 === 0 ? LEFT_HIDDEN : RIGHT_HIDDEN, VISIBLE]
+    [RIGHT_HIDDEN, VISIBLE]
   );
 
-  const scale = useTransform(progress, range, [1.09, 1]);
+  const scale = useTransform(progress, range, [1.12, 1.02]);
+  const imageX = useTransform(progress, range, ["4%", "0%"]);
 
   return (
     <motion.figure className="pv-pic" style={flat ? undefined : { clipPath }}>
-      <motion.div className="pv-pic-zoom" style={flat ? undefined : { scale }}>
+      <motion.div className="pv-pic-zoom" style={flat ? undefined : { scale, x: imageX }}>
         <img src={src} alt={`USER FX photo ${index + 1}`} decoding="async" loading={index < 2 ? "eager" : "lazy"} draggable={false} />
       </motion.div>
     </motion.figure>
@@ -361,6 +361,13 @@ export default function ProtocolVault({
     ["0%", "-5%"]
   );
 
+  // Normal vertical scroll advances the camera horizontally through four half-page panels.
+  // No wheel/touch interception, so navigation and access controls keep native scrolling.
+  const photoTrackX = useTransform(
+    smooth,
+    [config.photos[0][0], config.photos[1][1], config.photos[2][1], config.photos[3][1]],
+    ["0%", "0%", "-25%", "-50%"]
+  );
   const [selected, setSelected] = useState(0);
   const [revealed, setRevealed] = useState(0);
   const [inView, setInView] = useState(false);
@@ -492,15 +499,12 @@ export default function ProtocolVault({
           )}
         </motion.div>
 
-        <motion.div className="pv-pics" style={flat ? undefined : { y: photoLift }}>
-          <div className="pv-pics-half pv-pics-half--left">
-            <PhotoPanel src={photos[0]} index={0} progress={smooth} range={config.photos[0]} flat={flat} />
-            <PhotoPanel src={photos[2]} index={2} progress={smooth} range={config.photos[2]} flat={flat} />
-          </div>
-          <div className="pv-pics-half pv-pics-half--right">
-            <PhotoPanel src={photos[1]} index={1} progress={smooth} range={config.photos[1]} flat={flat} />
-            <PhotoPanel src={photos[3]} index={3} progress={smooth} range={config.photos[3]} flat={flat} />
-          </div>
+        <motion.div className="pv-pics pv-editorial" style={flat ? undefined : { y: photoLift }} aria-label="USER FX editorial photo sequence">
+          <motion.div className="pv-editorial-track" style={flat ? undefined : { x: photoTrackX }}>
+            {photos.slice(0, 4).map((src, index) => (
+              <PhotoPanel key={src + "-" + index} src={src} index={index} progress={smooth} range={config.photos[index]} flat={flat} />
+            ))}
+          </motion.div>
         </motion.div>
 
         <div className="pv-mobile-pics" aria-label="USER FX mobile photo sequence">

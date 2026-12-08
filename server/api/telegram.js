@@ -753,6 +753,7 @@ const BTN_PRO = "🔥 ᴘʀᴏ";
 const BTN_CHANNELS = "ᴄʜᴀɴɴᴇʟꜱ";
 const BTN_REFRESH = "↻ ʀᴇꜰʀᴇꜱʜ";
 const BTN_FX_CALL = "📹 FX-CALL";
+const LEGACY_ZOOM_BUTTON = "🟦 ᴢᴏᴏᴍ";
 const BTN_TELEGRAM = "💬 ᴛᴇʟᴇɢʀᴀᴍ";
 const BTN_CANCEL = "✖ ᴄᴀɴᴄᴇʟ";
 const BTN_BACK_MENU = "↽ ʙᴀᴄᴋ";
@@ -1438,6 +1439,8 @@ async function sendMainPanel(ctx) {
 ᴜꜱᴇ ᴛʜᴇ ʙᴜᴛᴛᴏɴꜱ ʙᴇʟᴏᴡ ᴛᴏ ɴᴀᴠɪɢᴀᴛᴇ ᴏᴜʀ ᴘʀɪᴠᴀᴛᴇ ꜱᴇᴄᴛɪᴏɴꜱ.`,
       getMainKeyboard(),
     );
+    logger.info("MAIN PANEL DELIVERED", { updateId: ctx.update?.update_id });
+    await sendMediaSafe(ctx, "video", ASSET_WELCOME_VIDEO);
   } catch (error) {
     logger.error("MAIN PANEL ERROR", {
       ...getTelegramError(error),
@@ -2359,7 +2362,7 @@ bot.on("text", async (ctx, next) => {
     if (text === BTN_BACK_MENU) {
       return await sendMainPanel(ctx);
     }
-    if (text === BTN_FX_CALL) {
+    if (text === BTN_FX_CALL || text === LEGACY_ZOOM_BUTTON) {
       return await sendFxCallInvite(ctx);
     }
     //// TELEGRAM CALL //
@@ -3713,8 +3716,16 @@ export default async function handler(req, res) {
     isAdmin: isAdminWebhookRoute,
     requestedBot: requestedBot || null,
   });
-  if (!isAdminWebhookRoute && !isUserWebhookRoute) {
-    logger.warn("TELEGRAM WEBHOOK UNAUTHORIZED");
+  // An explicitly addressed webhook must authenticate for that same bot.
+  // Never dispatch a user update through the administrative bot (or vice versa).
+  const roleMismatch = requestedBot !== "" && (
+    (requestedBot !== "user" && requestedBot !== "admin") ||
+    (requestedBot === "user" && !isUserWebhookRoute) ||
+    (requestedBot === "admin" && !isAdminWebhookRoute)
+  );
+  const ambiguousSecret = userSecret.length > 0 && adminSecret.length > 0 && secureCompare(userSecret, adminSecret);
+  if (roleMismatch || ambiguousSecret || (!isAdminWebhookRoute && !isUserWebhookRoute)) {
+    logger.warn("TELEGRAM WEBHOOK UNAUTHORIZED", { requestedBot: requestedBot || null, roleMismatch, ambiguousSecret });
     return res.status(401).json({ ok: false, error: "unauthorized" });
   }
   //// BODY //
@@ -3759,7 +3770,7 @@ export default async function handler(req, res) {
     updateId: update.update_id ?? null,
     hasMessage: Boolean(update.message),
     hasText: Boolean(update.message?.text),
-    messageText: update.message?.text?.slice(0, 100) || null,
+    // Never log message bodies containing private invitation URLs.
     messageType: Object.keys(update.message || {}).find((k) => ["text", "photo", "video", "document", "sticker", "animation", "voice", "video_note", "location", "contact", "poll"].includes(k)) || "other",
     hasCallback: Boolean(update.callback_query),
     hasPhoto: Boolean(update.message?.photo),
@@ -3768,6 +3779,7 @@ export default async function handler(req, res) {
   //// DISPATCH //
   try {
     if (isAdminWebhookRoute) {
+      if (!ADMIN_BOT_TOKEN) return res.status(503).json({ ok: false, error: "admin_bot_unconfigured" });
       await adminBot.handleUpdate(update);
       return res.status(200).json({ ok: true, bot: "admin" });
     }

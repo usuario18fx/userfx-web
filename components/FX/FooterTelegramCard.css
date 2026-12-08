@@ -213,3 +213,12 @@
 @media (max-width: 350px) {
   .fx-footer-tg-actions { grid-template-columns: 1fr; }
 }
+
+.fx-footer-tg-get-link {
+  display:table; margin:14px auto 0; padding:4px 8px;
+  border:0; background:transparent; color:#c9e9ef; cursor:pointer;
+  font-family:inherit; font-weight:600; font-size:12px; line-height:1.4; letter-spacing:.08em;
+  text-decoration:underline; text-underline-offset:4px;
+}
+.fx-footer-tg-get-link:hover { color:#fff; }
+.fx-footer-tg-get-link:focus-visible { outline:2px solid #70dce8; outline-offset:3px; }

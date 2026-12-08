@@ -890,3 +890,15 @@ body:has(.ufx-network)::before,body:has(.ufx-network)::after,#root:has(.ufx-netw
 .ufx-device-layout .ufx-preview-controls{margin-top:0;}
 .ufx-device-options>.ufx-wide{margin-top:20px;}
 @media(max-width:760px){.ufx-network .ufx-device-dialog{width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:16px;}.ufx-device-layout{grid-template-columns:minmax(0,1fr);gap:15px;}.ufx-device-layout .ufx-preview-video{min-height:0;aspect-ratio:16/9;}}
+
+/* FX V7 volumetric idle-room grains; never overlay active camera/video or capture warnings. */
+.ufx-scene,.ufx-stage-welcome { isolation:isolate; }
+.ufx-grain-field { position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; opacity:.68; }
+.ufx-scene > :is(span,h2,p) { position:relative; z-index:1; }
+.ufx-scene > :is(.ufx-scene-mark,.ufx-orbit) { z-index:1; }
+.ufx-stage-welcome .ufx-stage-poster { z-index:0; }
+.ufx-stage-welcome .ufx-grain-field { z-index:1; }
+.ufx-stage-welcome .ufx-stage-welcome-copy { z-index:2; }
+.ufx-mood-arcade .ufx-grain-field { filter:hue-rotate(34deg); }
+.ufx-mood-vintage .ufx-grain-field { filter:sepia(.65); }
+@media(max-width:680px) { .ufx-grain-field { opacity:.5; } }
