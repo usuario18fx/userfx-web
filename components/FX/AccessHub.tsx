@@ -95,6 +95,17 @@ export default function AccessHub() {
   const [codeError, setCodeError] = useState("");
   const [attempts, setAttempts] = useState(0);
   const paidInputRef = useRef<HTMLInputElement>(null);
+  const promotionsRef = useRef<HTMLElement>(null);
+
+  function movePromotions(direction: number) {
+    const el = promotionsRef.current;
+    if (!el) return;
+    const width = el.firstElementChild?.getBoundingClientRect().width || el.clientWidth;
+    el.scrollBy({
+      left: direction * (width + 12),
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
+    });
+  }
   const [botLinked, setBotLinked] = useState(false);
   const [botItems, setBotItems] = useState<AccessInboxNotice[]>([]);
   const [botConnectOpen, setBotConnectOpen] = useState(false);
@@ -333,7 +344,7 @@ export default function AccessHub() {
       setCodeBusy(false);
     }}
   return (
-    <main className="fx-ah-root fx-ah-manifesto">
+    <main className="fx-ah-root fx-ah-manifesto fx-ah-app-v7">
       {/* HEADER */}
       <header className="fx-ah-topbar">
         <a className="fx-ah-brand" href="/" aria-label="USER FX home">
@@ -355,91 +366,7 @@ USER FX
       {/* MAIN TWO-COLUMN LAYOUT */}
       <div className="fx-ah-split">
         {/* LEFT: MEMBERSHIPS — manifesto rows, ghost numerals, image reveals on hover */}
-        <section className="fx-ah-memberships" aria-label="Choose an access membership">
-          {PLANS.map((plan) => (
-            <article key={plan.id} className={`fx-ah-tier fx-ah-${plan.id}`}>
-              <span className="fx-ah-tier-numeral" aria-hidden="true">
-                {plan.numeral}
-              </span>
-              {plan.id === "pro" && (
-                <video className="fx-ah-tier-video" src="/assets/FX-Y24V01.mp4" autoPlay loop muted playsInline preload="metadata" aria-hidden="true" />
-              )}
-                <div className="fx-ah-tier-image" aria-hidden="true" />
-                <div className="fx-ah-tier-content">
-                <div className="fx-ah-tier-top">
-                <div className="fx-ah-tier-title-block">
-                <h2 className="fx-ah-tier-title">     
-             
-<span
-  className={`fx-ah-letter-art ${
-    plan.id === "basic"
-      ? "fx-ah-letter-art--rose"
-      : plan.id === "pro"
-        ? "fx-ah-letter-art--crown"
-        : "fx-ah-letter-art--vip"
-  }`}
-  style={{
-    display: "inline-block",
-    backgroundImage:
-      plan.id === "basic"
-        ? 'url("/assets/iconBasic.png")'
-        : plan.id === "pro"
-          ? 'url("/assets/iconPro.png")'
-          : 'url("/assets/iconVip.png")',
-    backgroundSize: "cover",
-    backgroundPosition: "center 48%",
-    backgroundRepeat: "no-repeat",
-    backgroundClip: "text",
-    WebkitBackgroundClip: "text",
-    color: "transparent",
-    WebkitTextFillColor: "transparent",
-    textShadow: "none",
-  }}
->
-  {plan.name}
-</span>
-
-                </h2>
-                <button
-                      type="button"
-                      className="fx-ah-prefix-select"
-                      onClick={() => pickPlan(plan.prefix)}
-                      aria-label={`Select ${plan.prefix} for an existing paid code`}
-                      title="Select this code prefix">
-                      {plan.prefix}
-                    </button>
-                  </div>
-                  <div className="fx-ah-tier-price">
-                    <strong>✪{plan.stars}</strong>
-                    <span>
-TELEGRAM STARS
-</span>
-                  </div>
-                </div>
-                <p className="fx-ah-tier-description">
-{plan.description}
-</p>
-                <div className="fx-ah-tier-bottom">
-                  <span className="fx-ah-tier-meta">
-                    {plan.days} DAYS · {plan.session.toUpperCase()}
-                  </span>
-                  <a
-                    className="fx-ah-tier-cta"
-                    href={`https://t.me/User18Fx_bot?start=pay_${plan.id}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Get ${plan.name} membership through Telegram Stars`}
-                     title="Open Telegram payment">
-            {plan.cta}
-           <span aria-hidden="true">
-            ↗
-           </span>
-           </a>
-           </div>
-           </div>
-           </article>
-            ))}
-           </section>
+        
 {/* RIGHT: PRIVATE IDENTITY */}
             <section data-fx-video-zone="" className="fx-ah-identity"    aria-labelledby="fx-ah-title">
             <AccessHubVideo />
@@ -701,6 +628,104 @@ PRIVACY
 </a>
           </footer>
         </section>
+        <div className="fx-ah-promotions">
+          <div className="fx-ah-promotions-head">
+            <div>
+              <small>USER FX COLLECTION</small>
+              <h2>Explore memberships</h2>
+            </div>
+            <div className="fx-ah-promo-arrows">
+              <button type="button" aria-label="Previous membership" onClick={() => movePromotions(-1)}>&#8592;</button>
+              <button type="button" aria-label="Next membership" onClick={() => movePromotions(1)}>&#8594;</button>
+            </div>
+          </div>
+          <section ref={promotionsRef} className="fx-ah-memberships" aria-label="Choose an access membership">
+          {PLANS.map((plan) => (
+            <article key={plan.id} className={`fx-ah-tier fx-ah-${plan.id}`}>
+              <span className="fx-ah-tier-numeral" aria-hidden="true">
+                {plan.numeral}
+              </span>
+              {plan.id === "pro" && (
+                <video className="fx-ah-tier-video" src="/assets/FX-Y24V01.mp4" autoPlay loop muted playsInline preload="metadata" aria-hidden="true" />
+              )}
+                <div className="fx-ah-tier-image" aria-hidden="true" />
+                <div className="fx-ah-tier-content">
+                <div className="fx-ah-tier-top">
+                <div className="fx-ah-tier-title-block">
+                <h2 className="fx-ah-tier-title">     
+             
+<span
+  className={`fx-ah-letter-art ${
+    plan.id === "basic"
+      ? "fx-ah-letter-art--rose"
+      : plan.id === "pro"
+        ? "fx-ah-letter-art--crown"
+        : "fx-ah-letter-art--vip"
+  }`}
+  style={{
+    display: "inline-block",
+    backgroundImage:
+      plan.id === "basic"
+        ? 'url("/assets/iconBasic.png")'
+        : plan.id === "pro"
+          ? 'url("/assets/iconPro.png")'
+          : 'url("/assets/iconVip.png")',
+    backgroundSize: "cover",
+    backgroundPosition: "center 48%",
+    backgroundRepeat: "no-repeat",
+    backgroundClip: "text",
+    WebkitBackgroundClip: "text",
+    color: "transparent",
+    WebkitTextFillColor: "transparent",
+    textShadow: "none",
+  }}
+>
+  {plan.name}
+</span>
+
+                </h2>
+                <button
+                      type="button"
+                      className="fx-ah-prefix-select"
+                      onClick={() => pickPlan(plan.prefix)}
+                      aria-label={`Select ${plan.prefix} for an existing paid code`}
+                      title="Select this code prefix">
+                      {plan.prefix}
+                    </button>
+                  </div>
+                  <div className="fx-ah-tier-price">
+                    <strong>✪{plan.stars}</strong>
+                    <span>
+TELEGRAM STARS
+</span>
+                  </div>
+                </div>
+                <p className="fx-ah-tier-description">
+{plan.description}
+</p>
+                <div className="fx-ah-tier-bottom">
+                  <span className="fx-ah-tier-meta">
+                    {plan.days} DAYS · {plan.session.toUpperCase()}
+                  </span>
+                  <a
+                    className="fx-ah-tier-cta"
+                    href={`https://t.me/User18Fx_bot?start=pay_${plan.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Get ${plan.name} membership through Telegram Stars`}
+                     title="Open Telegram payment">
+            {plan.cta}
+           <span aria-hidden="true">
+            ↗
+           </span>
+           </a>
+           </div>
+           </div>
+           </article>
+            ))}
+           </section>
+        </div>
+    
       </div>
     </main>
   );

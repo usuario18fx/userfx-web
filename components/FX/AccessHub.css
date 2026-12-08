@@ -1191,3 +1191,150 @@
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier { flex:none; min-height:150px!important; padding:16px 20px!important; }
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-content { gap:7px; }
 /* END FX_ACCESS_CONTIGUOUS_V5 */
+
+/* FX_PROFILE_APP_V7 */
+.fx-ah-root.fx-ah-app-v7 {
+  background:#070b12;
+  font-family:system-ui,sans-serif;
+}
+.fx-ah-app-v7 .fx-ah-topbar {
+  position:sticky;
+  top:0;
+  z-index:50;
+  background:#090e16;
+  border-color:#223341;
+}
+.fx-ah-root.fx-ah-app-v7 .fx-ah-split {
+  display:flex;
+  flex-direction:column;
+  max-width:980px;
+  margin:auto;
+  padding:16px;
+  gap:24px;
+}
+.fx-ah-root.fx-ah-app-v7 .fx-ah-identity {
+  width:100%;
+  max-width:none;
+  gap:10px!important;
+  padding:16px!important;
+  border-radius:20px;
+  background:#0c141f;
+  border:1px solid #263949;
+}
+.fx-ah-app-v7 .fx-ah-heading h1 {
+  font-family:system-ui,sans-serif;
+  font-size:clamp(25px,5vw,36px);
+  letter-spacing:-.04em;
+}
+.fx-ah-app-v7 .fx-ah-heading p {
+  font-size:13px;
+  line-height:1.5;
+}
+.fx-ah-app-v7 .fx-ah-input-row input,
+.fx-ah-app-v7 .fx-ah-input-row select {
+  border-radius:10px;
+  font-size:16px;
+}
+.fx-ah-promotions {
+  width:100%;
+  min-width:0;
+}
+.fx-ah-promotions-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:14px;
+}
+.fx-ah-promotions-head small {
+  font-size:9px;
+  color:#7895a8;
+  letter-spacing:2px;
+}
+.fx-ah-promotions-head h2 {
+  font-size:18px;
+  font-weight:600;
+  margin:5px 0;
+}
+.fx-ah-promo-arrows {
+  display:flex;
+  gap:8px;
+}
+.fx-ah-promo-arrows button {
+  width:38px;
+  height:38px;
+  border:1px solid #344b5b;
+  border-radius:12px;
+  background:#101b28;
+  color:#bce6f5;
+}
+.fx-ah-root.fx-ah-app-v7 .fx-ah-memberships {
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:min(85%,340px);
+  gap:12px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:none;
+}
+.fx-ah-app-v7 .fx-ah-memberships::-webkit-scrollbar {
+  display:none;
+}
+.fx-ah-root.fx-ah-app-v7 .fx-ah-tier {
+  scroll-snap-align:start;
+  min-height:190px!important;
+  border:1px solid #344657;
+  border-radius:18px;
+  background:#101823;
+  padding:16px!important;
+}
+.fx-ah-app-v7 .fx-ah-tier-numeral,
+.fx-ah-app-v7 .fx-ah-tier::before {
+  display:none!important;
+}
+.fx-ah-root.fx-ah-app-v7 .fx-ah-tier-content {
+  margin-left:0;
+  z-index:2;
+}
+.fx-ah-root.fx-ah-app-v7 .fx-ah-tier-title-block h2 {
+  font-size:30px;
+}
+.fx-ah-app-v7 .fx-ah-letter-art {
+  background-image:none!important;
+  color:#f0f6fb!important;
+  -webkit-text-fill-color:#f0f6fb!important;
+}
+.fx-ah-root.fx-ah-app-v7 .fx-ah-tier-image,
+.fx-ah-root.fx-ah-app-v7 .fx-ah-tier-video {
+  opacity:.85!important;
+  transform:none!important;
+  mask-image:none!important;
+  -webkit-mask-image:none!important;
+  z-index:0;
+}
+.fx-ah-root.fx-ah-app-v7 .fx-ah-basic .fx-ah-tier-image {
+  background:url('/assets/my-room/rosaGif.gif') center/cover no-repeat;
+}
+.fx-ah-root.fx-ah-app-v7 .fx-ah-vip .fx-ah-tier-image {
+  background:url('/assets/my-room/coronaGif.gif') center/cover no-repeat;
+}
+.fx-ah-root.fx-ah-app-v7 .fx-ah-tier::after {
+  display:block!important;
+  inset:0;
+  height:100%;
+  z-index:1;
+  background:linear-gradient(90deg,#040811e8,#04081138);
+}
+.fx-ah-app-v7 .fx-ah-tier-cta {
+  border:1px solid #647d91;
+  border-radius:8px;
+  padding:9px 12px;
+  background:#07111caa;
+}
+@media(min-width:900px) {
+  .fx-ah-root.fx-ah-app-v7 .fx-ah-memberships {
+    grid-auto-columns:calc((100% - 24px)/3);
+  }
+  .fx-ah-promo-arrows { display:none; }
+}

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import dynamic from "next/dynamic";
-import { MenuOverlay, MenuProvider, StickyHeader, useActiveSection } from "./Chrome";
+import { MenuOverlay, MenuProvider, StickyHeader, useActiveSection, useMenu } from "./Chrome";
 import { SmoothScroll, setSmoothScroll } from "./Motion";
 import ScrollStops from "./ScrollStops";
 import ScrollStory from "./ScrollStory";
@@ -14,7 +14,7 @@ import "./TelegramModalRestore.css";
 import RoomIntro from "./RoomIntro";
 import FxSceneLoader from "./FxSceneLoader";
 import { SectionFaq, SectionMethod, SectionPricing } from "./Sections";
-import SiteFooter from "./FooterRedesign";
+
 import { ENTER_URL } from "@/lib/content";
 
 const LANDING_STYLES = String.raw`
@@ -1410,6 +1410,24 @@ function EnterAuthorizedRoom() {
   }, []);
   return null;
 }
+
+function MenuPrivateAccess({onGetCode,onEnterCode}: {
+  onGetCode: () => void;
+  onEnterCode: () => void;
+}) {
+  const { close } = useMenu();
+  return (
+    <section className="fx-menu-gold-access" aria-label="Private access">
+      <button type="button" onClick={() => { close(); onGetCode(); }}>
+        GET CODE <span>&#8599;</span>
+      </button>
+      <button type="button" onClick={() => { close(); onEnterCode(); }}>
+        GOT CODE <span>&#8594;</span>
+      </button>
+    </section>
+  );
+}
+
 export default function Landing() {
   const active = useActiveSection(SECTION_IDS);
   const [accessOpen, setAccessOpen] = useState(false);
@@ -1532,7 +1550,7 @@ export default function Landing() {
       <ScrollStops />
       <StickyHeader active={active} onOpenTelegram={() => { window.location.assign("/access"); }} />
       <MenuOverlay>
-      <SiteFooter onVerified={() => void handleTelegramVerified()} onEnterCode={openCodeEntry} onGetCode={openPlanList} />
+      <MenuPrivateAccess onGetCode={openPlanList} onEnterCode={openCodeEntry} />
       </MenuOverlay>
       <div className="fx-landing">
       <main>
