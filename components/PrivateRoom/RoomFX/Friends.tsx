@@ -7,6 +7,22 @@ import "./Friends.css";
 type Friend = { username: string; name: string; avatarUrl?: string; online: boolean };
 type Data = { self: string; friends: Friend[]; requests: string[]; notices: { id: string; username: string; at: number; kind?: "private-room" }[]; syncPending?: boolean };
 export default function Friends() {
+  const [fxPrivateRoomVisible, setFxPrivateRoomVisible] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setFxPrivateRoomVisible(
+      /^#\/private-room(?:[/?]|$)/.test(window.location.hash) ||
+      /^\/private-room(?:\/|$)/.test(window.location.pathname)
+    );
+    sync();
+    window.addEventListener("hashchange", sync);
+    window.addEventListener("popstate", sync);
+    return () => {
+      window.removeEventListener("hashchange", sync);
+      window.removeEventListener("popstate", sync);
+    };
+  }, []);
+
   const [data, setData] = useState<Data | null>(null), [open, setOpen] = useState(false), [page, setPage] = useState(0);
   const [username, setUsername] = useState(""), [error, setError] = useState(""), [notice, setNotice] = useState(""), [working, setWorking] = useState(false);
   const client = useRef(""), sound = useFxSound(), reduced = useReducedMotion();
@@ -52,7 +68,7 @@ export default function Friends() {
           signal: controller.signal
         }).then(r => r.ok ? r.json() : null);
 
-        if (session?.authenticated !== true) {
+        if (session?.authenticated !== true || !session.accountId || !session.telegramUsername) {
           if (active) {
             setData(null);
             setOpen(false);
@@ -65,12 +81,20 @@ export default function Friends() {
 , credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "heartbeat", inPrivateRoom: /^#\/private-room(?:[/?]|$)/.test(window.location.hash) }), signal: controller.signal });
         if (response.ok) { retryAfter = 0; const next = await response.json(); if (active) update(next); } else if (response.status === 429 || response.status === 503) { retryAfter = Date.now() + 60000; }
         else if (response.status === 401 || response.status === 403) { if (active) setData(null); }
-      } catch {} finally { pending = false; }
+      } catch { if (active) { setData(null); setOpen(false); setNotice(""); } } finally { pending = false; }
+    };
+    
+    const refreshSession = () => {
+      setData(null);
+      setOpen(false);
+      setNotice("");
+      retryAfter = 0;
+      void refresh();
     };
     const visibility = () => { if (document.hidden) leave(); else void refresh(); };
     void refresh(); const timer = setInterval(() => void refresh(), 30000);
-    window.addEventListener("pagehide", leave); window.addEventListener("hashchange", refresh); window.addEventListener("focus", refresh); document.addEventListener("visibilitychange", visibility);
-    return () => { active = false; controller.abort(); clearInterval(timer); leave(); window.removeEventListener("pagehide", leave); window.removeEventListener("hashchange", refresh); window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", visibility); };
+    window.addEventListener("pagehide", leave); window.addEventListener("hashchange", refreshSession); window.addEventListener("focus", refresh); document.addEventListener("visibilitychange", visibility);
+    return () => { active = false; controller.abort(); clearInterval(timer); leave(); window.removeEventListener("pagehide", leave); window.removeEventListener("hashchange", refreshSession); window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", visibility); };
   }, [sound.play]);
   useEffect(() => { if (!notice) return; const timer = setTimeout(() => setNotice(""), 8000); return () => clearTimeout(timer); }, [notice]);
   useEffect(() => { if (open) input.current?.focus(); }, [open]);
@@ -82,7 +106,7 @@ export default function Friends() {
       if (action === "request") { setUsername(""); setNotice("Solicitud de amistad enviada."); }
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Intenta de nuevo."); } finally { setWorking(false); }
   }
-  if (!data) return null;
+  if (!data || !fxPrivateRoomVisible) return null;
   const items = [...data.requests.map((user) => ({ username: user, name: `@${user}`, online: false, request: true })), ...data.friends.map((friend) => ({ ...friend, request: false }))];
   const total = Math.max(1, Math.ceil(items.length / 6)), current = Math.min(page, total - 1);
   const close = () => { setOpen(false); launcher.current?.focus(); };

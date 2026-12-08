@@ -28,6 +28,7 @@ export default function ScrollStory(_props: { onOpenTelegram: () => void }) {
   }, []);
 
   const { scrollYProgress } = useScroll({ target: hero, offset: ["start start", "end start"] });
+
   const titleY = useTransform(scrollYProgress, [0, 1], [0, -70]);
   const titleOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
   const asideY = useTransform(scrollYProgress, [0, 1], [0, -36]);

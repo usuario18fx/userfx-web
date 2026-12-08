@@ -412,3 +412,16 @@
     }
 }
 
+
+
+/* FX_HERO_VIEWPORT_FIX_V3 */
+.fx-scroll-story,
+.fx-scroll-hero,
+.fx-scroll-hero-grid {
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+}
+.fx-scroll-hero-grid {
+    transform: none !important;
+}
