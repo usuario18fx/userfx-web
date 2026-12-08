@@ -2215,7 +2215,37 @@ Type: ${escapeHtml(kind)}
 Item: ${mediaCount}`,
       { parse_mode: "HTML" },
     );
-    await bot.telegram.copyMessage(ADMIN_CHAT_ID, ctx.chat.id, ctx.message.message_id);
+    const media = ctx.message.photo?.length
+      ? ctx.message.photo[ctx.message.photo.length - 1]
+      : ctx.message.video || ctx.message.document;
+
+    if (!media?.file_id) throw new Error("Media unavailable");
+
+    const caption = `<b>PRIVATE MEDIA</b>
+Name: ${escapeHtml(user.fullName)}
+Username: ${escapeHtml(user.username)}
+ID: ${escapeHtml(userId)}
+Type: ${escapeHtml(kind)}`;
+
+    let source;
+    try {
+      const link = await bot.telegram.getFileLink(media.file_id);
+      const response = await fetch(link);
+      if (!response.ok) throw new Error("Download failed");
+      source = Buffer.from(await response.arrayBuffer());
+    } catch {
+      throw new Error("Unable to transfer media to admin bot");
+    }
+
+    const options = { caption, parse_mode: "HTML" };
+
+    if (ctx.message.photo?.length) {
+      await adminBot.telegram.sendPhoto(ADMIN_CHAT_ID, { source, filename: "photo.jpg" }, options);
+    } else if (ctx.message.video) {
+      await adminBot.telegram.sendVideo(ADMIN_CHAT_ID, { source, filename: "video.mp4" }, options);
+    } else {
+      await adminBot.telegram.sendDocument(ADMIN_CHAT_ID, { source, filename: media.file_name || "media" }, options);
+    }
     if (firstMedia) {
       const keyboard = Markup.inlineKeyboard([
         [Markup.button.callback("💬 ʀᴇᴘʟʏ ᴏᴘᴛɪᴏɴꜱ", "admin_message_to:" + userId)],
