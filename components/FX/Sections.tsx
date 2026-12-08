@@ -20,7 +20,7 @@ import VisitorCounter from "@/components/VisitorCounter";
 import { Glyph } from "./Glyph";
 import { RollLabel } from "./Hero";
 import { Drift, Magnetic, Reveal, RevealGroup, SplitText, Spotlight } from "./Motion";
-import ProtocolVault, { type VaultStep } from "./ProtocolVault";
+import ProtocolVault, { JourneyProtocolIntro, type VaultStep } from "./ProtocolVault";
 
 /* ---------- Plan hover videos (typed) ---------- */
 const PLAN_HOVER_VIDEOS = {
@@ -202,7 +202,7 @@ Four spaces. One identity.
 }
 
 /* ---------- Method / Protocol vault ---------- */
-export function SectionMethod() {
+export function SectionMethod({ horizontal = false }: { horizontal?: boolean } = {}) {
   const steps: VaultStep[] = METHOD.map((step) => {
     const href = step.step === "01" ? BOT_URL : step.link;
 
@@ -234,8 +234,9 @@ export function SectionMethod() {
       {" "}
     </>
     );
+  const Vault = horizontal ? JourneyProtocolIntro : ProtocolVault;
   return (
-    <ProtocolVault id="protocol" eyebrowIndex="02" eyebrow="ACCESS PROTOCOL" title={methodTitle} intro="Four steps. Four photographs. The crown turns behind everything and falls into the four private rooms." steps={steps} roomTags={["SPCL", "BSIC", "PRX0", "VIPX"]} />
+    <Vault id="protocol" eyebrowIndex="02" eyebrow="ACCESS PROTOCOL" title={methodTitle} intro="Four steps. Four photographs. The crown turns behind everything and falls into the four private rooms." steps={steps} roomTags={["SPCL", "BSIC", "PRX0", "VIPX"]} />
   );
   }
 /* ---------- Pricing Card Component ---------- */

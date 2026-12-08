@@ -7,8 +7,11 @@ import { jumpToPosition } from "./Motion";
 import { AdminModeSwitch, useAdminMode } from "@/components/PrivateRoom/PR-AdminMode";
 import "./ScrollStory.css";
 import FxGlbIcon from "./FxGlbIcon";
+import { useJourneyScene } from "./JourneyContext";
+import { journeyTop } from "./journeyNavigation";
 export default function ScrollStory(_props: { onOpenTelegram: () => void }) {
   const reduced = useReducedMotion();
+  const journey = useJourneyScene();
   const menu = useMenu();
   const admin = useAdminMode();
   const hero = useRef<HTMLElement>(null);
@@ -20,7 +23,7 @@ export default function ScrollStory(_props: { onOpenTelegram: () => void }) {
       if (cancelled || window.location.hash !== "#landing") return;
       const node = document.getElementById("landing");
       if (!node) return;
-      jumpToPosition(node.getBoundingClientRect().top + window.scrollY);
+      jumpToPosition(journeyTop("landing") ?? (node.getBoundingClientRect().top + window.scrollY));
     };
     const frame = window.requestAnimationFrame(positionHero);
     const retry = window.setTimeout(positionHero, 250);
@@ -67,7 +70,7 @@ export default function ScrollStory(_props: { onOpenTelegram: () => void }) {
           </nav>
         </header>
         <div className="fx-scroll-hero-grid">
-          <motion.div className="fx-scroll-parallax" style={reduced ? undefined : { y: titleY, opacity: titleOpacity }}>
+          <motion.div className="fx-scroll-parallax" style={reduced || journey ? undefined : { y: titleY, opacity: titleOpacity }}>
             <motion.div className="fx-scroll-hero-title" initial={reduced ? false : { opacity: 0, y: 32 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}>
               <p className="fx-scroll-overline">
                 <b>
@@ -99,7 +102,7 @@ export default function ScrollStory(_props: { onOpenTelegram: () => void }) {
               <FxGlbIcon src="/assets/logos.glb/iconCorona.glb" className="fx-scroll-cover-crown" interactive swayAmount={0.14} />
             </div>
           </div>
-          <motion.div className="fx-scroll-parallax fx-scroll-parallax--aside" style={reduced ? undefined : { y: asideY, opacity: asideOpacity }}>
+          <motion.div className="fx-scroll-parallax fx-scroll-parallax--aside" style={reduced || journey ? undefined : { y: asideY, opacity: asideOpacity }}>
             <motion.aside className="fx-scroll-hero-aside" initial={reduced ? false : { opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.25, duration: 0.85 }}>
               <strong>
                 01
@@ -113,9 +116,9 @@ export default function ScrollStory(_props: { onOpenTelegram: () => void }) {
                   CONTROLLED BY YOUR SCROLL
                 </span>
               </p>
-              <a href="#protocol" className="fx-scroll-cue">
+              <a href={journey ? "#crown-playground" : "#protocol"} className="fx-scroll-cue">
                 <span>
-                  SCROLL DOWN
+                  {journey ? "SCROLL RIGHT" : "SCROLL DOWN"}
                 </span>
                 <span aria-hidden="true">
                   â†“

@@ -5,6 +5,7 @@ import { STOP_T, stepIndex, type StepKey } from "./tourTimeline";
 import { travelToPosition } from "./Motion";
 import "./ScrollStops.css";
 import "./ScrollStopsRailV2.css";
+import { journeyTop, journeyActive } from "./journeyNavigation";
 
 const STOPS = [
   { label: "Welcome", key: "welcome" as StepKey },
@@ -12,9 +13,16 @@ const STOPS = [
   { label: "Videocall", key: "videocall-lock" as StepKey },
   { label: "Multimedia", key: "multimedia-lock" as StepKey },
   { label: "Pasarella", key: "stage-lock" as StepKey },
-  { label: "Protocol Step 1", id: "protocol" },
+  { label: "Your Private Room", id: "landing" },
+  { label: "Crown", id: "crown-playground" },
+  { label: "Get In", id: "protocol" },
+  { label: "Photos 1 / 2", id: "spaces" },
+  { label: "Photos 3 / 4", id: "fx-photo-3" },
+  { label: "Room previews", id: "rooms" },
   { label: "Your Access Level", id: "access" },
-  { label: "Good Questions", id: "faq" },
+  { label: "Questions", id: "faq" },
+  { label: "Private Access", id: "fx-access-modal" },
+  { label: "Footer", id: "fx-footer" },
 ] as const;
 
 export default function ScrollStops() {
@@ -29,6 +37,12 @@ export default function ScrollStops() {
       frame = 0;
       const tour = document.getElementById("home");
       if (!tour) return;
+      const horizontal = journeyActive();
+      if (horizontal) {
+        const id = horizontal === "fx-photo-2" ? "spaces" : horizontal === "fx-photo-4" ? "fx-photo-3" : horizontal;
+        const index = STOPS.findIndex(s => "id" in s && s.id === id);
+        if (index >= 0) { setCompact(true); setActive(index); return; }
+      }
       const top = tour.getBoundingClientRect().top + window.scrollY;
       const range = Math.max(1, tour.offsetHeight - window.innerHeight);
       const y = window.scrollY;
@@ -43,9 +57,9 @@ export default function ScrollStops() {
       const cutoff = window.innerHeight * 0.35;
       const inContent = [protocol, access, faq].some((el) => el && el.getBoundingClientRect().top <= cutoff && el.getBoundingClientRect().bottom > 0);
       setCompact(optionsVisible || inContent);
-      if (faq && faq.getBoundingClientRect().top <= cutoff) return setActive(7);
-      if (access && access.getBoundingClientRect().top <= cutoff) return setActive(6);
-      if (protocol && protocol.getBoundingClientRect().top <= cutoff) return setActive(5);
+
+
+
       const p = Math.max(0, Math.min(1, (y - top) / range));
       let current = 0;
       for (let i = 1; i < 5; i++) {
@@ -59,6 +73,7 @@ export default function ScrollStops() {
     };
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("fx:journey-change", onScroll);
     window.addEventListener("resize", onScroll);
     const observer = new MutationObserver(onScroll);
     const tourElement = document.getElementById("home");
@@ -67,6 +82,7 @@ export default function ScrollStops() {
       observer.disconnect();
       if (frame) cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("fx:journey-change", onScroll);
       window.removeEventListener("resize", onScroll);
     };
   }, []);
@@ -95,6 +111,8 @@ export default function ScrollStops() {
       window.dispatchEvent(new CustomEvent("fx:tour-jump", { detail: { key: stop.key, duration: Math.min(3.4, 1.25 + Math.abs(index - active) * 0.4) } }));
       return;
     }
+    const horizontal = journeyTop(stop.id);
+    if (horizontal !== null) { travelToPosition(horizontal); return; }
     const element = document.getElementById(stop.id);
     if (!element) return;
     travelToPosition(element.getBoundingClientRect().top + window.scrollY - 72, Math.min(3.4, 1.25 + Math.abs(index - active) * 0.4));
@@ -104,11 +122,11 @@ export default function ScrollStops() {
   return (
     <nav ref={navRef} className={`fx-story-stops${compact ? " is-compact" : ""}${mobileOpen ? " is-mobile-open" : ""}`} aria-label="USER FX section navigation">
       <div className="fx-story-stops-progress" aria-hidden="true">
-        {String(active + 1).padStart(2, "0")}<span>/08</span>
+        {String(active + 1).padStart(2, "0")}<span>/{String(STOPS.length).padStart(2,"0")}</span>
       </div>
       <button type="button" className="fx-story-stops-mobile-toggle" aria-label={`Navigate sections, currently ${STOPS[active].label}, ${active + 1} of ${STOPS.length}`} aria-expanded={mobileOpen} aria-controls="fx-story-stops-options" onClick={() => setMobileOpen((current) => !current)}>
         <span className="fx-story-stops-mobile-number">
-          {String(active + 1).padStart(2, "0")}<span aria-hidden="true">/08</span>
+          {String(active + 1).padStart(2, "0")}<span aria-hidden="true">/{String(STOPS.length).padStart(2,"0")}</span>
         </span>
         <span className="fx-story-stops-mobile-arrow" aria-hidden="true">
           {mobileOpen ? "×" : "⌃"}

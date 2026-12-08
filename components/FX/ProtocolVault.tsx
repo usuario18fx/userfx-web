@@ -11,6 +11,8 @@ import {
 } from "framer-motion";
 
 import RoseGLBParticles from "./RoseGLBParticles";
+import { useJourneyScene } from "./JourneyContext";
+import { useMotionValue } from "framer-motion";
 import "./ProtocolVault.css";
 
 
@@ -33,7 +35,7 @@ type Props = {
   roomTags?: readonly string[];
 };
 
-const PHOTO_IMAGES = [
+export const PHOTO_IMAGES = [
   "/assets/album/pic00.png",
   "/assets/album/pic01.png",
   "/assets/album/pic02.png",
@@ -363,6 +365,11 @@ export default function ProtocolVault({
 
   // Normal vertical scroll advances the camera horizontally through four half-page panels.
   // No wheel/touch interception, so navigation and access controls keep native scrolling.
+  const photoVisibility = useTransform(
+    smooth,
+    [config.photosStart, config.photos[0][1]],
+    [0, 1]
+  );
   const photoTrackX = useTransform(
     smooth,
     [config.photos[0][0], config.photos[1][1], config.photos[2][1], config.photos[3][1]],
@@ -499,7 +506,7 @@ export default function ProtocolVault({
           )}
         </motion.div>
 
-        <motion.div className="pv-pics pv-editorial" style={flat ? undefined : { y: photoLift }} aria-label="USER FX editorial photo sequence">
+        <motion.div className="pv-pics pv-editorial" style={flat ? undefined : { opacity: photoVisibility }} aria-label="USER FX editorial photo sequence">
           <motion.div className="pv-editorial-track" style={flat ? undefined : { x: photoTrackX }}>
             {photos.slice(0, 4).map((src, index) => (
               <PhotoPanel key={src + "-" + index} src={src} index={index} progress={smooth} range={config.photos[index]} flat={flat} />
@@ -534,4 +541,64 @@ export default function ProtocolVault({
       </section>
     </section>
   );
+}
+
+
+// FX_HORIZONTAL_JOURNEY_V5: retain the original protocol cards and interactive dial.
+export function JourneyProtocolIntro({ id = "protocol", eyebrowIndex = "02", eyebrow, title, intro, steps }: Props) {
+  const scene = useJourneyScene();
+  const fallback = useMotionValue(0);
+  const progress = scene?.progress ?? fallback;
+  const active = useTransform(progress, [0,1], [0, Math.max(0, steps.length - 1)]);
+  const rotation = useTransform(active, n => n * STEP_ANGLE);
+  const [selected, setSelected] = useState(0);
+  const [height, setHeight] = useState(340);
+  const area = useRef<HTMLDivElement>(null);
+  useMotionValueEvent(active, "change", n => setSelected(Math.round(n)));
+  useEffect(() => {
+    const el = area.current;
+    if (!el) return;
+    const update = () => setHeight(Math.max(170, Math.min(400, Math.round(el.clientHeight * .72))));
+    const observer = new ResizeObserver(update); observer.observe(el); update();
+    return () => observer.disconnect();
+  }, []);
+  const radius = Math.round(height / 2 / Math.tan((STEP_ANGLE / 2) * Math.PI / 180));
+  const go = (index: number) => {
+    const next = Math.max(0, Math.min(steps.length - 1, index));
+    // Manual controls are optional; use the same vertical timeline, not separate state.
+    const marker = document.querySelector<HTMLElement>("[data-fx-journey-anchor='protocol']");
+    const root = marker?.closest<HTMLElement>("[data-fx-journey]");
+    const stage = root?.querySelector<HTMLElement>(".fx-journey-stage");
+    if (marker && root && stage) {
+      const base = marker.getBoundingClientRect().top + window.scrollY - Number(root.dataset.headerHeight || 0);
+      window.scrollTo({top:base + (next / Math.max(1,steps.length-1)) * stage.clientHeight * 2.6, behavior:"instant"});
+    }
+  };
+  return <section id={id} className="pv pv-journey-protocol" aria-label="Access protocol">
+    <div className="pv-bg" aria-hidden="true"><div className="pv-rose pv-rose--particles">{scene?.visible && <RoseGLBParticles />}</div><span className="pv-seam"/><span className="pv-vignette"/></div>
+    <div className="pv-content">
+      <div className="pv-left">
+        <p className="pv-eyebrow"><b>{eyebrowIndex}</b><i aria-hidden="true"/><span>{eyebrow}</span></p>
+        <h2 className="pv-title">{title}</h2><p className="pv-intro">{intro}</p>
+        <p className="pv-counter" aria-live="polite"><b>{String(selected+1).padStart(2,"0")}</b> / {String(steps.length).padStart(2,"0")}</p>
+        <div className="fx-journey-protocol-controls" role="group" aria-label="Protocol steps">
+          <button type="button" onClick={()=>go(selected-1)} disabled={selected===0} aria-label="Previous step">←</button>
+          <button type="button" onClick={()=>go(selected+1)} disabled={selected>=steps.length-1} aria-label="Next step">→</button>
+        </div>
+      </div>
+      <div className="pv-right" ref={area}><CombinationDial active={active}/><span className="pv-pointer" aria-hidden="true"/>
+        <div className="pv-viewport"><motion.div className="pv-drum" style={{rotateX:rotation,z:-radius}}>
+          {steps.map((step,index)=><DrumStep key={index} step={step} index={index} active={active} selected={index===selected} height={height} radius={radius}/>)}
+        </motion.div></div>
+      </div>
+    </div>
+  </section>;
+}
+export function JourneyRoomPreviews() {
+  const scene = useJourneyScene();
+  const fallback = useMotionValue(0);
+  return <section id="rooms" className="pv pv-journey-rooms" aria-label="USER FX room previews"><div className="pv-rooms-inner">
+    {ROOM_VIDEOS.map((src,index)=><VideoQuadrant key={src} src={src} index={index} tag={["SPCL","BSIC","PRX0","VIPX"][index]} progress={scene?.progress ?? fallback} range={[0,1]} enabled={Boolean(scene?.visible)} flat={true}/>)}
+    <span className="pv-rooms-cross" aria-hidden="true"/>
+  </div></section>;
 }

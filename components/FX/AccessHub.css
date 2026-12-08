@@ -1,4 +1,4 @@
-﻿@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800&display=swap");
 .fx-ah-root {
   --ah-cyan: #39d6df;
   --ah-ink: #e8fbff;
@@ -1145,3 +1145,49 @@
     min-height: 0;
     padding: 16px;
   }}
+
+/* FX_COMPACT_ACCESS_V4 */
+
+.fx-ah-root .fx-ah-identity {
+    gap: 0 !important;
+    min-height: 0 !important;
+    justify-content: flex-start;
+    padding: 14px !important;
+}
+.fx-ah-root .fx-ah-heading {
+    margin-bottom: 10px;
+}
+.fx-ah-root .fx-ah-telegram-zone,
+.fx-ah-root .fx-ah-paid-zone,
+.fx-ah-root .fx-ah-bot-inbox {
+    flex: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 14px !important;
+    gap: 8px;
+}
+.fx-ah-root .fx-ah-footer {
+    margin-top: 10px !important;
+}
+.fx-ah-root.fx-ah-manifesto .fx-ah-tier {
+    flex: none;
+    min-height: 155px !important;
+    padding: 16px 20px !important;
+}
+.fx-ah-root.fx-ah-manifesto .fx-ah-tier-content {
+    gap: 7px;
+}
+.fx-ah-root.fx-ah-manifesto .fx-ah-tier-title-block h2 {
+    font-size: clamp(30px, 3.8vw, 56px);
+}
+
+/* BEGIN FX_ACCESS_CONTIGUOUS_V5 */
+.fx-ah-root .fx-ah-split { min-height:0!important; align-items:start; }
+.fx-ah-root .fx-ah-identity { min-height:0!important; gap:0!important; justify-content:flex-start; padding:clamp(12px,1.5vw,20px)!important; }
+.fx-ah-root .fx-ah-heading { margin-bottom:10px; }
+.fx-ah-root .fx-ah-telegram-zone,.fx-ah-root .fx-ah-bot-inbox,.fx-ah-root .fx-ah-paid-zone { flex:none!important; min-height:0!important; margin:0!important; padding:12px!important; gap:8px!important; }
+.fx-ah-root .fx-ah-bot-inbox { border:1px solid #315a68; border-radius:8px; }
+.fx-ah-root .fx-ah-footer { margin-top:10px!important; }
+.fx-ah-root.fx-ah-manifesto .fx-ah-tier { flex:none; min-height:150px!important; padding:16px 20px!important; }
+.fx-ah-root.fx-ah-manifesto .fx-ah-tier-content { gap:7px; }
+/* END FX_ACCESS_CONTIGUOUS_V5 */

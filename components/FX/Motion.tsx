@@ -16,6 +16,7 @@ import {
   wrap,
 } from "framer-motion";
 import { EASE, maskWord, rise, stagger } from "@/lib/motion";
+import { journeyTop } from "./journeyNavigation";
 
 export function MotionProvider({ children }: { children: ReactNode }) {
   return (
@@ -69,6 +70,8 @@ export function travelToPosition(top: number, _duration = 1.5) {
   window.scrollTo({ top: limitTop(top), behavior: "smooth" });
 }
 export function sectionTop(target: HTMLElement) {
+  const horizontal = journeyTop(target.id);
+  if (horizontal !== null) return horizontal;
   const header = document.querySelector(".fx-site-header");
   const offset = header?.getBoundingClientRect().height || 64;
   return target.getBoundingClientRect().top + window.scrollY - offset;
@@ -88,6 +91,8 @@ export function SmoothScroll() {
       if (!href || href === "#" || href.startsWith("#/")) return;
       let id: string;
       try { id = decodeURIComponent(href.slice(1)); } catch { return; }
+      const horizontal = journeyTop(id);
+      if (horizontal !== null) { event.preventDefault(); jumpToPosition(horizontal); return; }
       const target = document.getElementById(id);
       if (!target) return;
       event.preventDefault();

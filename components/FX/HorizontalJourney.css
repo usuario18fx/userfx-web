@@ -1,0 +1,55 @@
+/* The stage stays below the real fixed header; panels share one continuous track. */
+.fx-journey { --fx-journey-header:64px; position:relative; width:100%; min-width:0; background:#05070b; }
+.fx-journey-anchor { position:absolute; width:1px; height:1px; left:0; pointer-events:none; }
+.fx-journey-stage { position:sticky; top:var(--fx-journey-header); height:calc(100svh - var(--fx-journey-header)); width:100%; overflow:clip; isolation:isolate; }
+.fx-journey-track { position:relative; display:flex; align-items:stretch; width:100%; height:100%; gap:0; will-change:transform; }
+.fx-journey-panel { box-sizing:border-box; flex:0 0 100%; width:100%; min-width:0; height:100%; position:relative; overflow-x:hidden; overflow-y:auto; background:#05070b; scrollbar-width:thin; scrollbar-color:#375e68 transparent; }
+.fx-journey-panel--landing,.fx-journey-panel--crown-playground,.fx-journey-panel--protocol,.fx-journey-panel--rooms,.fx-journey-photo { overflow:hidden; }
+.fx-journey-photo { flex-basis:50%; width:50%; margin:0; }
+.fx-journey-photo > figure { width:100%; height:100%; margin:0; position:relative; overflow:hidden; }
+.fx-journey-photo img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 10%; }
+.fx-journey-panel--fx-photo-4 img { object-position:50% 20%; }
+.fx-journey .fx-scroll-story,.fx-journey .fx-scroll-hero { height:100%; min-height:0; width:100%; }
+.fx-journey .fx-scroll-topline { display:none; }
+.fx-journey .fx-scroll-hero-grid { margin-top:0; min-height:0; height:100%; padding-block:clamp(16px,4vh,48px); transform:none!important; }
+.fx-journey .fx-rose-stage { height:min(72%,650px); min-height:260px; }
+.fx-journey .fx-scroll-parallax { opacity:1!important; transform:none!important; }
+.fx-journey .fx-crown-playground,.fx-journey .fx-crown-playground-sticky { height:100%; min-height:0; position:relative; top:0; }
+.fx-journey .pv-journey-protocol,.fx-journey .pv-journey-rooms { width:100%; height:100%; min-height:0; position:relative; overflow:hidden; }
+.fx-journey .pv-journey-protocol .pv-bg { position:absolute; }
+.fx-journey .pv-journey-protocol .pv-content { position:absolute; inset:0; height:100%; align-items:center; padding:12px clamp(24px,5vw,86px); }
+.fx-journey .pv-journey-protocol .pv-right { height:100%; max-height:100%; }
+.fx-journey .pv-journey-protocol .pv-card { gap:10px; padding:clamp(16px,2.4vw,32px); }
+.fx-journey .pv-journey-rooms .pv-rooms-inner { position:relative; top:0; height:100%; display:grid; grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr)); gap:0; }
+.fx-journey .pv-journey-rooms .pv-room { position:relative!important; inset:auto!important; width:100%!important; height:100%!important; }
+.fx-journey-panel--access,.fx-journey-panel--faq,.fx-journey-panel--fx-access-modal,.fx-journey-panel--fx-footer { display:flex; flex-direction:column; justify-content:safe center; }
+.fx-journey-panel > #access,.fx-journey-panel > #faq { flex:none; padding-block:clamp(12px,2.5vh,30px)!important; margin:0!important; }
+.fx-journey-panel > #access .mb-8 { margin-bottom:16px!important; }
+.fx-journey-panel > #faq > div > div { row-gap:14px!important; }
+.fx-journey-panel > #faq .fx-faq button { padding-block:clamp(7px,1.1vh,13px); }
+.fx-journey-panel--fx-access-modal .fx-code-access-section { flex:none; padding:18px 12px!important; }
+.fx-journey-panel--fx-footer .fx-footer-reveal { position:relative!important; height:auto!important; min-height:0!important; flex:none; }
+.fx-journey-panel--fx-footer .fx-footer-bar { position:relative!important; inset:auto!important; transform:none!important; visibility:visible!important; pointer-events:auto!important; }
+@media(max-width:900px) {
+  .fx-journey .fx-scroll-hero-grid { grid-template-rows:auto minmax(0,1fr) auto; gap:8px; padding:14px 20px; align-content:center; }
+  .fx-journey .fx-scroll-hero-title h1 { font-size:clamp(36px,10vw,80px); }
+  .fx-journey .fx-scroll-overline { margin-bottom:10px; }
+  .fx-journey .fx-scroll-hero-subtitle { margin:10px 0; }
+  .fx-journey .fx-rose-stage { height:100%; min-height:100px; max-height:35vh; }
+  .fx-journey .fx-scroll-hero-grid > .fx-scroll-parallax--aside { margin:0; }
+  .fx-journey .fx-scroll-hero-aside p { display:none; }
+  .fx-journey .fx-scroll-hero-aside .fx-scroll-cue { margin:0; }
+  .fx-journey .pv-journey-protocol .pv-content { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); align-items:start; padding:14px 20px; gap:8px; }
+  .fx-journey .pv-journey-protocol .pv-title { font-size:clamp(28px,7vw,50px); }
+  .fx-journey .pv-journey-protocol .pv-left { gap:5px; }
+  .fx-journey .pv-journey-protocol .pv-intro { font-size:12px; line-height:1.3; max-width:100%; }
+}
+@media(max-width:767px) { .fx-journey-photo { flex-basis:100%; width:100%; } .fx-journey-photo img { object-fit:contain; background:#05070b; } }
+@media(min-width:769px) { .fx-story-stops .fx-story-stop,.fx-story-stops.is-compact .fx-story-stop { height:clamp(15px,3.3vh,25px); min-height:0; flex-basis:clamp(15px,3.3vh,25px); } .fx-story-stops .fx-story-stop.is-active .fx-story-stop-dot { height:17px; } }
+@media(prefers-reduced-motion:reduce) { .fx-journey-track { will-change:auto; } }
+
+/* BEGIN FX_PROTOCOL_CONTROLS_V5 */
+.fx-journey-protocol-controls { display:flex; gap:8px; }
+.fx-journey-protocol-controls button { width:38px; height:34px; border:1px solid #42636c; border-radius:5px; background:#0c1c24; color:#8ae6e3; }
+.fx-journey-protocol-controls button:disabled { opacity:.35; }
+/* END FX_PROTOCOL_CONTROLS_V5 */

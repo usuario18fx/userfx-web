@@ -16,6 +16,7 @@ import { EASE } from "@/lib/motion";
 import { AdminModeSwitch, useAdminMode } from "@/components/PrivateRoom/PR-AdminMode";
 import { jumpToPosition, setSmoothScroll, travelToPosition } from "./Motion";
 import FxChat from "./FxChat";
+import { journeyTop, journeyActive, journeyNav } from "./journeyNavigation";
 
 const Context = createContext({ open: false, toggle: () => {}, close: () => {} });
 export function useMenu() {
@@ -76,6 +77,8 @@ export function useActiveSection(ids: readonly string[]) {
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => !!el);
     const read = () => {
+      const horizontal = journeyActive();
+      if (horizontal) { setActive(journeyNav(horizontal)); return; }
       const line = window.innerHeight / 3;
       let current = ids[0];
       for (const section of sections)
@@ -84,9 +87,11 @@ export function useActiveSection(ids: readonly string[]) {
     };
     read();
     window.addEventListener("scroll", read, { passive: true });
+    window.addEventListener("fx:journey-change", read);
     window.addEventListener("resize", read);
     return () => {
       window.removeEventListener("scroll", read);
+      window.removeEventListener("fx:journey-change", read);
       window.removeEventListener("resize", read);
     };
   }, [ids]);
@@ -95,6 +100,8 @@ export function useActiveSection(ids: readonly string[]) {
 /* Altura del header fijo: h-16 = 64px. Debe coincidir con --fx-nav-h en ScrollStory.css */
 // FX_ACCESS_CARD_CENTERED_V1
 function centerPrivateAccessCard(): boolean {
+  const horizontal = journeyTop("fx-access-modal");
+  if (horizontal !== null) { travelToPosition(horizontal); return true; }
   const card = document.querySelector<HTMLElement>(".fx-code-access-panel");
   if (!card) return false;
   const headerHeight = document.querySelector<HTMLElement>("header.fixed")?.getBoundingClientRect().height ?? 64;
@@ -154,9 +161,12 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
     event.preventDefault();
     const target = document.getElementById(id);
     close();
-    if (!target) return;
+    if (!target && journeyTop(id) === null) return;
     window.requestAnimationFrame(() => {
       if (id === "access" && centerPrivateAccessCard()) return;
+      const horizontal = journeyTop(id);
+      if (horizontal !== null) { jumpToPosition(horizontal); return; }
+      if (!target) return;
       jumpToPosition(target.getBoundingClientRect().top + window.scrollY - 72);
     });
   };

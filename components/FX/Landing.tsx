@@ -7,6 +7,8 @@ import { SmoothScroll, setSmoothScroll } from "./Motion";
 import ScrollStops from "./ScrollStops";
 import ScrollStory from "./ScrollStory";
 import CrownPlayground from "./CrownPlayground";
+import HorizontalJourney from "./HorizontalJourney";
+import { PHOTO_IMAGES, JourneyRoomPreviews } from "./ProtocolVault";
 import CodeAccessFooter from "./CodeAccessFooter";
 import "./TelegramModalRestore.css";
 import RoomIntro from "./RoomIntro";
@@ -1119,7 +1121,7 @@ function FooterExperiment({ item }: { item: (typeof FOOTER_EXPERIMENTS)[number] 
     </div>
     );
     }
-function FooterBar() {
+function FooterBar({ horizontal = false }: { horizontal?: boolean } = {}) {
   const revealRef = useRef<HTMLDivElement>(null);
   const footerRef = useRef<HTMLElement>(null);
   const [ratingOpen, setRatingOpen] = useState(false);
@@ -1132,6 +1134,7 @@ function FooterBar() {
       if (Number.isInteger(stored) && stored >= 1 && stored <= 5) setRating(stored);
     } catch {
     }
+    if (horizontal) return;
     const stage = revealRef.current;
     const footer = footerRef.current;
     if (!stage || !footer) return;
@@ -1534,15 +1537,22 @@ export default function Landing() {
       <div className="fx-landing">
       <main>
       <RoomIntro onSceneReady={() => setSceneReady(true)} />
-      <ScrollStory onOpenTelegram={openTelegram} />
-      <CrownPlayground />
-      <SectionMethod />
-      <SectionPricing />
-      <SectionFaq />
-      <CodeAccessFooter onEnterCode={openCodeEntry} onGetCode={openPlanList} />
+      <HorizontalJourney scenes={[
+        { id: "landing", hold: .25, content: <ScrollStory onOpenTelegram={openTelegram} /> },
+        { id: "crown-playground", hold: .6, content: <CrownPlayground /> },
+        { id: "protocol", hold: 2.6, content: <SectionMethod horizontal /> },
+        ...PHOTO_IMAGES.map((src, index) => ({
+          id: ["spaces", "fx-photo-2", "fx-photo-3", "fx-photo-4"][index], photo: true, hold: .32,
+          content: <figure><img src={src} alt={`USER FX photo ${index + 1}`} loading="eager" decoding="async" draggable={false}/></figure>
+        })),
+        { id: "rooms", hold: .65, content: <JourneyRoomPreviews /> },
+        { id: "access", hold: .2, content: <SectionPricing /> },
+        { id: "faq", hold: .2, content: <SectionFaq /> },
+        { id: "fx-access-modal", hold: .2, content: <CodeAccessFooter onEnterCode={openCodeEntry} onGetCode={openPlanList} /> },
+        { id: "fx-footer", hold: .35, content: <FooterBar horizontal /> }
+      ]} />
       </main>
       </div>
-      <FooterBar />
       {identityNotice && (
       <div className="fx-identity-verified-toast" role="status">
       <span>

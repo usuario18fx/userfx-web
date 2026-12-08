@@ -3755,3 +3755,12 @@
   .pvr-direct-card.pvr-inline-code .pvr-direct-code-line { grid-template-columns:1fr!important; }
 }
 
+/* BEGIN FX_GOLD_CHOOSER_ONLY_V5 */
+.pvr-direct-card.is-paid-chooser:not(.pvr-inline-code) { --fx-gate-base-transform:none; position:relative!important; inset:auto!important; transform:none!important; width:min(510px,calc(100vw - 24px))!important; min-height:0!important; max-height:calc(100dvh - 32px)!important; padding:26px 22px 18px!important; margin:auto!important; border:1px solid #a78b55!important; border-radius:8px; }
+.pvr-direct-card.is-paid-chooser:not(.pvr-inline-code)::after { content:""; position:absolute; inset:0; pointer-events:none; z-index:3; background:url("/assets/fx-call-metal/blue-top.png") center top/100% 23px no-repeat,url("/assets/fx-call-metal/blue-bottom.png") center bottom/100% 18px no-repeat; filter:sepia(1) saturate(1.45); }
+.pvr-direct-card.is-paid-chooser:not(.pvr-inline-code) .fx-gate-content { min-height:0!important; }
+.pvr-direct-card.is-paid-chooser:not(.pvr-inline-code) .pvr-direct-secondary-actions { margin-top:12px!important; gap:9px!important; }
+.pvr-direct-card.is-paid-chooser:not(.pvr-inline-code) .pvr-direct-secondary-actions>button { min-height:56px!important; padding:10px!important; }
+.pvr-direct-card.is-paid-chooser:not(.pvr-inline-code) .pvr-direct-secondary-stage.is-open { margin:10px 0!important; }
+.pvr-direct-card.is-paid-chooser:not(.pvr-inline-code) .pvr-direct-foot { min-height:0!important; margin-top:8px!important; padding-top:8px!important; }
+/* END FX_GOLD_CHOOSER_ONLY_V5 */

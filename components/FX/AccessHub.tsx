@@ -527,65 +527,6 @@ SPCL —
             </a>
           </div>
 
-          {/* PAID ACCESS CODE */}
-          <div className="fx-ah-paid-zone">
-            <div className="fx-ah-zone-heading">
-              <span className="fx-ah-paid-symbol" aria-hidden="true">
-                ✪
-              </span>
-              <div>
-                <strong>
-PAID ACCESS CODE
-</strong>
-                <small>
-YOUR CODE FROM A TELEGRAM STARS PAYMENT
-</small>
-              </div>
-            </div>
-
-            <form className="fx-ah-paid-form" onSubmit={submitPaidCode}>
-              <label htmlFor="fx-ah-paid-code">
-ENTER YOUR 4-CHARACTER CODE
-</label>
-
-              <div className="fx-ah-input-row fx-ah-paid-inputs">
-                <select value={prefix} onChange={(event) => { setPrefix(event.target.value as PaidPrefix); setSuffix(""); setCodeError(""); }} aria-label="Membership prefix" disabled={codeBusy || attempts >= MAX_ATTEMPTS}>
-                  <option value="BSIC">
-BSIC
-</option>
-                  <option value="PRX0">
-PRX0
-</option>
-                  <option value="VIPX">
-VIPX
-</option>
-                </select>
-
-                <span className="fx-ah-code-separator" aria-hidden="true">
-                  —
-                </span>
-
-                <input ref={paidInputRef} id="fx-ah-paid-code" value={suffix} onChange={(event) => { setSuffix( event.target.value .toUpperCase() .replace(/[^A-HJ-NP-Z2-9]/g, "") .slice(0, 4), ); setCodeError(""); }} onPaste={pastePaidCode} placeholder="CODE" maxLength={4} autoComplete="off" required disabled={codeBusy || attempts >= MAX_ATTEMPTS} />
-
-                <button className="fx-ah-paid-submit" type="submit" disabled={codeBusy || attempts >= MAX_ATTEMPTS}>
-                  {codeBusy ? "CHECKING…" : "ENTER"}
-                </button>
-              </div>
-
-              <small className="fx-ah-attempts">
-                {attempts >= MAX_ATTEMPTS
-                  ? "PLEASE REFRESH OR CONTACT SUPPORT"
-                  : `${MAX_ATTEMPTS - attempts} ATTEMPTS AVAILABLE`}
-              </small>
-
-              {codeError && (
-                <p className="fx-ah-message" role="alert">
-                  {codeError}
-                </p>
-              )}
-            </form>
-          </div>
-
           {/* PRIVATE BOT INBOX: codes are visible only after one-time Telegram linking. */}
           <section className="fx-ah-bot-inbox" aria-label="Telegram bot code notifications">
             <div className="fx-ah-bot-inbox-top">
@@ -691,6 +632,65 @@ PAYMENT CONFIRMED · YOUR PRIVATE ACCESS CODE IS READY.
               </p>
             )}
           </section>
+
+          {/* PAID ACCESS CODE */}
+          <div className="fx-ah-paid-zone">
+            <div className="fx-ah-zone-heading">
+              <span className="fx-ah-paid-symbol" aria-hidden="true">
+                ✪
+              </span>
+              <div>
+                <strong>
+PAID ACCESS CODE
+</strong>
+                <small>
+YOUR CODE FROM A TELEGRAM STARS PAYMENT
+</small>
+              </div>
+            </div>
+
+            <form className="fx-ah-paid-form" onSubmit={submitPaidCode}>
+              <label htmlFor="fx-ah-paid-code">
+ENTER YOUR 4-CHARACTER CODE
+</label>
+
+              <div className="fx-ah-input-row fx-ah-paid-inputs">
+                <select value={prefix} onChange={(event) => { setPrefix(event.target.value as PaidPrefix); setSuffix(""); setCodeError(""); }} aria-label="Membership prefix" disabled={codeBusy || attempts >= MAX_ATTEMPTS}>
+                  <option value="BSIC">
+BSIC
+</option>
+                  <option value="PRX0">
+PRX0
+</option>
+                  <option value="VIPX">
+VIPX
+</option>
+                </select>
+
+                <span className="fx-ah-code-separator" aria-hidden="true">
+                  —
+                </span>
+
+                <input ref={paidInputRef} id="fx-ah-paid-code" value={suffix} onChange={(event) => { setSuffix( event.target.value .toUpperCase() .replace(/[^A-HJ-NP-Z2-9]/g, "") .slice(0, 4), ); setCodeError(""); }} onPaste={pastePaidCode} placeholder="CODE" maxLength={4} autoComplete="off" required disabled={codeBusy || attempts >= MAX_ATTEMPTS} />
+
+                <button className="fx-ah-paid-submit" type="submit" disabled={codeBusy || attempts >= MAX_ATTEMPTS}>
+                  {codeBusy ? "CHECKING…" : "ENTER"}
+                </button>
+              </div>
+
+              <small className="fx-ah-attempts">
+                {attempts >= MAX_ATTEMPTS
+                  ? "PLEASE REFRESH OR CONTACT SUPPORT"
+                  : `${MAX_ATTEMPTS - attempts} ATTEMPTS AVAILABLE`}
+              </small>
+
+              {codeError && (
+                <p className="fx-ah-message" role="alert">
+                  {codeError}
+                </p>
+              )}
+            </form>
+          </div>
 
           <footer className="fx-ah-footer">
             <span>

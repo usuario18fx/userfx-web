@@ -40,7 +40,6 @@
   z-index: 2;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
 }
-/* --- CARD BACKGROUND VIDEO --- */
 #access .fx-plan-card.plan-basic .fx-plan-bg::before {
   content: "";
   position: absolute;
@@ -326,24 +325,6 @@
   transform: translateX(2px);
   background: rgba(255, 255, 255, 0.08);
 }
-@media (max-width: 600px) {
-  #access .fx-plan-cta {
-    min-height: 62px;
-  }
-  #access .fx-plan-cta-label {
-    font-size: 13px;
-  }}
-@media (prefers-reduced-motion: reduce) {
-  #access .fx-plan-cta,
-  #access .fx-plan-cta-icon {
-    transition: none;
-  }
-  #access .fx-plan-cta:hover,
-  #access .fx-plan-cta:focus-visible,
-  #access .fx-plan-cta:hover .fx-plan-cta-icon,
-  #access .fx-plan-cta:focus-visible .fx-plan-cta-icon {
-    transform: none;
-  }}
 /* --- ACCESSIBILITY (FOCUS) --- */
 #access .fx-plan-cta:focus-visible,
 #faq .fx-faq button:focus-visible {
@@ -416,6 +397,123 @@
     transition: none;
   }}
 
+@media (max-width: 600px) {
+  #access .fx-plan-cta {
+    min-height: 62px;
+  }
+  #access .fx-plan-cta-label {
+    font-size: 13px;
+  }}
+@media (prefers-reduced-motion: reduce) {
+  #access .fx-plan-cta,
+  #access .fx-plan-cta-icon {
+    transition: none;
+  }
+  #access .fx-plan-cta:hover,
+  #access .fx-plan-cta:focus-visible,
+  #access .fx-plan-cta:hover .fx-plan-cta-icon,
+  #access .fx-plan-cta:focus-visible .fx-plan-cta-icon {
+    transform: none;
+  }}
+/* FX_MEMBERSHIP_RESTORE_V3 */
+
+#access .fx-plan-card {
+    transform: none !important;
+    border-radius: 24px;
+    height: 100%;
+}
+
+#access .fx-plan-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* BASIC - ROSA */
+#access .fx-plan-card.plan-basic .fx-plan-bg::before {
+    background: url("/assets/iconRosa.png") center / contain no-repeat;
+    opacity: .55;
+    transform: scale(1.15);
+    transition: transform .6s, opacity .4s;
+}
+
+#access .fx-plan-card.plan-basic:hover .fx-plan-bg::before {
+    opacity: .85;
+    transform: scale(1.35);
+}
+
+/* PRO - VIDEO */
+#access .fx-plan-card.plan-pro .fx-plan-hover-video {
+    opacity: .85;
+    object-fit: cover;
+    transform: scale(1);
+}
+
+#access .fx-plan-card.plan-pro:hover .fx-plan-hover-video {
+    transform: scale(1.12);
+}
+
+/* VIP - CORONA */
+#access .fx-plan-card.plan-vip .fx-plan-bg::before {
+    background: url("/assets/iconCorona.png") center / contain no-repeat;
+    opacity: .65;
+    transform: scale(1.15);
+    transition: transform .6s, opacity .4s;
+}
+
+#access .fx-plan-card.plan-vip:hover .fx-plan-bg::before {
+    opacity: .95;
+    transform: scale(1.35);
+}
+
+/* Preserve rose and crown during hover */
+#access .fx-plan-card:is(.plan-basic,.plan-vip) .fx-plan-hover-video,
+#access .fx-plan-card:is(.plan-basic,.plan-vip) .fx-plan-video-shade {
+    opacity: 0 !important;
+}
 
 
+/* FX_SHORT_CARDS_V4 */
 
+#access .fx-plan-card {
+    height: 100%;
+    transform: none !important;
+}
+#access .fx-plan-content {
+    padding: clamp(16px, 1.6vw, 24px);
+}
+#access .fx-plan-header {
+    margin-bottom: 10px;
+}
+#access .fx-plan-body {
+    gap: 10px;
+}
+#access .fx-plan-footer {
+    margin-top: 12px;
+    padding-top: 10px;
+    gap: 10px;
+}
+#access .fx-plan-cta {
+    min-height: 48px;
+    padding-block: 7px;
+}
+
+/* BEGIN FX_MEMBERSHIP_COMPACT_V5 */
+#access .fx-pricing-grid { align-items:stretch; }
+#access .fx-plan-card { transform:none!important; height:100%; }
+#access .fx-plan-bg { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+#access .fx-plan-card.plan-basic .fx-plan-bg::before { background:url("/assets/iconRosa.png") center/contain no-repeat; opacity:.55; transform:scale(1.10); transition:opacity .4s,transform .6s; }
+#access .fx-plan-card.plan-vip .fx-plan-bg::before { background:url("/assets/iconCorona.png") center/contain no-repeat; opacity:.72; transform:scale(1.08); transition:opacity .4s,transform .6s; }
+#access .fx-plan-card.plan-basic:hover .fx-plan-bg::before,#access .fx-plan-card.plan-basic:focus-within .fx-plan-bg::before { opacity:.8; transform:scale(1.22); }
+#access .fx-plan-card.plan-vip:hover .fx-plan-bg::before,#access .fx-plan-card.plan-vip:focus-within .fx-plan-bg::before { opacity:.9; transform:scale(1.22); }
+#access .fx-plan-card:is(.plan-basic,.plan-vip) :is(.fx-plan-hover-video,.fx-plan-video-shade) { opacity:0!important; }
+#access .fx-plan-card.plan-pro .fx-plan-bg .fx-plan-hover-video { opacity:.85; transform:scale(1); }
+#access .fx-plan-card.plan-pro:hover .fx-plan-bg .fx-plan-hover-video { transform:scale(1.08); }
+#access .fx-plan-content { padding:clamp(14px,1.6vw,24px); }
+#access .fx-plan-header { margin-bottom:10px; }
+#access .fx-plan-body { gap:10px; }
+#access .fx-plan-footer { margin-top:12px; padding-top:10px; gap:10px; }
+#access .fx-plan-cta { min-height:46px; padding-block:6px; }
+/* END FX_MEMBERSHIP_COMPACT_V5 */
