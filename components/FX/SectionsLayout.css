@@ -79,7 +79,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: url("/assets/iconCorona.png") center / cover no-repeat;
+  background: url("/assets/my-room/coronaGif.gif") center / cover no-repeat;
   opacity: 0.4;
   transform: scale(0.86) translateY(-50px);
   pointer-events: none;
@@ -483,7 +483,7 @@
 
 /* VIP - CORONA */
 #access .fx-plan-card.plan-vip .fx-plan-bg::before {
-    background: url("/assets/iconCorona.png") center / contain no-repeat;
+    background: url("/assets/my-room/coronaGif.gif") center / contain no-repeat;
     opacity: .65;
     transform: scale(1.15);
     transition: transform .6s, opacity .4s;
@@ -531,7 +531,7 @@
 #access .fx-plan-card { transform:none!important; height:100%; }
 #access .fx-plan-bg { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
 #access .fx-plan-card.plan-basic .fx-plan-bg::before { background:url("/assets/iconRosa.png") center/contain no-repeat; opacity:.55; transform:scale(1.10); transition:opacity .4s,transform .6s; }
-#access .fx-plan-card.plan-vip .fx-plan-bg::before { background:url("/assets/iconCorona.png") center/contain no-repeat; opacity:.72; transform:scale(1.08); transition:opacity .4s,transform .6s; }
+#access .fx-plan-card.plan-vip .fx-plan-bg::before { background:url("/assets/my-room/coronaGif.gif") center/contain no-repeat; opacity:.72; transform:scale(1.08); transition:opacity .4s,transform .6s; }
 #access .fx-plan-card.plan-basic:hover .fx-plan-bg::before,#access .fx-plan-card.plan-basic:focus-within .fx-plan-bg::before { opacity:.8; transform:scale(1.22); }
 #access .fx-plan-card.plan-vip:hover .fx-plan-bg::before,#access .fx-plan-card.plan-vip:focus-within .fx-plan-bg::before { opacity:.9; transform:scale(1.22); }
 #access .fx-plan-card:is(.plan-basic,.plan-vip) :is(.fx-plan-hover-video,.fx-plan-video-shade) { opacity:0!important; }
@@ -571,3 +571,18 @@
   position: relative;
   z-index: 1;
 }
+/* FX_VIP_FINAL_V8 */
+#access .fx-plan-card.plan-vip .fx-plan-bg::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    background:url('/assets/my-room/coronaGif.gif') center/contain no-repeat !important;
+    opacity:.8 !important;
+    transform:scale(1.08);
+}
+
+/* BEGIN FX_ALL_FIXES_V12 */
+#access .fx-plan-card.plan-vip .fx-plan-bg::before { opacity:0!important; background:none!important; }
+#access .fx-plan-card.plan-vip .fx-plan-bg .fx-plan-hover-video { opacity:.72!important; transform:none!important; object-fit:cover!important; }
+#access .fx-plan-card.plan-vip .fx-plan-bg .fx-plan-video-shade { opacity:1!important; }
+/* END FX_ALL_FIXES_V12 */

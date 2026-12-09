@@ -1411,20 +1411,17 @@ function EnterAuthorizedRoom() {
   return null;
 }
 
-function MenuPrivateAccess({onGetCode,onEnterCode}: {
-  onGetCode: () => void;
-  onEnterCode: () => void;
-}) {
+const MenuAccessGate = dynamic(() => import("../PrivateRoom/PR-DirectGate"), {
+  ssr: false,
+  loading: () => <div role="status" className="fx-menu-access-loading">PRIVATE ACCESS...</div>,
+});
+
+function MenuPrivateAccess() {
   const { close } = useMenu();
   return (
-    <section className="fx-menu-gold-access" aria-label="Private access">
-      <button type="button" onClick={() => { close(); onGetCode(); }}>
-        GET CODE <span>&#8599;</span>
-      </button>
-      <button type="button" onClick={() => { close(); onEnterCode(); }}>
-        GOT CODE <span>&#8594;</span>
-      </button>
-    </section>
+    <MenuAccessGate embeddedChooser forceOpen onRequestClose={close}>
+      <span role="status">ACCESS GRANTED...</span>
+    </MenuAccessGate>
   );
 }
 
@@ -1550,7 +1547,7 @@ export default function Landing() {
       <ScrollStops />
       <StickyHeader active={active} onOpenTelegram={() => { window.location.assign("/access"); }} />
       <MenuOverlay>
-      <MenuPrivateAccess onGetCode={openPlanList} onEnterCode={openCodeEntry} />
+      <MenuPrivateAccess />
       </MenuOverlay>
       <div className="fx-landing">
       <main>
@@ -1560,12 +1557,12 @@ export default function Landing() {
         { id: "crown-playground", hold: .6, content: <CrownPlayground /> },
         { id: "protocol", hold: 2.6, content: <SectionMethod horizontal /> },
         ...PHOTO_IMAGES.map((src, index) => ({
-          id: ["spaces", "fx-photo-2", "fx-photo-3", "fx-photo-4"][index], photo: true, hold: .32,
+          id: ["spaces", "fx-photo-2", "fx-photo-3", "fx-photo-4"][index], photo: true, hold: .5,
           content: <figure><img src={src} alt={`USER FX photo ${index + 1}`} loading="eager" decoding="async" draggable={false}/></figure>
         })),
-        { id: "rooms", hold: .65, content: <JourneyRoomPreviews /> },
-        { id: "access", hold: .2, content: <SectionPricing /> },
-        { id: "faq", hold: .2, content: <SectionFaq /> }
+        { id: "rooms", hold: 2.4, content: <JourneyRoomPreviews /> },
+        { id: "access", hold: .45, content: <SectionPricing /> },
+        { id: "faq", hold: 1.0, content: <SectionFaq /> }
       ]} />
       <div id="fx-access-modal" className="fx-vertical-access">
         <CodeAccessFooter onEnterCode={openCodeEntry} onGetCode={openPlanList} />

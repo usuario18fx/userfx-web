@@ -1,7 +1,8 @@
 import { accessEntryMode } from "../../lib/access-entry-mode.js";
 import { sendAccessNotice } from "../../lib/access-notices.js";
 import { getManualNotice, queueManualNotice, cancelManualNotice, processWaitingNotice, scheduledNoticeKey } from "../../lib/manual-spcl-notices.js";
-import { PLAN_DAYS, PLAN_STARS } from "../../lib/access-plans.js";
+import { PLAN_DAYS, PLAN_STARS, PLAN_SESSION_LABELS } from "../../lib/access-plans.js";
+import { registerFxHelp } from "../../lib/fx-help.js";
 import { issueFxChatLink, appendFxChatMessage, getFxChatAdminReplyTarget, revokeFxChatByTelegram, hasFxChatConsent, fxChatReply } from "../../lib/fx-chat.js";
 ﻿          import { Telegraf, Markup } from "telegraf";
           import Redis from "ioredis";
@@ -380,10 +381,14 @@ function fxStyleReplyMarkup(replyMarkup) {
 const fxOriginalUserCallApi = bot.telegram.callApi.bind(bot.telegram);
 
 bot.telegram.callApi = function fxStyledCallApi(method, payload = {}, signal) {
-  const supportRelay = payload.__fx_support === true ||
+  const isFxFaq = payload.__fx_faq === true;
+  const supportRelay = isFxFaq || payload.__fx_support === true ||
     (typeof payload.text === "string" && /^\s*(?:USER FX SUPPORT\s*:|WEBCHAT\b)/i.test(payload.text));
   const nextPayload = { ...payload };
   delete nextPayload.__fx_support;
+  delete nextPayload.__fx_faq;
+  // Keep FAQ text readable and separate from the mirrored conversation.
+  if (isFxFaq) return fxOriginalUserCallApi(method, nextPayload, signal);
 
   for (const field of ["text", "caption", "title", "description"]) {
     if (typeof nextPayload[field] === "string") {
@@ -2019,6 +2024,10 @@ async function handleUserStart(ctx) {
     const startPayload = String(ctx.startPayload || textPayload || "")
       .trim()
       .toLowerCase();
+    if (["support", "help", "faq"].includes(startPayload)) {
+      await fxHelp.open(ctx);
+      return;
+    }
     if (startPayload === "spcl") {
       await openSpclConfirmation(ctx);
       return;
@@ -2103,6 +2112,12 @@ async function handleUserStart(ctx) {
     await ctx.reply("⚠️ᴜɴᴀʙʟᴇ ᴛᴏ ᴏᴘᴇɴ ᴛʜᴇ ᴘᴀʏᴍᴇɴᴛ. ᴘʟᴇᴀꜱᴇ ᴛʀʏ ᴀɢᴀɪɴ.").catch(() => {});
   }
 }
+/* FX_HELP_V1 */
+const fxHelp = registerFxHelp(bot, {
+  plans: { days: PLAN_DAYS, stars: PLAN_STARS, sessions: PLAN_SESSION_LABELS },
+  getCode: (ctx) => openGetCodePanel(ctx, "HELP"),
+  videocall: (ctx) => openVideocallFlow(ctx),
+});
 bot.start(handleUserStart);
 adminBot.start(async (ctx) => {
   if (!isAdmin(ctx) || ctx.chat?.type !== "private") return;

@@ -636,3 +636,112 @@
   .fx-code-access-section .fx-code-access-content { padding:9px; gap:5px; }
 }
 /* END FX_BLUE_MODAL_COMPACT_V5 */
+
+/* FX_MODAL_FIXED_V9 */
+.fx-code-access-section .fx-code-access-panel {
+    height:440px!important;
+    min-height:440px!important;
+    max-height:440px!important;
+    grid-template-rows:minmax(0,1fr);
+}
+
+.fx-code-access-section .fx-code-access-content {
+    height:100%;
+    min-height:0;
+    padding:10px 12px!important;
+    gap:6px!important;
+    grid-template-rows:14px 32px 36px 48px minmax(0,1fr) 16px!important;
+    align-content:start;
+}
+
+.fx-code-access-section .fx-code-access-content h2 {
+    font-size:clamp(19px,2.2vw,28px);
+    margin:0!important;
+    line-height:1.1;
+}
+
+.fx-code-access-section .fx-code-access-description {
+    font-size:12px;
+    line-height:1.3;
+    margin:0!important;
+}
+
+.fx-code-access-section .fx-code-access-mode {
+    height:100%;
+    min-height:0;
+    overflow-y:auto!important;
+    scrollbar-width:thin;
+    scrollbar-color:#527b8a transparent;
+    overscroll-behavior:contain;
+}
+
+.fx-code-access-section .fx-paid-footer {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:5px;
+    margin-top:8px;
+}
+
+.fx-code-access-section .fx-paid-footer > span {
+    display:none;
+}
+
+.fx-code-access-section .fx-paid-footer :is(small,button) {
+    margin:0!important;
+    font-size:10px;
+}
+
+@media(max-width:720px) {
+    .fx-code-access-section .fx-code-access-panel {
+        height:540px!important;
+        min-height:540px!important;
+        max-height:540px!important;
+        grid-template-rows:92px minmax(0,1fr);
+    }
+
+    .fx-code-access-section .fx-code-access-content {
+        padding:8px!important;
+        grid-template-rows:14px 44px 44px 48px minmax(0,1fr) 22px!important;
+    }
+}
+
+/* BEGIN FX_ALL_FIXES_V12 */
+/* Compact fixed outer frame. Only the active content may scroll. */
+.fx-code-access-section { padding:22px 10px!important; }
+.fx-code-access-section .fx-code-access-panel { --fx-frame-top:32px; --fx-frame-bottom:22px; --fx-frame-inset:14px; width:min(100%,680px)!important; max-width:680px!important; height:350px!important; min-height:350px!important; max-height:350px!important; grid-template-columns:minmax(0,25%) minmax(0,1fr)!important; grid-template-rows:minmax(0,1fr)!important; }
+.fx-code-access-section .fx-code-access-content { display:grid!important; grid-template-rows:auto auto auto auto minmax(0,1fr) auto!important; align-content:stretch!important; gap:5px!important; padding:8px 9px!important; min-height:0!important; overflow:hidden!important; }
+.fx-code-access-section .fx-code-access-mode { height:100%!important; min-height:0!important; max-height:none!important; overflow:auto!important; scrollbar-width:thin; scrollbar-color:#57717b transparent; }
+.fx-code-access-section .fx-code-access-content h2 { font-size:clamp(17px,2.2vw,24px)!important; line-height:1.1!important; }
+.fx-code-access-section .fx-code-access-description { font-size:10px!important; line-height:1.2!important; }
+.fx-code-access-section .fx-code-access-get-link { font-size:9px!important; }
+.fx-code-access-section .fx-code-access-choice { min-height:40px!important; height:40px!important; padding:4px 7px 4px 16px!important; gap:5px!important; }
+.fx-code-access-section .fx-code-access-choice strong { font-size:14px!important; }
+.fx-code-access-section .fx-code-access-choice small { font-size:8px!important; }
+.fx-code-access-section .fx-code-access-zone-header { margin-bottom:4px!important; }
+.fx-code-access-section .fx-code-access-zone-header strong { font-size:13px!important; }
+.fx-code-access-section .fx-code-access-zone-header small,.fx-code-access-section .fx-code-access-form label { font-size:9px!important; }
+.fx-code-access-section :is(.fx-code-access-telegram,.fx-code-access-paid) { padding:7px!important; }
+.fx-code-access-section .fx-code-access-field :is(input,select,button) { height:32px!important; min-height:32px!important; font-size:12px!important; }
+.fx-code-access-section .fx-code-access-field select { flex-basis:65px!important; }
+.fx-code-access-section .fx-code-access-field button { min-width:58px!important; padding-inline:6px!important; }
+.fx-code-access-section .fx-paid-footer { display:flex!important; flex-wrap:wrap!important; justify-content:space-between!important; align-items:center!important; gap:4px 8px!important; margin-top:5px!important; }
+.fx-code-access-section .fx-paid-footer > span { display:none!important; }
+.fx-code-access-section .fx-paid-footer .fx-code-access-attempts,.fx-code-access-section .fx-paid-footer .fx-code-access-support { margin:0!important; font-size:9px!important; line-height:1.2!important; }
+.fx-code-access-section .fx-code-access-note { font-size:8px!important; white-space:normal!important; line-height:1.15!important; }
+.fx-code-access-section .fx-code-access-cinema-copy { bottom:9px!important; left:9px!important; right:8px!important; }
+.fx-code-access-section .fx-code-access-cinema-copy strong { font-size:15px!important; }
+.fx-code-access-section .fx-code-access-cinema-copy em { font-size:11px!important; line-height:1.25!important; margin-top:3px!important; }
+.fx-code-access-section .fx-code-access-plan-grid { gap:4px!important; }
+.fx-code-access-section .fx-code-access-plan,.fx-code-access-section .fx-code-access-plan-content { min-height:125px!important; }
+.fx-code-access-section .fx-code-access-plan-content { padding:5px!important; }
+.fx-code-access-section .fx-code-access-plan-head { flex-wrap:wrap; }
+.fx-code-access-section .fx-code-access-plan-head strong { font-size:13px!important; }
+.fx-code-access-section .fx-code-access-plan-actions { flex-wrap:wrap; }
+@media(max-width:720px) {
+ .fx-code-access-section .fx-code-access-panel { width:min(100%,400px)!important; height:450px!important; min-height:450px!important; max-height:450px!important; grid-template-columns:minmax(0,1fr)!important; grid-template-rows:68px minmax(0,1fr)!important; }
+ .fx-code-access-section .fx-code-access-content { padding:6px!important; }
+ .fx-code-access-section .fx-code-access-cinema-copy { left:56px!important; }
+}
+/* END FX_ALL_FIXES_V12 */

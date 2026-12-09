@@ -1,3 +1,4 @@
+/* FX_PROFILE_RESPONSIVE_V12 */
 /* FX_ACCESS_BOT_INBOX_V1 */
 "use client";
 // FX_ACCESS_HUB_FULLSCREEN_V1: full viewport, real backend checks only.
@@ -344,7 +345,7 @@ export default function AccessHub() {
       setCodeBusy(false);
     }}
   return (
-    <main className="fx-ah-root fx-ah-manifesto fx-ah-app-v7">
+    <main className="fx-ah-root fx-ah-manifesto fx-ah-app-v7 fx-ah-responsive-v12">
       {/* HEADER */}
       <header className="fx-ah-topbar">
         <a className="fx-ah-brand" href="/" aria-label="USER FX home">

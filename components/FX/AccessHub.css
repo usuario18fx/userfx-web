@@ -1192,6 +1192,8 @@
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-content { gap:7px; }
 /* END FX_ACCESS_CONTIGUOUS_V5 */
 
+/* FX_PROFILE_V7_MOBILE_SCOPE_V12 */
+@media (max-width:799px) {
 /* FX_PROFILE_APP_V7 */
 .fx-ah-root.fx-ah-app-v7 {
   background:#070b12;
@@ -1338,3 +1340,28 @@
   }
   .fx-ah-promo-arrows { display:none; }
 }
+
+}
+
+/* BEGIN FX_ALL_FIXES_V12 */
+/* Only the original desktop columns, not the mobile app layout. */
+@media(min-width:800px) {
+  .fx-ah-root.fx-ah-manifesto .fx-ah-split {
+    display:grid!important; grid-template-columns:minmax(0,1fr) minmax(0,650px)!important;
+    grid-template-rows:auto!important; max-width:none!important; width:100%!important;
+    gap:14px!important; padding:clamp(12px,1.5vw,22px)!important; align-items:start!important;
+  }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-promotions { grid-column:1!important; grid-row:1!important; min-width:0; width:100%; }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-identity { grid-column:2!important; grid-row:1!important; min-width:0; width:100%; max-width:650px!important; }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-memberships { display:flex!important; flex-direction:column!important; overflow:visible!important; scroll-snap-type:none!important; gap:0!important; }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier { min-height:150px!important; border-radius:0!important; border:0!important; background:transparent!important; box-shadow:none!important; }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-numeral { display:block!important; opacity:.85; }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-content { margin-left:clamp(60px,6vw,100px)!important; }
+  .fx-ah-root.fx-ah-manifesto .fx-ah-promotions-head { display:none!important; }
+}
+@media(max-width:799px) {
+  .fx-ah-root .fx-ah-split { display:flex!important; flex-direction:column!important; }
+  .fx-ah-root .fx-ah-identity { order:0!important; }
+  .fx-ah-root .fx-ah-promotions { order:1!important; }
+}
+/* END FX_ALL_FIXES_V12 */

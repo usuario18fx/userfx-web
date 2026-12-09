@@ -597,8 +597,29 @@ export function JourneyProtocolIntro({ id = "protocol", eyebrowIndex = "02", eye
 export function JourneyRoomPreviews() {
   const scene = useJourneyScene();
   const fallback = useMotionValue(0);
-  return <section id="rooms" className="pv pv-journey-rooms" aria-label="USER FX room previews"><div className="pv-rooms-inner">
-    {ROOM_VIDEOS.map((src,index)=><VideoQuadrant key={src} src={src} index={index} tag={["SPCL","BSIC","PRX0","VIPX"][index]} progress={scene?.progress ?? fallback} range={[0,1]} enabled={Boolean(scene?.visible)} flat={true}/>)}
-    <span className="pv-rooms-cross" aria-hidden="true"/>
-  </div></section>;
+  const progress = scene?.progress ?? fallback;
+  const reduced = useReducedMotion();
+  const [step, setStep] = useState(0);
+  useMotionValueEvent(progress, "change", (value) => {
+    setStep(value >= .72 ? 2 : value >= .38 ? 1 : 0);
+  });
+  useEffect(() => {
+    const value = progress.get();
+    setStep(value >= .72 ? 2 : value >= .38 ? 1 : 0);
+  }, [progress, scene?.visible]);
+  const tags = ["SPCL", "BSIC", "PRX0", "VIPX"];
+  return <section id="rooms" className="pv pv-journey-rooms fx-room-layers-v12" aria-label="USER FX room previews">
+    <div className="pv-rooms-inner" data-room-step={step}>
+      {ROOM_VIDEOS.map((src, index) => {
+        const shown = index < 2 || (index === 2 ? step >= 1 : step >= 2);
+        const active = Boolean(scene?.visible) && shown && !(index === 0 && step >= 1);
+        return <motion.div key={src} className={`fx-room-layer fx-room-layer-${index + 1}`}
+          initial={false} animate={{ opacity: shown ? 1 : 0, y: shown || reduced ? 0 : -18 }}
+          transition={{ duration: reduced ? 0 : .4 }} aria-hidden={!shown}>
+          <VideoQuadrant src={src} index={index} tag={tags[index]} progress={progress}
+            range={[0, 1]} enabled={active} flat={true} />
+        </motion.div>;
+      })}
+    </div>
+  </section>;
 }

@@ -16,8 +16,10 @@ const STOPS = [
   { label: "Your Private Room", id: "landing" },
   { label: "Crown", id: "crown-playground" },
   { label: "Get In", id: "protocol" },
-  { label: "Photos 1 / 2", id: "spaces" },
-  { label: "Photos 3 / 4", id: "fx-photo-3" },
+  { label: "Photo 1", id: "spaces" },
+  { label: "Photo 2", id: "fx-photo-2" },
+  { label: "Photo 3", id: "fx-photo-3" },
+  { label: "Photo 4", id: "fx-photo-4" },
   { label: "Room previews", id: "rooms" },
   { label: "Your Access Level", id: "access" },
   { label: "Questions", id: "faq" },
@@ -39,7 +41,7 @@ export default function ScrollStops() {
       if (!tour) return;
       const horizontal = journeyActive();
       if (horizontal) {
-        const id = horizontal === "fx-photo-2" ? "spaces" : horizontal === "fx-photo-4" ? "fx-photo-3" : horizontal;
+        const id = horizontal;
         const index = STOPS.findIndex(s => "id" in s && s.id === id);
         if (index >= 0) { setCompact(true); setActive(index); return; }
       }

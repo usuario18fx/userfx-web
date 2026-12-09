@@ -26,7 +26,7 @@ import ProtocolVault, { JourneyProtocolIntro, type VaultStep } from "./ProtocolV
 const PLAN_HOVER_VIDEOS = {
   basic: "/assets/my-room/room1.mp4",
   pro: "/assets/FX-Y24V01.mp4",
-  vip: "/assets/my-room/room3.mp4",
+  vip: "/assets/my-room/room4.mp4",
 } as const;
 
 type PlanId = keyof typeof PLAN_HOVER_VIDEOS;
@@ -37,7 +37,7 @@ function getPlanVideo(id: string) {
 
 function setPlanPreview(card: HTMLElement, playing: boolean) {
   const video = card.querySelector<HTMLVideoElement>(".fx-plan-hover-video");
-  if (!video || video.autoplay) return;
+  if (!video || video.autoplay || card.classList.contains("plan-pro") || card.classList.contains("plan-vip")) return;
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -242,6 +242,19 @@ export function SectionMethod({ horizontal = false }: { horizontal?: boolean } =
 /* ---------- Pricing Card Component ---------- */
 function PricingCard({ plan, view }: { plan: any, view: "stars" | "window" }) {
   const videoSrc = getPlanVideo(plan.id);
+  // FX_PRICING_PLAYBACK_V12
+  const planVideoRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = planVideoRef.current;
+    if (!video || plan.id === "basic") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        void video.play().catch(() => {});
+      } else video.pause();
+    }, { threshold: .3 });
+    observer.observe(video);
+    return () => { observer.disconnect(); video.pause(); };
+  }, [plan.id]);
   const price = view === "stars" ? `✪ ${plan.stars}` : plan.window;
   const sub = view === "stars" ? `${plan.window} code validity` : `✪ ${plan.stars} Stars`;
 
@@ -263,7 +276,7 @@ function PricingCard({ plan, view }: { plan: any, view: "stars" | "window" }) {
       {/* Fondo de video */}
       <div className="fx-plan-bg">
         {videoSrc && (
-      <video src={videoSrc} className="fx-plan-hover-video" muted loop playsInline autoPlay={plan.id === "pro"} preload={plan.id === "pro" ? "auto" : "metadata"} aria-hidden="true" />
+      <video ref={planVideoRef} src={videoSrc} className="fx-plan-hover-video" muted loop playsInline autoPlay={false} preload="metadata" aria-hidden="true" />
         )}
       <div className="fx-plan-video-shade" />
       </div>
@@ -380,17 +393,56 @@ export function SectionPricing() {
          <PricingCard key={plan.id} plan={plan} view={view} />
           ))}
          </ul>
-         <Reveal className="mt-7 flex flex-wrap items-center justify-between gap-4 text-sm text-ink/55">
-         <span>
-          🜲 ▪ 🜲 𒅂
-         </span>
-         </Reveal>
+         
          </RevealGroup>
          </Shell>
          );
          }
 export function SectionFaq() {
-  const [expanded, setExpanded] = useState<number | null>(0);
+  const [expanded, setExpanded] = useState<number | null>(null);
+  // FX_FAQ_UNLOCK_V12: invisible lock, then the next forward scroll unlocks.
+  const [faqReady, setFaqReady] = useState(false);
+  const [faqFlash, setFaqFlash] = useState(false);
+  useEffect(() => {
+    let frame = 0;
+    let arrivedAt: number | null = null;
+    let unlocked = false;
+    let lastY = window.scrollY;
+    const update = () => {
+      frame = 0;
+      const panel = document.querySelector<HTMLElement>(".fx-journey-panel--faq");
+      const stage = panel?.closest<HTMLElement>(".fx-journey-stage");
+      if (!panel || !stage) return;
+      const r = panel.getBoundingClientRect(), b = stage.getBoundingClientRect();
+      const content = panel.querySelector<HTMLElement>("#faq")?.getBoundingClientRect();
+      const y = window.scrollY;
+      const full = Math.abs(r.left - b.left) <= 2 && r.right >= b.right - 2
+        && b.top >= -2 && b.bottom <= window.innerHeight + 2
+        && (unlocked || !content || (content.top >= b.top - 3 && content.bottom <= b.bottom + 3));
+      if (!full) {
+        if (arrivedAt !== null || unlocked) {
+          arrivedAt = null; unlocked = false;
+          setFaqReady(false); setFaqFlash(false); setExpanded(null);
+        }
+      } else if (arrivedAt === null) {
+        arrivedAt = y;
+      } else if (!unlocked && y > arrivedAt + 12 && y > lastY) {
+        unlocked = true; setFaqReady(true); setFaqFlash(true);
+      }
+      lastY = y;
+    };
+    const queue = () => { if (!frame) frame = requestAnimationFrame(update); };
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("fx:journey-change", queue);
+    window.addEventListener("resize", queue);
+    queue();
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("fx:journey-change", queue);
+      window.removeEventListener("resize", queue);
+    };
+  }, []);
   return (
         <Shell id="faq">
         <Drift className="-right-[4%] top-[20%] h-[22rem] w-[22rem]" distance={80} />
@@ -402,7 +454,7 @@ export function SectionFaq() {
         </Title>
         </div>
         <Reveal>
-        <ul className="fx-faq relative">
+        <ul className="fx-faq relative" data-faq-ready={faqReady ? "true" : "false"}>
             {FAQS.map((item, i) => (
               <li key={item.q} className="group border-b border-ink/12 first:border-t">
                 <button
@@ -411,9 +463,7 @@ export function SectionFaq() {
                   aria-expanded={expanded === i}
                   aria-controls={`faq-panel-${i}`}
                   className="flex w-full items-start justify-between gap-8 py-6 text-left"
-                  onClick={() =>
-                    setExpanded((current) => (current === i ? null : i))
-                  }
+                  onClick={() => { if (faqReady) { setExpanded((current) => current === i ? null : i); setFaqFlash(false); } }}
                 >
                   <span className="mt-1.5 text-xs tabular-nums text-gold/50">
                     0{i + 1}
@@ -423,7 +473,7 @@ export function SectionFaq() {
                     {item.q}
                   </span>
 
-                  <span aria-hidden className="relative mt-2 block h-3 w-3 shrink-0" >
+                  <span aria-hidden className={`relative mt-2 block h-3 w-3 shrink-0${faqFlash && i === 0 ? " fx-faq-flash-v12" : ""}`}>
                     <span className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-gold" />
                     <motion.span className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-gold" animate={{ scaleY: expanded === i ? 0 : 1 }} transition={{ duration: 0.35, ease: EASE }} />
                   </span>

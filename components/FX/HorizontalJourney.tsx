@@ -67,7 +67,7 @@ export default function HorizontalJourney({ scenes }: { scenes: Scene[] }) {
       const last = panelsRef.current[scenes.length - 1];
       const maxX = last?.offsetLeft || 0;
       const stops = scenes.map((scene, i) => ({ scene, panel: panelsRef.current[i] }))
-        .filter(({ scene, panel }) => panel && (phone.matches || !["fx-photo-2", "fx-photo-4"].includes(scene.id)));
+        .filter(({ panel }) => Boolean(panel));
       let y = 0;
       segments = stops.map(({scene, panel}, i) => {
         const x = Math.min(maxX, panel!.offsetLeft);
@@ -80,7 +80,7 @@ export default function HorizontalJourney({ scenes }: { scenes: Scene[] }) {
       total = y;
       root.style.height = `${Math.ceil(height + total)}px`;
       scenes.forEach((scene, i) => {
-        const alias = scene.id === "fx-photo-2" && !phone.matches ? "spaces" : scene.id === "fx-photo-4" && !phone.matches ? "fx-photo-3" : scene.id;
+        const alias = scene.id;
         const stop = segments.find(s => s.id === alias);
         const marker = markersRef.current[i];
         if (marker && stop) marker.style.top = `${stop.start + 1}px`;
