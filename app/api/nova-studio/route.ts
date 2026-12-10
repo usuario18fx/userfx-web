@@ -1,5 +1,8 @@
 import { NextRequest } from "next/server";
 import { NOVA_HTML } from "./nova-html";
+import { COMMAND_CENTER_LAYOUT } from "./command-center";
+
+const STUDIO_HTML = NOVA_HTML.replace("</body>", () => COMMAND_CENTER_LAYOUT + "</body>");
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -20,5 +23,5 @@ export async function GET(request: NextRequest) {
     });
     if (!response.ok || (await response.json()).authenticated !== true) return denied();
   } catch { return denied(); }
-  return new Response(NOVA_HTML, { headers: { ...headers, "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": "frame-ancestors 'self'", "Permissions-Policy": "camera=(self), microphone=(self), display-capture=()" } });
+  return new Response(STUDIO_HTML, { headers: { ...headers, "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": "frame-ancestors 'self'", "Permissions-Policy": "camera=(self), microphone=(self), display-capture=()" } });
 }
