@@ -59,3 +59,74 @@
 @media(max-width:600px) {
   #site-menu .fx-menu-unified-access {padding:24px 0 12px;}
 }
+
+/* BEGIN FX_MENU_ENGRAVED_V19 */
+/* Original full-width navigation, engraved bronze titles; no numerals. */
+#site-menu .fx-menu-unified > nav {
+  padding-block:clamp(12px,2vh,24px)!important;
+  padding-inline:clamp(10px,3vw,38px)!important;
+  max-width:1200px!important;
+}
+#site-menu .fx-menu-unified > nav > a {
+  justify-content:flex-start!important;
+  min-height:clamp(65px,12vh,116px)!important;
+  height:auto!important;
+  padding:clamp(10px,1.7vh,20px) clamp(12px,3vw,40px)!important;
+  border:0!important;
+  border-bottom:1px solid #a98a4c70!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:0 1px 0 #100b07!important;
+}
+#site-menu .fx-menu-unified > nav > a > span:last-child {
+  display:none!important;
+}
+#site-menu .fx-menu-unified > nav > a > span:first-child {
+  background:#b99a62!important;
+}
+#site-menu .fx-menu-unified > nav > a > span:nth-child(2) {
+  font-family:'Cinzel',Georgia,serif!important;
+  font-size:clamp(28px,5.2vw,72px)!important;
+  font-weight:600!important;
+  letter-spacing:.035em!important;
+  line-height:1.12!important;
+  transform:none!important;
+  color:#796039!important;
+  background:linear-gradient(180deg,#24180c 0%,#684c2b 38%,#392818 75%,#9c7745 100%)!important;
+  -webkit-background-clip:text!important;
+  background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;
+  -webkit-text-stroke:.55px #806039!important;
+  text-shadow:none!important;
+  filter:drop-shadow(0 -1px 0 #080503) drop-shadow(0 1px 0 #b99a62) drop-shadow(0 3px 2px #000b);
+  transition:filter .2s ease!important;
+}
+#site-menu .fx-menu-unified > nav > a:is(:hover,:focus-visible) > span:nth-child(2) {
+  filter:brightness(1.4) drop-shadow(0 -1px 0 #080503) drop-shadow(0 1px 0 #c8aa72) drop-shadow(0 3px 2px #000b);
+}
+#site-menu .fx-menu-unified > nav > a:focus:not(:focus-visible) { outline:none!important; }
+#site-menu .fx-menu-unified > nav > a:focus-visible {
+  outline:1px solid #b99a62!important;
+  outline-offset:-3px!important;
+}
+#site-menu .fx-menu-unified-access .pvr-direct-head strong {
+  color:#b99a62!important;
+  text-shadow:0 -1px 1px #080503,0 1px 0 #d2b47c,0 2px 3px #000!important;
+}
+@media(max-width:767px) {
+  #site-menu .fx-menu-unified > nav > a {
+    min-height:clamp(58px,10vh,84px)!important;
+    padding:12px 10px!important;
+  }
+  #site-menu .fx-menu-unified > nav > a > span:nth-child(2) {
+    font-size:clamp(26px,8vw,48px)!important;
+  }
+}
+@media(forced-colors:active) {
+  #site-menu .fx-menu-unified > nav > a > span:nth-child(2) {
+    background:none!important; color:LinkText!important;
+    -webkit-text-fill-color:LinkText!important; -webkit-text-stroke:0!important;
+    filter:none!important;
+  }
+}
+/* END FX_MENU_ENGRAVED_V19 */
