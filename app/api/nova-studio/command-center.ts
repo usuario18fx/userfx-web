@@ -51,6 +51,48 @@ export const COMMAND_CENTER_LAYOUT = `
     padding-right: 5px;
   }
 
+  #app #screen-command .command-quick-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 8px;
+  }
+
+  #app #screen-command .command-quick-link {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    max-width: none;
+    min-height: 62px;
+    padding: 9px 11px;
+    color: var(--ink);
+    border-color: rgba(var(--accent-rgb), .35);
+    text-align: left;
+  }
+
+  #app #screen-command .command-quick-link:hover {
+    border-color: var(--accent);
+    background: rgba(var(--accent-rgb), .12);
+  }
+
+  #app #screen-command .command-quick-link .ico {
+    width: 19px;
+    height: 19px;
+    color: var(--accent);
+  }
+
+  #app #screen-command .command-quick-link strong,
+  #app #screen-command .command-quick-link small {
+    display: block;
+    white-space: normal;
+  }
+
+  #app #screen-command .command-quick-link small {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
   .prem-dock[data-command-camera] {
     display: none;
   }
@@ -116,10 +158,46 @@ export const COMMAND_CENTER_LAYOUT = `
     if (!dock) return;
     dock.dataset.commandCamera = '';
 
+    const grid = document.getElementById('paramGrid');
+    const search = document.getElementById('commandSearch');
+    const sectionTitle = document.getElementById('catTitle');
+    sectionTitle.tabIndex = -1;
+
+    const quickLinks = document.createElement('section');
+    quickLinks.className = 'fxz-group';
+    quickLinks.setAttribute('aria-labelledby', 'command-quick-heading');
+    quickLinks.innerHTML = '<h4 id="command-quick-heading">Accesos rápidos</h4>';
+    const links = document.createElement('div');
+    links.className = 'command-quick-links';
+
+    for (const [category, icon, title, description] of [
+      ['fxz-video', 'camera', 'Cámara', 'Prueba de video, resolución y Flash'],
+      ['fxz-audio', 'mic', 'Audio', 'Micrófono, altavoz y prueba de sonido'],
+      ['notifications', 'chat', 'Avisos', 'Preferencias de notificaciones y sonido'],
+      ['fxz-security', 'lock', 'Privacidad', 'Permisos, sesiones y FX Shield'],
+    ]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'command-quick-link';
+      button.dataset.fxzGo = category;
+      button.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-' + icon +
+        '"></use></svg><span><strong>' + title + '</strong><small>' + description + '</small></span>';
+      links.append(button);
+    }
+    quickLinks.append(links);
+
+    grid.addEventListener('click', function (event) {
+      if (event.target.closest('.command-quick-link')) sectionTitle.focus();
+    });
+
     const originalRenderMain = renderMain;
     renderMain = function () {
       const result = originalRenderMain.apply(this, arguments);
-      const cameraPreview = document.querySelector('#screen-command .fxz-video');
+      const panel = grid.querySelector('.fxz-panel');
+      if (currentCategory === 'fxz-general' && !search.value.trim() && panel) {
+        panel.prepend(quickLinks);
+      }
+      const cameraPreview = panel?.querySelector('.fxz-video');
       if (cameraPreview) cameraPreview.before(dock);
       return result;
     };
