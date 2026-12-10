@@ -1365,3 +1365,28 @@
   .fx-ah-root .fx-ah-promotions { order:1!important; }
 }
 /* END FX_ALL_FIXES_V12 */
+
+/* BEGIN FX_PROFILE_HEADER_V16 */
+.fx-ah-root .fx-ah-header-controls {
+  display:flex!important; align-items:center!important; justify-content:flex-end!important;
+  flex:0 0 auto!important; gap:8px!important; margin:0!important;
+}
+.fx-ah-root .fx-ah-header-controls .fx-web-chat-launcher {
+  left:0!important; width:46px!important; height:32px!important; flex:0 0 46px!important;
+}
+.fx-ah-root .fx-ah-header-controls .fx-ah-profile-button {
+  display:inline-grid!important; place-items:center!important; width:46px!important;
+  min-width:46px!important; height:32px!important; flex:0 0 46px!important;
+  margin:0!important; padding:0!important; overflow:hidden; border-radius:8px;
+  background:linear-gradient(145deg,#007bd5,#073a83 42%,#061b42 70%,#087eae)!important;
+  border:1px solid #2dbeffa6!important; cursor:pointer;
+}
+.fx-ah-root .fx-ah-header-controls .fx-ah-profile-button img {
+  display:block; width:100%!important; height:100%!important; object-fit:contain;
+}
+@media(max-width:799px) {
+  .fx-ah-root .fx-ah-topbar { gap:6px!important; padding-inline:12px!important; }
+  .fx-ah-root .fx-ah-header-controls { gap:5px!important; }
+  .fx-ah-root .fx-ah-brand { gap:5px!important; letter-spacing:.06em!important; }
+}
+/* END FX_PROFILE_HEADER_V16 */

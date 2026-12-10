@@ -15,6 +15,8 @@ import {
 import { FX } from "@/lib/assets";
 import { PLAN_DAYS, PLAN_STARS, PLAN_SESSION_LABELS } from "@/lib/access-plans.js";
 import "./AccessHub.css";
+import { MenuProvider } from "./Chrome";
+import { AccessHubHeaderControls, AccessHubMenu } from "./AccessHubHeaderControls";
 const PLANS = [
   { id: "basic",
     name: "BASIC",
@@ -83,6 +85,9 @@ function openRoom(code: string, planId?: string) {
   window.location.assign("/#/private-room");
   }
 export default function AccessHub() {
+  return <MenuProvider><AccessHubContent /><AccessHubMenu /></MenuProvider>;
+}
+function AccessHubContent() {
   const [username, setUsername] = useState("");
   const [identityOk, setIdentityOk] = useState(false);
   const [identityBusy, setIdentityBusy] = useState(false);
@@ -357,12 +362,7 @@ USER FX
         <span className="fx-ah-topbar-label">
 ᴘʀɪᴠᴀᴛᴇ ᴀᴄᴄᴇꜱꜱ / ɪᴅᴇɴᴛɪᴛʏ
 </span>
-        <a className="fx-ah-back" href="/#landing">
-          BACK TO WEBSITE
-          <span aria-hidden="true">
-↗
-</span>
-        </a>
+        <AccessHubHeaderControls />
       </header>
       {/* MAIN TWO-COLUMN LAYOUT */}
       <div className="fx-ah-split">

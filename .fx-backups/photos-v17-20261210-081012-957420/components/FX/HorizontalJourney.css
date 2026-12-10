@@ -1,0 +1,346 @@
+/* The stage stays below the real fixed header; panels share one continuous track. */
+.fx-journey { --fx-journey-header:64px; position:relative; width:100%; min-width:0; background:#05070b; }
+.fx-journey-anchor { position:absolute; width:1px; height:1px; left:0; pointer-events:none; }
+.fx-journey-stage { position:sticky; top:var(--fx-journey-header); height:calc(100svh - var(--fx-journey-header)); width:100%; overflow:clip; isolation:isolate; }
+.fx-journey-track { position:relative; display:flex; align-items:stretch; width:100%; height:100%; gap:0; will-change:transform; }
+.fx-journey-panel { box-sizing:border-box; flex:0 0 100%; width:100%; min-width:0; height:100%; position:relative; overflow-x:hidden; overflow-y:auto; background:#05070b; scrollbar-width:thin; scrollbar-color:#375e68 transparent; }
+.fx-journey-panel--landing,.fx-journey-panel--crown-playground,.fx-journey-panel--protocol,.fx-journey-panel--rooms,.fx-journey-photo { overflow:hidden; }
+.fx-journey-photo { flex-basis:50%; width:50%; margin:0; }
+.fx-journey-photo > figure { width:100%; height:100%; margin:0; position:relative; overflow:hidden; }
+.fx-journey-photo img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 10%; }
+.fx-journey-panel--fx-photo-4 img { object-position:50% 20%; }
+.fx-journey .fx-scroll-story,.fx-journey .fx-scroll-hero { height:100%; min-height:0; width:100%; }
+.fx-journey .fx-scroll-topline { display:none; }
+.fx-journey .fx-scroll-hero-grid { margin-top:0; min-height:0; height:100%; padding-block:clamp(16px,4vh,48px); transform:none!important; }
+.fx-journey .fx-rose-stage { height:min(72%,650px); min-height:260px; }
+.fx-journey .fx-scroll-parallax { opacity:1!important; transform:none!important; }
+.fx-journey .fx-crown-playground,.fx-journey .fx-crown-playground-sticky { height:100%; min-height:0; position:relative; top:0; }
+.fx-journey .pv-journey-protocol,.fx-journey .pv-journey-rooms { width:100%; height:100%; min-height:0; position:relative; overflow:hidden; }
+.fx-journey .pv-journey-protocol .pv-bg { position:absolute; }
+.fx-journey .pv-journey-protocol .pv-content { position:absolute; inset:0; height:100%; align-items:center; padding:12px clamp(24px,5vw,86px); }
+.fx-journey .pv-journey-protocol .pv-right { height:100%; max-height:100%; }
+.fx-journey .pv-journey-protocol .pv-card { gap:10px; padding:clamp(16px,2.4vw,32px); }
+.fx-journey .pv-journey-rooms .pv-rooms-inner { position:relative; top:0; height:100%; display:grid; grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr)); gap:0; }
+.fx-journey .pv-journey-rooms .pv-room { position:relative!important; inset:auto!important; width:100%!important; height:100%!important; }
+.fx-journey-panel--access,.fx-journey-panel--faq,.fx-journey-panel--fx-access-modal,.fx-journey-panel--fx-footer { display:flex; flex-direction:column; justify-content:safe center; }
+.fx-journey-panel > #access,.fx-journey-panel > #faq { flex:none; padding-block:clamp(12px,2.5vh,30px)!important; margin:0!important; }
+.fx-journey-panel > #access .mb-8 { margin-bottom:16px!important; }
+.fx-journey-panel > #faq > div > div { row-gap:14px!important; }
+.fx-journey-panel > #faq .fx-faq button { padding-block:clamp(7px,1.1vh,13px); 
+}
+.fx-journey-panel--fx-access-modal .fx-code-access-section { flex:none; padding:18px 12px!important; }
+.fx-journey-panel--fx-footer .fx-footer-reveal { position:relative!important; height:auto!important; min-height:0!important; flex:none; }
+.fx-journey-panel--fx-footer .fx-footer-bar { position:relative!important; inset:auto!important; transform:none!important; visibility:visible!important; pointer-events:auto!important; }
+@media(max-width:900px) {
+  .fx-journey .fx-scroll-hero-grid { grid-template-rows:auto minmax(0,1fr) auto; gap:8px; padding:14px 20px; align-content:center; }
+  .fx-journey .fx-scroll-hero-title h1 { font-size:clamp(36px,10vw,80px); }
+  .fx-journey .fx-scroll-overline { margin-bottom:10px; }
+  .fx-journey .fx-scroll-hero-subtitle { margin:10px 0; }
+  .fx-journey .fx-rose-stage { height:100%; min-height:100px; max-height:35vh; }
+  .fx-journey .fx-scroll-hero-grid > .fx-scroll-parallax--aside { margin:0; }
+  .fx-journey .fx-scroll-hero-aside p { display:none; }
+  .fx-journey .fx-scroll-hero-aside .fx-scroll-cue { margin:0; }
+  .fx-journey .pv-journey-protocol .pv-content { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); align-items:start; padding:14px 20px; gap:8px; }
+  .fx-journey .pv-journey-protocol .pv-title { font-size:clamp(28px,7vw,50px); }
+  .fx-journey .pv-journey-protocol .pv-left { gap:5px; }
+  .fx-journey .pv-journey-protocol .pv-intro { font-size:12px; line-height:1.3; max-width:100%; 
+  }}
+@media(max-width:767px) { .fx-journey-photo { flex-basis:100%; width:100%; } .fx-journey-photo img { object-fit:contain; background:#05070b; } }
+@media(min-width:769px) { .fx-story-stops .fx-story-stop,.fx-story-stops.is-compact .fx-story-stop { height:clamp(15px,3.3vh,25px); min-height:0; flex-basis:clamp(15px,3.3vh,25px); } .fx-story-stops .fx-story-stop.is-active .fx-story-stop-dot { height:17px; } }
+@media(prefers-reduced-motion:reduce) { .fx-journey-track { will-change:auto; 
+} }
+/* BEGIN FX_PROTOCOL_CONTROLS_V5 */
+.fx-journey-protocol-controls { display:flex; gap:8px; }
+.fx-journey-protocol-controls button { width:38px; height:34px; border:1px solid #42636c; border-radius:5px; background:#0c1c24; color:#8ae6e3; }
+.fx-journey-protocol-controls button:disabled { opacity:.35; }
+/* END FX_PROTOCOL_CONTROLS_V5 */
+/* ===== HIDE RIGHT RAIL / BOTTOM STRIP ===== */
+.fx-hj-rail,
+.fx-hj-progress,
+.fx-hj-scrollbar,
+.fx-stop-rail,
+.fx-stop-rail-v2,
+.fx-scroll-indicator,
+.fx-section-indicator,
+.fx-floating-progress,
+.fx-right-progress,
+.fx-journey-progress,
+.fx-journey-rail,
+.fx-journey-scroll,
+.fx-scroll-stops-rail,
+.fx-scroll-stops-rail-v2 {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.fx-hj-bottom,
+.fx-bottom-strip,
+.fx-bottom-bar,
+.fx-bottom-nav,
+.fx-bottom-dock,
+.fx-journey-bottom,
+.fx-journey-footer,
+.fx-journey-mini-nav,
+.fx-journey-pager,
+.fx-journey-controls {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.fx-hj-shell,
+.fx-hj-root,
+.fx-horizontal-journey,
+.fx-journey-shell {
+  padding-right: 0 !important;
+  padding-bottom: 0 !important;
+}
+/* FX_VERTICAL_END_V6 */
+.fx-vertical-access {
+    position: relative;
+    min-height: calc(100svh - 64px);
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    scroll-margin-top: 64px;
+    background: #05070b;
+}
+
+.fx-vertical-footer .fx-footer-reveal {
+    position: relative !important;
+    height: auto !important;
+    min-height: 0 !important;
+}
+
+.fx-vertical-footer .fx-footer-bar {
+    position: relative !important;
+    inset: auto !important;
+    transform: none !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+}
+
+.fx-story-stops {
+    display: none !important;
+}
+
+.fx-journey-panel {
+    scrollbar-width: none;
+}
+
+.fx-journey-panel::-webkit-scrollbar {
+    display: none;
+}
+
+/* FX_MENU_GOLD_V7 */
+.fx-menu-gold-access {
+  display:grid;
+  gap:12px;
+  max-width:440px;
+  margin:0 auto 32px;
+  padding:22px;
+  background:#080808;
+  border:1px solid #92784a;
+  border-radius:12px;
+  box-shadow:inset 0 1px 0 #c4a66b55;
+}
+.fx-menu-gold-access button {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:54px;
+  padding:12px 20px;
+  border:1px solid #ac9055;
+  border-radius:7px;
+  background:linear-gradient(135deg,#e7cb90,#9c7b3c);
+  color:#090909;
+  font:700 13px Orbitron,sans-serif;
+  letter-spacing:1.5px;
+}
+.fx-menu-gold-access button:last-child {
+  background:#0b0b0b;
+  color:#e4ca8c;
+}
+
+/* FX_MENU_METAL_V9 */
+.fx-menu-gold-access {
+    position:relative;
+    isolation:isolate;
+    width:min(100%,460px);
+    padding:34px 24px 28px!important;
+    gap:10px;
+    border:0!important;
+    border-radius:6px;
+    background:#080808!important;
+}
+
+.fx-menu-gold-access::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:-1;
+    pointer-events:none;
+
+    background:
+      url('/assets/fx-call-metal/blue-crown.png') center top/74px 30px no-repeat,
+      url('/assets/fx-call-metal/blue-top.png') center top/100% 34px no-repeat,
+      url('/assets/fx-call-metal/blue-bottom.png') center bottom/100% 24px no-repeat,
+      url('/assets/fx-call-metal/blue-middle.png') center/100% 100% no-repeat;
+
+    filter:grayscale(1) sepia(1) saturate(1.8);
+}
+
+.fx-menu-gold-access button {
+    min-height:52px;
+    border:1px solid #b99a5d!important;
+    border-radius:5px;
+    background:linear-gradient(
+        180deg,#e1c99c,#ad8d53 48%,#806234
+    )!important;
+    color:#080808!important;
+    box-shadow:inset 0 1px 0 #f4deb0;
+}
+
+.fx-menu-gold-access button:last-child {
+    background:linear-gradient(180deg,#191713,#060606)!important;
+    color:#ddc28b!important;
+    box-shadow:inset 0 1px 0 #ac905533;
+}
+
+html {
+    scrollbar-width:none;
+}
+
+html::-webkit-scrollbar {
+    display:none;
+}
+
+/* BEGIN FX_ALL_FIXES_V12 */
+/* One full uncropped photograph for every scroll stop. */
+.fx-journey .fx-journey-photo { flex:0 0 100%!important; width:100%!important; height:100%!important; }
+.fx-journey .fx-journey-photo > figure { display:grid; place-items:center; width:100%; height:100%; margin:0; }
+.fx-journey .fx-journey-photo img { width:100%!important; height:100%!important; object-fit:contain!important; object-position:center!important; background:#05070b; }
+/* Rooms: 01 / 02, then 03 over 01, finally landscape 04 over upper right. */
+.fx-journey .fx-room-layers-v12 .pv-rooms-inner { position:relative!important; display:block!important; width:100%!important; height:100%!important; }
+.fx-journey .fx-room-layers-v12 .fx-room-layer { position:absolute; width:50%; height:100%; top:0; overflow:hidden; background:#05070b; }
+.fx-journey .fx-room-layer-1 { left:0; z-index:1; }
+.fx-journey .fx-room-layer-2 { right:0; z-index:1; }
+.fx-journey .fx-room-layer-3 { left:0; z-index:2; }
+.fx-journey .fx-room-layer-4 { right:0; z-index:3; height:auto!important; max-height:55%; aspect-ratio:16/9; }
+.fx-journey .fx-room-layers-v12 .pv-room { position:absolute!important; inset:0!important; margin:0!important; width:100%!important; height:100%!important; clip-path:none!important; }
+.fx-journey .fx-room-layers-v12 .pv-room-media { position:absolute!important; inset:0!important; width:100%!important; height:100%!important; }
+.fx-journey .fx-room-layers-v12 .pv-room-video { width:100%!important; height:100%!important; object-fit:contain!important; object-position:center!important; }
+.fx-journey .fx-room-layer-4 .pv-room-video { object-fit:contain!important; }
+.fx-journey .fx-room-layer-4 .pv-room-tag { bottom:8px!important; }
+.fx-journey .fx-journey-panel--access { overflow:hidden!important; justify-content:center!important; }
+.fx-journey .fx-journey-panel--access > #access { min-height:0!important; height:auto!important; max-height:100%!important; padding:clamp(6px,1.5vh,16px) 0!important; }
+.fx-journey-panel--access #access > div { min-height:0!important; }
+.fx-journey-panel--access #access .mb-8 { margin-bottom:clamp(5px,1.2vh,14px)!important; }
+.fx-journey-panel--access #access h2 { font-size:clamp(22px,4.5vh,54px)!important; line-height:1.04!important; }
+.fx-journey-panel--access #access .fx-pricing-grid { grid-template-columns:repeat(3,minmax(0,1fr))!important; gap:clamp(6px,1.2vw,16px)!important; }
+.fx-journey-panel--access #access .fx-plan-content { padding:clamp(8px,1.3vh,16px)!important; gap:4px!important; }
+.fx-journey-panel--access #access .fx-plan-header { margin:0!important; }
+.fx-journey-panel--access #access .fx-plan-body { gap:5px!important; }
+.fx-journey-panel--access #access .fx-plan-footer { margin-top:5px!important; padding-top:5px!important; gap:5px!important; }
+.fx-journey-panel--access #access .fx-plan-price { font-size:clamp(18px,4vh,40px)!important; }
+.fx-journey-panel--access #access .fx-plan-cta { min-height:36px!important; padding-block:4px!important; }
+.fx-journey-panel--access #access .fx-plan-card { min-height:0!important; }
+.fx-journey-panel--access #access .fx-plan-details { position:relative; }
+.fx-journey-panel--access #access .fx-plan-features { position:absolute; bottom:calc(100% + 5px); left:0; right:0; z-index:6; max-height:120px; overflow:auto; padding:8px!important; margin:0!important; background:#091018f5; border:1px solid #51626a; border-radius:6px; }
+@media(max-width:767px) {
+ .fx-journey-panel--access #access > div { padding-inline:10px!important; }
+ .fx-journey-panel--access #access .fx-pricing-grid { grid-template-columns:1fr!important; gap:6px!important; }
+ .fx-journey-panel--access #access .fx-plan-content { display:grid!important; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto auto; gap:4px 10px!important; padding:7px 10px!important; }
+ .fx-journey-panel--access #access .fx-plan-header { grid-column:1; grid-row:1; }
+ .fx-journey-panel--access #access .fx-plan-body { grid-column:2; grid-row:1; }
+ .fx-journey-panel--access #access .fx-plan-footer { grid-column:1/-1; grid-row:2; display:grid!important; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; margin:0!important; padding:3px 0 0!important; }
+ .fx-journey-panel--access #access .fx-plan-name { font-size:15px!important; }
+ .fx-journey-panel--access #access .fx-plan-icon-wrap { width:28px!important; height:28px!important; }
+ .fx-journey-panel--access #access .fx-plan-tagline { display:none; }
+ .fx-journey-panel--access #access .fx-plan-price { font-size:18px!important; }
+ .fx-journey-panel--access #access .fx-plan-meta { font-size:9px!important; line-height:1.15!important; }
+ .fx-journey-panel--access #access .fx-plan-cta { min-height:29px!important; }
+ .fx-journey-panel--access #access .fx-plan-cta-label { font-size:9px!important; }
+ .fx-journey-panel--access #access .fx-plan-cta-icon { width:24px!important; height:24px!important; }
+ .fx-journey-panel--access #access .fx-plan-cta-eyebrow { font-size:7px!important; }
+ .fx-journey-panel--access #access [role=radiogroup] button { padding:4px 10px!important; font-size:11px!important; }
+}
+.fx-journey-panel--faq > #faq { padding-block:8px!important; }
+.fx-journey-panel--faq #faq h2 { font-size:clamp(25px,4.5vh,52px)!important; }
+.fx-journey-panel--faq #faq .fx-faq button { padding-block:clamp(5px,1.1vh,12px)!important; gap:10px!important; }
+@media(max-width:767px) { .fx-journey-panel--faq #faq > div { padding-inline:12px!important; } .fx-journey-panel--faq #faq .fx-faq button > span:nth-child(2) { font-size:clamp(11px,3.6vw,16px)!important; } }
+.fx-journey #faq .fx-faq-flash-v12::after { content:"✦"; position:absolute; inset:-10px; display:grid; place-items:center; font-size:25px; color:#f3d181; text-shadow:0 0 12px #eac06c,0 0 24px #eac06c; animation:fx-faq-glint-v12 1.25s ease-out forwards; pointer-events:none; }
+@keyframes fx-faq-glint-v12 { 0%{opacity:0;transform:scale(.25)} 28%{opacity:1;transform:scale(1.25)} 58%{opacity:.7;transform:scale(.85)} 100%{opacity:0;transform:scale(.4)} }
+@media(prefers-reduced-motion:reduce) { .fx-journey #faq .fx-faq-flash-v12::after { animation:none; opacity:1; } }
+/* END FX_ALL_FIXES_V12 */
+
+/* BEGIN FX_PHOTOS_SINGLE_V15 */
+/* Strictly scoped to the existing personal-photo panels. */
+.fx-journey .fx-journey-track > .fx-journey-panel.fx-journey-photo {
+  flex: 0 0 var(--fx-photo-stage-width, 100%) !important;
+  width: var(--fx-photo-stage-width, 100%) !important;
+  min-width: var(--fx-photo-stage-width, 100%) !important;
+  max-width: var(--fx-photo-stage-width, 100%) !important;
+  height: var(--fx-photo-stage-height, 100%) !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: #05070b !important;
+}
+.fx-journey .fx-journey-track > .fx-journey-photo > figure {
+  position: relative !important;
+  inset: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  transform: none !important;
+}
+.fx-journey .fx-journey-track > .fx-journey-photo > figure > img {
+  position: static !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  margin: 0 !important;
+  transform: none !important;
+  scale: 1 !important;
+  filter: none !important;
+  clip-path: none !important;
+}
+.fx-journey .fx-journey-photo[data-fx-photo-active="false"] > figure {
+  visibility: hidden !important;
+}
+.fx-journey[data-fx-photo-direction="left"] .fx-journey-photo[data-fx-photo-active="true"] > figure {
+  animation: fx-photo-enter-left-v15 .34s ease-out both;
+}
+.fx-journey[data-fx-photo-direction="right"] .fx-journey-photo[data-fx-photo-active="true"] > figure {
+  animation: fx-photo-enter-right-v15 .34s ease-out both;
+}
+/* Individual translate works separately from legacy transform overrides. */
+@keyframes fx-photo-enter-left-v15 {
+  from { translate: 9% 0; opacity: 0; }
+  to { translate: 0 0; opacity: 1; }
+}
+@keyframes fx-photo-enter-right-v15 {
+  from { translate: -9% 0; opacity: 0; }
+  to { translate: 0 0; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-journey .fx-journey-photo > figure { animation: none !important; }
+}
+/* END FX_PHOTOS_SINGLE_V15 */

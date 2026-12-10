@@ -35,15 +35,27 @@ export default function HorizontalJourney({ scenes }: { scenes: Scene[] }) {
       const segment = segments.find(s => t < s.end) || segments[segments.length - 1];
       const index = segments.indexOf(segment);
       const f = clamp((t - segment.holdEnd) / Math.max(1, segment.end - segment.holdEnd), 0, 1);
+      // FX_PHOTOS_SINGLE_V15: photo stops must never stay between two slides.
+      const next = segments[index + 1];
+      const active = f >= .5 && next ? next.id : segment.id;
+      const photoBoundary = scenes.some(s => s.photo && (s.id === segment.id || s.id === next?.id));
       let x = segment.x + (segment.nextX - segment.x) * f;
-      if (reduced.matches) x = f >= .5 ? segment.nextX : segment.x;
+      if (photoBoundary || reduced.matches) x = f >= .5 ? segment.nextX : segment.x;
       track.style.transform = `translate3d(${-x}px,0,0)`;
-      const active = f >= .5 && segments[index + 1] ? segments[index + 1].id : segment.id;
+      if (active !== lastActive) {
+        const activeIndex = segments.findIndex(s => s.id === active);
+        const previousIndex = segments.findIndex(s => s.id === lastActive);
+        root.dataset.fxPhotoDirection = previousIndex < 0 || activeIndex >= previousIndex ? "left" : "right";
+        panelsRef.current.forEach((p, i) => {
+          if (p && scenes[i].photo) p.dataset.fxPhotoActive = String(scenes[i].id === active);
+        });
+      }
       const shown: string[] = [];
       const onStage = top <= headerHeight + height && root.getBoundingClientRect().bottom > headerHeight;
       panelsRef.current.forEach((panel, i) => {
         if (!panel) return;
         const seen = onStage && panel.offsetLeft + panel.offsetWidth > x + 1 && panel.offsetLeft < x + width - 1;
+        if (scenes[i].photo && scenes[i].id !== active) { panel.inert = true; return; }
         panel.inert = !seen;
         if (seen) shown.push(scenes[i].id);
       });
@@ -64,6 +76,9 @@ export default function HorizontalJourney({ scenes }: { scenes: Scene[] }) {
       root.style.setProperty("--fx-journey-header", `${headerHeight}px`);
       width = Math.max(1, stage.clientWidth);
       height = Math.max(1, stage.clientHeight);
+      // Exact viewport dimensions, independent of old percentage sizing.
+      root.style.setProperty("--fx-photo-stage-width", `${width}px`);
+      root.style.setProperty("--fx-photo-stage-height", `${height}px`);
       const last = panelsRef.current[scenes.length - 1];
       const maxX = last?.offsetLeft || 0;
       const stops = scenes.map((scene, i) => ({ scene, panel: panelsRef.current[i] }))

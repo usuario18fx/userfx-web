@@ -1556,9 +1556,19 @@ export default function Landing() {
         { id: "landing", hold: .25, content: <ScrollStory onOpenTelegram={openTelegram} /> },
         { id: "crown-playground", hold: .6, content: <CrownPlayground /> },
         { id: "protocol", hold: 2.6, content: <SectionMethod horizontal /> },
-        ...PHOTO_IMAGES.map((src, index) => ({
-          id: ["spaces", "fx-photo-2", "fx-photo-3", "fx-photo-4"][index], photo: true, hold: .5,
-          content: <figure><img src={src} alt={`USER FX photo ${index + 1}`} loading="eager" decoding="async" draggable={false}/></figure>
+        /* FX_PHOTO_DUO_V17 */
+        { id: "spaces", hold: .65, content: (
+          <section className="fx-photo-duo" aria-label="User Fx portraits">
+            <h2 className="fx-photo-duo-title">User <em>Fx</em></h2>
+            <div className="fx-photo-duo-pair">
+              <figure><img src={PHOTO_IMAGES[1]} alt="User Fx portrait, seated facing forward" loading="eager" decoding="async" draggable={false} /></figure>
+              <figure><img src={PHOTO_IMAGES[2]} alt="User Fx portrait, seated sideways at sunset" loading="eager" decoding="async" draggable={false} /></figure>
+            </div>
+          </section>
+        ) },
+        ...[PHOTO_IMAGES[0], PHOTO_IMAGES[3]].map((src, index) => ({
+          id: ["fx-photo-3", "fx-photo-4"][index], photo: true, hold: .5,
+          content: <figure><img src={src} alt={`USER FX photo ${index + 3}`} loading="eager" decoding="async" draggable={false}/></figure>
         })),
         { id: "rooms", hold: 2.4, content: <JourneyRoomPreviews /> },
         { id: "access", hold: .45, content: <SectionPricing /> },

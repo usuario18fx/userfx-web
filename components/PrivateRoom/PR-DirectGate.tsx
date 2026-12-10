@@ -1012,7 +1012,8 @@ export default function PrivateRoomDirectGate({
   // FX_EMBEDDED_ACCESS_REDIRECT_V11
   useEffect(() => {
     if (embeddedChooser && authenticated) {
-      window.location.hash = "#/private-room";
+      if (window.location.pathname !== "/") window.location.assign("/#/private-room");
+      else window.location.hash = "#/private-room";
     }
   }, [embeddedChooser, authenticated]);
 

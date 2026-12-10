@@ -1,0 +1,152 @@
+/* FX MENU UNIFIED V14 - one original FX-CALL metal shell */
+#site-menu .fx-menu-unified {
+  position:relative;
+  isolation:isolate;
+  flex:none;
+  width:min(600px,100%);
+  margin:auto;
+  padding:38px 25px 27px;
+  box-sizing:border-box;
+  background:#0b0907;
+  color:#dfc695;
+  border:1px solid #91764a;
+  border-radius:5px;
+}
+#site-menu .fx-menu-unified::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:
+    url('/assets/fx-call-metal/blue-top.png') center top/100% 34px no-repeat,
+    url('/assets/fx-call-metal/blue-bottom.png') center bottom/100% 25px no-repeat,
+    url('/assets/fx-call-metal/blue-middle.png') center/100% 100% no-repeat;
+  filter:grayscale(1) sepia(1) saturate(1.65);
+}
+#site-menu .fx-menu-unified::after {
+  content:"";
+  position:absolute;
+  top:3px;
+  left:50%;
+  width:60px;
+  height:32px;
+  transform:translateX(-50%);
+  background:url('/assets/fx-call-metal/blue-crown.png') center/contain no-repeat;
+  filter:grayscale(1) sepia(1) saturate(1.65);
+  z-index:6;
+  pointer-events:none;
+}
+#site-menu .fx-menu-unified > nav {
+  position:relative;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding:0;
+}
+#site-menu .fx-menu-unified > nav > a {
+  box-sizing:border-box;
+  height:44px;
+  min-height:44px;
+  padding:0 14px;
+  border:1px solid #8d7448;
+  border-radius:5px;
+  background:linear-gradient(180deg,#211b12,#080808);
+  box-shadow:inset 0 1px 0 #d9b97c33;
+}
+#site-menu .fx-menu-unified > nav > a > span:nth-child(2) {
+  color:#e8d1a1;
+  font-size:18px;
+  line-height:1;
+  letter-spacing:.045em;
+  transform:none;
+}
+#site-menu .fx-menu-unified > nav > a > span:last-child {
+  color:#b49a69;
+  font-size:19px;
+  font-weight:600;
+  letter-spacing:.04em;
+  -webkit-text-stroke:0;
+  transform:none;
+}
+#site-menu .fx-menu-unified > nav > a:is(:hover,:focus-visible) {
+  background:linear-gradient(180deg,#ead7ae,#a3844e);
+  border-color:#e0c893;
+}
+#site-menu .fx-menu-unified > nav > a:is(:hover,:focus-visible) > span:not(:first-child) {color:#100d08;}
+#site-menu .fx-menu-unified-access {
+  position:relative;
+  z-index:3;
+  width:100%;
+  min-width:0;
+  min-height:250px;
+  margin:14px 0 0;
+  padding:12px 0 0;
+  border-top:1px solid #b49a6955;
+}
+#site-menu .fx-menu-unified .pvr-direct-gate--embedded {
+  display:block!important;
+  width:100%!important;
+  padding:0!important;
+  min-height:0!important;
+  height:auto!important;
+  overflow:visible!important;
+}
+/* Remove only the duplicate inner metal shell. Keep the real gate and its controls. */
+#site-menu .fx-menu-unified .pvr-direct-gate--embedded .pvr-direct-card.is-paid-chooser:not(.pvr-inline-code) {
+  --fx-gate-fixed-height:250px;
+  width:100%!important;
+  height:var(--fx-gate-fixed-height)!important;
+  min-height:var(--fx-gate-fixed-height)!important;
+  max-height:var(--fx-gate-fixed-height)!important;
+  padding:0!important;
+  margin:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+#site-menu .fx-menu-unified .pvr-direct-gate--embedded .pvr-direct-card.is-paid-chooser:not(.pvr-inline-code)::before,
+#site-menu .fx-menu-unified .pvr-direct-gate--embedded .pvr-direct-card.is-paid-chooser:not(.pvr-inline-code)::after {
+  content:none!important;
+  display:none!important;
+}
+#site-menu .fx-menu-unified .pvr-direct-gate--embedded .pvr-direct-card.is-paid-chooser > .fx-gate-content {
+  grid-template-rows:auto 44px minmax(0,1fr) 28px!important;
+  gap:6px!important;
+}
+#site-menu .fx-menu-unified .pvr-direct-gate--embedded .pvr-direct-card.is-paid-chooser .pvr-direct-secondary-actions,
+#site-menu .fx-menu-unified .pvr-direct-gate--embedded .pvr-direct-card.is-paid-chooser .pvr-direct-secondary-actions > button {
+  height:44px!important; min-height:44px!important; max-height:44px!important;
+}
+#site-menu .fx-menu-unified .pvr-direct-gate--embedded .pvr-direct-card.is-paid-chooser .pvr-direct-secondary-stage.is-open:has(.pvr-direct-form) {
+  overflow:visible!important;
+  z-index:10!important;
+}
+#site-menu .fx-menu-unified .pvr-direct-gate--embedded .pvr-direct-card.is-paid-chooser .pvr-direct-form {
+  justify-content:center!important;
+  padding:0!important;
+}
+#site-menu .fx-menu-unified .pvr-direct-gate--embedded .pvr-direct-prefixes.is-open .pvr-direct-prefix-menu {
+  bottom:calc(100% + 6px)!important;
+  top:auto!important;
+  width:100%!important;
+  max-height:150px!important;
+  overflow-y:auto!important;
+}
+#site-menu .fx-menu-unified .pvr-direct-gate--embedded .pvr-direct-prefixes:not(.is-open) .pvr-direct-prefix-menu {display:none!important;}
+@media(max-width:600px) {
+  #site-menu .fx-menu-unified { padding:36px 14px 24px; margin:8px auto 16px; }
+  #site-menu .fx-menu-unified > nav > a {height:40px;min-height:40px;padding:0 10px;}
+  #site-menu .fx-menu-unified > nav > a > span:nth-child(2) {font-size:15px;}
+  #site-menu .fx-menu-unified > nav > a > span:last-child {font-size:16px;}
+  #site-menu .fx-menu-unified-access {margin-top:10px;padding-top:10px;min-height:280px;}
+  #site-menu .fx-menu-unified .pvr-direct-gate--embedded .pvr-direct-card.is-paid-chooser:not(.pvr-inline-code) {--fx-gate-fixed-height:280px;}
+}
+@media(max-height:700px) {
+  #site-menu .fx-menu-unified {margin:8px auto 16px;}
+}

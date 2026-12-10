@@ -1,4 +1,6 @@
 "use client";
+import "./MenuUnified.css";
+
 import {
   createContext,
   useContext,
@@ -24,6 +26,35 @@ export function useMenu() {
 }
 export function MenuProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  // FX_PROFILE_HEADER_V16: landing navigation from the standalone AccessHub.
+  useEffect(() => {
+    if (window.location.pathname !== "/") return;
+    const url = new URL(window.location.href);
+    const id = url.searchParams.get("fxnav");
+    if (!id || !NAV.some(item => item.id === id)) return;
+    let done = false;
+    let frame = 0;
+    const navigate = () => {
+      if (done) return;
+      const root = document.querySelector('[data-fx-journey][data-ready="true"]');
+      if (!root) return;
+      if (id === "access") {
+        if (!centerPrivateAccessCard()) return;
+      } else {
+        const top = journeyTop(id === "home" ? "landing" : id);
+        if (top === null) return;
+        jumpToPosition(top);
+      }
+      done = true;
+      url.searchParams.delete("fxnav");
+      window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+    };
+    const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(navigate); };
+    window.addEventListener("fx:journey-change", schedule);
+    schedule();
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("fx:journey-change", schedule); };
+  }, []);
+
   useEffect(() => {
     const previous = document.body.dataset.locked;
     document.body.dataset.locked = String(open);
@@ -49,7 +80,7 @@ export function Brand({ style }: { style?: CSSProperties }) {
   const admin = useAdminMode();
   return (
         <div className="flex items-center gap-3" style={style}>
-        <button type="button" className="fx-brand flex items-center gap-2" aria-label="UserFX · PRIV ROOM · User/Admin" onClick={() => { if (!admin.revealSwitch()) window.location.hash = "#/"; }}>
+        <button type="button" className="fx-brand flex items-center gap-2" aria-label="UserFX · PRIV ROOM · User/Admin" onClick={() => { if (!admin.revealSwitch()) { if (window.location.pathname !== "/") window.location.assign("/"); else window.location.hash = "#/"; } }}>
         <img src="/assets/userfx-logo-sin.png" alt="" width={32} height={26} className="object-contain" onError={(event) => { const img = event.currentTarget; if (img.dataset.fxLogoFallback !== "1") { img.dataset.fxLogoFallback = "1"; img.src = "/logoFX.png"; } else { img.style.display = "none"; } }} />
         <span className="font-wide text-[10px] uppercase tracking-[-.06em]">
          USER FX
@@ -159,6 +190,11 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const navigateToSection = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
     event.preventDefault();
+    if (window.location.pathname !== "/") {
+      close();
+      window.location.assign(`/?fxnav=${encodeURIComponent(id)}`);
+      return;
+    }
     const target = document.getElementById(id);
     close();
     if (!target && journeyTop(id) === null) return;
@@ -196,7 +232,8 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
               <MenuButton />
             </div>
           </div>
-        <nav className="mx-auto flex w-full max-w-[1200px] flex-none flex-col justify-center pt-[28px] pb-[18px]" aria-label="Site menu navigation">
+        <section className="fx-menu-unified" aria-label="Private club menu">
+<nav className="mx-auto flex w-full max-w-[1200px] flex-none flex-col justify-center pt-[28px] pb-[18px]" aria-label="Site menu navigation">
             {NAV.map((item, i) => (
         <motion.a key={item.id}
                 variants={row}
@@ -215,9 +252,8 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
         </motion.a>
             ))}
         </nav>
-         {children ? <div className="w-full pt-10">
-         {children}
-        </div> : null}
+  {children ? <div className="fx-menu-unified-access">{children}</div> : null}
+</section>
         </motion.div>
         )}
         </AnimatePresence>

@@ -525,7 +525,6 @@
     min-height: 48px;
     padding-block: 7px;
 }
-
 /* BEGIN FX_MEMBERSHIP_COMPACT_V5 */
 #access .fx-pricing-grid { align-items:stretch; }
 #access .fx-plan-card { transform:none!important; height:100%; }
