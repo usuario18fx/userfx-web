@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { LOADER_LOGO } from "./loaderLogo";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
@@ -9,12 +10,14 @@ type Props = {
   sceneReady: boolean;
 };
 
-const INTRO_DURATION_MS = 4200;
-const RETREAT_DURATION_MS = 4100;
+const INTRO_DURATION_MS = 1300;
+const RETREAT_DURATION_MS = 450;
 
 export default function FxSceneLoader({ onComplete, sceneReady }: Props) {
   const [percent, setPercent] = useState(1);
   const [leaving, setLeaving] = useState(false);
+  const [logoRendered, setLogoRendered] = useState(false);
+  const displayedPercent = sceneReady ? percent : Math.min(percent, 95);
   const stageRef = useRef<HTMLDivElement>(null);
   const completeRef = useRef(onComplete);
   completeRef.current = onComplete;
@@ -93,28 +96,7 @@ export default function FxSceneLoader({ onComplete, sceneReady }: Props) {
     let statue: THREE.Group | null = null;
     // Momento en que el logo aparece: el pulso de zoom cuenta desde aquí.
     let shownAt = 0;
-
-    const loadAccent = (path: string, x: number, y: number, z: number, maxSize: number) => {
-      new GLTFLoader().load(
-        path,
-        (gltf) => {
-          if (disposed) return;
-          const accent = gltf.scene;
-          const bounds = new THREE.Box3().setFromObject(accent);
-          const size = bounds.getSize(new THREE.Vector3());
-          const center = bounds.getCenter(new THREE.Vector3());
-          accent.position.sub(center);
-          const scale = maxSize / Math.max(size.x, size.y, size.z, 0.001);
-          const pivot = new THREE.Group();
-          pivot.add(accent);
-          pivot.scale.setScalar(scale);
-          pivot.position.set(x, y, z);
-          scene.add(pivot);
-        },
-        undefined,
-        (err) => console.warn(`[FxSceneLoader] No se pudo cargar ${path}`, err),
-      );
-    };
+    let firstFrame = true;
 
     new GLTFLoader().load(
       "/assets/logos.glb/logoFX.glb",
@@ -148,6 +130,10 @@ export default function FxSceneLoader({ onComplete, sceneReady }: Props) {
         const zoom = 1 + 0.3 * Math.sin(Math.min(1, t * 1.6) * Math.PI);
         statue.scale.setScalar((statue.userData.baseScale as number) * zoom);
         renderer.render(scene, camera);
+        if (firstFrame) {
+          firstFrame = false;
+          setLogoRendered(true);
+        }
     }
       raf = window.requestAnimationFrame(tick);
     };
@@ -169,20 +155,23 @@ export default function FxSceneLoader({ onComplete, sceneReady }: Props) {
   }, []);
 
   return (
-    <div className={"fx-scene-loader" + (leaving ? " is-leaving" : "")} role="status" aria-label="USER FX loading screen">
+    <div className={"fx-scene-loader" + (leaving ? " is-leaving" : "")} role="status" aria-label="USER FX loading screen" style={{ animationDuration: `${RETREAT_DURATION_MS}ms` }}>
       <div className="fx-scene-loader-content">
-        <div ref={stageRef} className="fx-scene-loader-stage" style={{ position: "relative", width: "100%", height: 230, overflow: "hidden" }} aria-hidden="true" />
-        <div className="fx-scene-loader-subtitle">
-          <span>
-PRIVATE WORLD
-</span>
+        <div className="fx-scene-loader-stage" style={{ position: "relative", width: "100%", height: "clamp(120px, 30vh, 230px)", overflow: "hidden" }} aria-hidden="true">
+          {!logoRendered && (
+            // The compact image is embedded so the first frame has the actual logo.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={LOADER_LOGO} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" }} />
+          )}
+          <div ref={stageRef} style={{ position: "absolute", inset: 0 }} />
         </div>
+        <div className="fx-scene-loader-subtitle"><span>PRIVATE WORLD</span></div>
         <div className="fx-scene-loader-progress-row">
-          <div className="fx-scene-loader-progress" role="progressbar" aria-label="USER FX opening sequence" aria-valuemin={1} aria-valuemax={100} aria-valuenow={percent} >
-            <span className="fx-scene-loader-progress-fill" style={{ width: `${percent}%` }} />
+          <div className="fx-scene-loader-progress" role="progressbar" aria-label="USER FX opening sequence" aria-valuemin={1} aria-valuemax={100} aria-valuenow={displayedPercent} >
+            <span className="fx-scene-loader-progress-fill" style={{ width: `${displayedPercent}%` }} />
           </div>
           <output className="fx-scene-loader-percent" aria-live="off">
-            {String(percent).padStart(2, "0")}%
+            {String(displayedPercent).padStart(2, "0")}%
           </output>
         </div>
       </div>
