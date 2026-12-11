@@ -20,6 +20,48 @@ export const NOVA_ONBOARDING = `
   #onboarding .ob-feature > span { min-width: 0; }
   #onboarding .ob-feature .ob-allow { text-align: left; padding: 7px 9px; }
   #onboarding .ob-feature .ob-state { padding: 0; margin: 5px 0 0; font-size: 11px; }
+  #onboarding .ob-permission-icons {
+    display: flex;
+    gap: 12px;
+    margin: 14px 0 8px;
+  }
+  #onboarding .ob-permission-icons .ob-permission-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid rgba(var(--accent-rgb), .55);
+    background: transparent;
+    color: var(--accent);
+    box-shadow: none;
+    transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+  }
+  #onboarding .ob-permission-icon .ico { width: 24px; height: 24px; }
+  #onboarding .ob-permission-icons .ob-permission-icon:hover,
+  #onboarding .ob-permission-icons .ob-permission-icon[data-permission="granted"] {
+    border-color: var(--accent);
+    box-shadow: 0 0 10px rgba(var(--accent-rgb), .36);
+  }
+  #onboarding .ob-permission-icons .ob-permission-icon[data-permission="denied"] { border-style: dashed; }
+  #onboarding .ob-permission-icons .ob-permission-icon:active { transform: scale(.9); }
+  #onboarding .ob-permission-icons .ob-permission-icon:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  #onboarding .ob-permission-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #onboarding .ob-permission-icons .ob-permission-icon { transition: none; }
+    #onboarding .ob-permission-icons .ob-permission-icon:active { transform: none; }
+  }
   #onboarding .ob-alert-heading { color: var(--muted); font-weight: 650; }
   #onboarding .ob-profile-name { display: grid; gap: 3px; }
   #onboarding .ob-profile-name small { color: var(--muted); }
@@ -63,6 +105,20 @@ export const NOVA_ONBOARDING = `
     nav.before(step);
   });
 
+  function syncPermissionIcons() {
+    const perms = permsStore();
+    camera.dataset.permission = perms.camera || '';
+    mic.dataset.permission = perms.mic || '';
+  }
+
+  for (const [control, status, symbol] of [[camera, states[0], 'camera'], [mic, states[1], 'mic']]) {
+    control.classList.replace('ob-allow', 'ob-permission-icon');
+    control.innerHTML = icon(symbol);
+    control.setAttribute('aria-describedby', status.id);
+    status.classList.add('ob-permission-status');
+    new MutationObserver(syncPermissionIcons).observe(status, { childList: true, subtree: true, characterData: true });
+  }
+
   function drawCopy() {
     const en = fxLang === 'en';
     const t = (es, english) => en ? english : es;
@@ -76,20 +132,14 @@ export const NOVA_ONBOARDING = `
     });
     const bodies = steps.map(step => step.querySelector('[data-ob-body]'));
     const video = bodies[0];
-    const infoOpen = video.querySelector('details')?.open;
-    video.innerHTML = list(row('camera', '<span data-camera></span>') + row('mic', '<span data-microphone></span>'), true) +
-      '<details><summary class="ob-allow">' + t('Sobre la cámara', 'About the camera') + '</summary><p>' +
-      t('El permiso permite ver tu encuadre y usar video cuando lo actives. En Ajustes de cámara → Video y efectos puedes elegir la resolución y usar HD 1080p o Flash cuando estén disponibles.',
-        'Camera permission enables your preview and lets you use video. In Camera Settings → Video and effects, pick a resolution and use HD 1080p or Flash when available.') + '</p></details>';
-    video.querySelector('details').open = Boolean(infoOpen);
-    camera.textContent = t('Permitir cámara', 'Allow camera');
-    mic.textContent = t('Permitir micrófono', 'Allow microphone');
-    video.querySelector('[data-camera]').append(camera, states[0]);
-    video.querySelector('[data-microphone]').append(mic, states[1]);
-
-    const perms = permsStore();
-    if (!perms.camera) states[0].textContent = t('Opcional · puedes usar el avatar', 'Optional · you can use the avatar');
-    if (!perms.mic) states[1].textContent = t('Opcional · puedes seguir sin audio', 'Optional · you can continue without audio');
+    video.innerHTML = '<p>' +
+      t('La cámara te permite ver tu encuadre. En Ajustes de cámara → Video y efectos puedes elegir la resolución y usar HD 1080p o Flash cuando estén disponibles. Puedes continuar sin cámara ni micrófono.',
+        'Use your camera to preview your framing. In Camera Settings → Video and effects, pick a resolution and use HD 1080p or Flash when available. You can continue without a camera or microphone.') +
+      '</p><div class="ob-permission-icons"></div>';
+    camera.setAttribute('aria-label', t('Permitir cámara', 'Allow camera'));
+    mic.setAttribute('aria-label', t('Permitir micrófono', 'Allow microphone'));
+    video.querySelector('.ob-permission-icons').append(camera, mic, states[0], states[1]);
+    syncPermissionIcons();
 
     const alerts = bodies[1];
     const profileAlertsOpen = alerts.querySelector('details')?.open;
