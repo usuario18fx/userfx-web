@@ -2,8 +2,9 @@ import { NextRequest } from "next/server";
 import { NOVA_HTML } from "./nova-html";
 import { COMMAND_CENTER_LAYOUT } from "./command-center";
 import { MEETING_WAITING_ROOM } from "./meeting-waiting-room";
+import { NOVA_ONBOARDING } from "./onboarding";
 
-const STUDIO_HTML = NOVA_HTML.replace("</body>", () => COMMAND_CENTER_LAYOUT + MEETING_WAITING_ROOM + "</body>");
+const STUDIO_HTML = NOVA_HTML.replace("</body>", () => COMMAND_CENTER_LAYOUT + MEETING_WAITING_ROOM + NOVA_ONBOARDING + "</body>");
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
