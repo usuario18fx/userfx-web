@@ -75,7 +75,19 @@ export const NOVA_ONBOARDING = `
   #onboarding .ob-feature button { min-width:0; margin:0; }
   #onboarding .ob-feature .ob-state:empty { display:none; }
   #onboarding details p { margin:8px 0; }
-  #onboarding .ob-profile-photo { width:56px; height:56px; border-radius:50%; object-fit:cover; }
+  #onboarding .ob-profile-photo { width:52px; height:52px; border-radius:50%; object-fit:cover; }
+  #onboarding .ob-profile-form { display:flex; gap:12px; margin-top:12px; align-items:start; }
+  #onboarding .ob-profile-fields { display:grid; gap:8px; flex:1; min-width:0; }
+  #onboarding .ob-profile-fields label { display:grid; gap:4px; font-size:12px; }
+  #onboarding .ob-profile-fields input {
+    width:100%; min-width:0; padding:7px 9px; min-height:36px;
+    border:1px solid rgba(var(--accent-rgb),.4); border-radius:5px;
+    color:var(--ink); background:#101217;
+  }
+  #onboarding .ob-profile-picker { margin:0; flex:none; }
+  #onboarding .ob-profile-picker button { overflow:hidden; }
+  #onboarding .ob-permission-icons .ob-permission-icon[role="img"] { cursor:default; }
+
 </style>
 <script>
 (function () {
@@ -89,8 +101,20 @@ export const NOVA_ONBOARDING = `
   const states = ['obCamState', 'obMicState', 'obPushState'].map(id => document.getElementById(id));
   states.forEach(state => state.setAttribute('role', 'status'));
   const icon = name => '<svg class="ico" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
-  const row = (name, text) => '<div class="ob-feature">' + icon(name) + '<span>' + text + '</span></div>';
-  const list = (content, twoColumns = false) => '<div class="ob-feature-list' + (twoColumns ? ' ob-two-columns' : '') + '">' + content + '</div>';
+  const badge = (symbol, label) => '<span class="ob-permission-icon" role="img" aria-label="' + label +
+    '" title="' + label + '">' + icon(symbol) + '</span>';
+  const guestKey = 'nova_guest_profile_v1';
+  let draft;
+  let photoBusy = false;
+  const originalMyName = myName;
+  function guestProfile() {
+    try { return JSON.parse(localStorage.getItem(guestKey) || '{}') || {}; }
+    catch { return {}; }
+  }
+  myName = function () {
+    return currentUser() || guestSession?.name
+      ? originalMyName() : guestProfile().name || originalMyName();
+  };
   const titles = [
     ['Permisos de<br><span>cámara</span>', 'Camera<br><span>permissions</span>'],
     ['Avisos<br><span>push</span>', 'Push<br><span>notifications</span>'],
@@ -109,9 +133,10 @@ export const NOVA_ONBOARDING = `
     const perms = permsStore();
     camera.dataset.permission = perms.camera || '';
     mic.dataset.permission = perms.mic || '';
+    push.dataset.permission = perms.notifications || '';
   }
 
-  for (const [control, status, symbol] of [[camera, states[0], 'camera'], [mic, states[1], 'mic']]) {
+  for (const [control, status, symbol] of [[camera, states[0], 'camera'], [mic, states[1], 'mic'], [push, states[2], 'chat']]) {
     control.classList.replace('ob-allow', 'ob-permission-icon');
     control.innerHTML = icon(symbol);
     control.setAttribute('aria-describedby', status.id);
@@ -142,42 +167,85 @@ export const NOVA_ONBOARDING = `
     syncPermissionIcons();
 
     const alerts = bodies[1];
-    const profileAlertsOpen = alerts.querySelector('details')?.open;
-    alerts.innerHTML = '<p>' + t('Activa avisos del navegador para enterarte de llamadas y solicitudes mientras usas NOVA.',
-      'Enable browser alerts for calls and requests while using NOVA.') + '</p>' +
-      '<p class="ob-alert-heading">' + t('Salas y llamadas', 'Rooms and calls') + '</p>' +
-      list(row('camera', t('Llamadas entrantes', 'Incoming calls')) + row('users', t('Sala de espera', 'Waiting room')) +
-        row('plus', t('Participantes de tu directo', 'Livestream participants')), true) +
-      '<details><summary class="ob-allow">' + t('Avisos de perfil en preparación', 'Profile alerts in development') + '</summary>' +
-      list(row('users', t('Solicitudes de amistad', 'Friend requests')) + row('sparkle', t('Foto aprobada', 'Photo approved')) +
-        row('screen', t('Solicitudes de álbum', 'Album requests')), true) + '</details>';
-    alerts.querySelector('details').open = Boolean(profileAlertsOpen);
-    push.textContent = t('Activar notificaciones', 'Enable notifications');
-    alerts.append(push, states[2]);
+    alerts.innerHTML = '<p>' + t('Activa los avisos para llamadas, sala de espera y directos. Los avisos de amistad, fotos y álbumes siguen en preparación.',
+      'Enable alerts for calls, the waiting room and livestreams. Friend, photo and album alerts are in development.') +
+      '</p><div class="ob-permission-icons"></div>';
+    push.setAttribute('aria-label', t('Activar notificaciones', 'Enable notifications'));
+    push.title = push.getAttribute('aria-label');
+    alerts.querySelector('.ob-permission-icons').append(push, states[2]);
 
-    bodies[2].innerHTML = list(row('screen', t('Capturas y grabaciones', 'Screenshots and recordings')) +
-      row('sparkle', t('Aviso de captura en dispositivos compatibles', 'Capture alerts on supported devices')) +
-      row('lock', t('Acceso privado y moderación', 'Private access and moderation'))) +
-      '<p>' + t('El navegador no puede confirmar capturas de pantalla. Los avisos verificados dependen de que un dispositivo compatible reporte el evento.',
-        'The browser cannot confirm screenshots. Verified alerts require a supported device to report the event.') + '</p>';
+    bodies[2].innerHTML = '<p>' + t('NOVA incluye acceso privado y moderación. Los avisos de captura dependen de dispositivos compatibles. El navegador no puede confirmar una captura ni una grabación.',
+      'NOVA includes private access and moderation. Capture alerts depend on supported devices. Browsers cannot verify a screenshot or recording.') +
+      '</p><div class="ob-permission-icons">' + badge('screen', t('Capturas y grabaciones', 'Screenshots and recordings')) +
+      badge('sparkle', t('Avisos de captura', 'Capture alerts')) + badge('lock', t('Acceso privado y moderación', 'Private access and moderation')) + '</div>';
 
     const user = currentUser();
-    const profile = bodies[3];
-    profile.innerHTML = row('users', '<span class="ob-profile-name"><strong data-name></strong><small data-handle></small></span>');
-    profile.querySelector('[data-name]').textContent = user?.name || t('Invitado', 'Guest');
-    profile.querySelector('[data-handle]').textContent = user?.handle ? '@' + user.handle :
-      t('Inicia sesión desde Cuenta para ver tu perfil.', 'Sign in from Account to view your profile.');
-    profile.insertAdjacentHTML('beforeend', '<p class="obFeatureStatus">' +
-      t('Desde Meeting puedes revisar tu sala de espera y decidir quién entra.',
-        'In Meeting, you can check your waiting room and choose who joins.') + '</p>');
-    const photo = user?.profile_photo || user?.photo;
-    if (typeof photo === 'string' && ['https://', 'data:image/jpeg;base64,', 'data:image/png;base64,', 'data:image/webp;base64,'].some(prefix => photo.startsWith(prefix))) {
-      const img = document.createElement('img');
-      img.className = 'ob-profile-photo';
-      img.alt = t('Foto de perfil', 'Profile photo');
-      img.src = photo;
-      profile.querySelector('.ico').replaceWith(img);
+    const owner = user?.id || null;
+    const saved = user || guestProfile();
+    if (!draft || draft.owner !== owner) {
+      draft = { owner, name: saved.name || '', handle: saved.handle || '', photo: saved.profile_photo || '' };
     }
+    const profile = bodies[3];
+    profile.innerHTML = '<p>' + t('Añade tus datos básicos. La foto es opcional y se guarda en este navegador.',
+      'Add your basic details. The photo is optional and is stored in this browser.') + '</p>' +
+      '<form class="ob-profile-form"><div class="ob-permission-icons ob-profile-picker">' +
+      '<button type="button" class="ob-permission-icon" data-photo></button>' +
+      '<input hidden type="file" accept="image/jpeg,image/png,image/webp"></div>' +
+      '<div class="ob-profile-fields"><label>' + t('Nombre', 'Name') +
+      '<input name="name" maxlength="40" autocomplete="nickname"></label><label>' +
+      t('Usuario', 'Username') + '<input name="handle" maxlength="25" autocomplete="username"' +
+      (user ? ' readonly' : '') + '></label><p role="status"></p></div></form>';
+    const form = profile.querySelector('form');
+    const photo = form.querySelector('[data-photo]');
+    const fileInput = form.querySelector('[type="file"]');
+    const profileStatus = form.querySelector('[role="status"]');
+    const photoLabel = t('Elegir foto de perfil', 'Choose profile photo');
+    photo.setAttribute('aria-label', photoLabel);
+    photo.title = photoLabel;
+    form.elements.name.value = draft.name;
+    form.elements.handle.value = draft.handle;
+    form.elements.name.oninput = event => { draft.name = event.target.value; };
+    form.elements.handle.oninput = event => { draft.handle = event.target.value; };
+    form.onsubmit = event => { event.preventDefault(); obNext(); };
+    function paintPhoto() {
+      photo.innerHTML = icon('camera');
+      if (!['data:image/jpeg;base64,', 'data:image/png;base64,', 'data:image/webp;base64,']
+        .some(prefix => draft.photo.startsWith(prefix))) return;
+      const image = document.createElement('img');
+      image.className = 'ob-profile-photo';
+      image.alt = '';
+      image.src = draft.photo;
+      photo.replaceChildren(image);
+    }
+    paintPhoto();
+    photo.onclick = () => fileInput.click();
+    fileInput.onchange = async () => {
+      const file = fileInput.files[0];
+      if (!file || photoBusy) return;
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 8000000) {
+        profileStatus.textContent = t('Usa una imagen JPG, PNG o WebP de hasta 8 MB.', 'Choose a JPG, PNG or WebP up to 8 MB.');
+        return;
+      }
+      const target = draft;
+      photoBusy = true;
+      try {
+        const bitmap = await createImageBitmap(file);
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = 192;
+          const side = Math.min(bitmap.width, bitmap.height);
+          canvas.getContext('2d').drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 192, 192);
+          target.photo = canvas.toDataURL('image/webp', .85);
+          if (target === draft) paintPhoto();
+          profileStatus.textContent = '';
+        } finally { bitmap.close(); }
+      } catch {
+        profileStatus.textContent = t('No se pudo abrir la foto.', 'Could not open the photo.');
+      } finally {
+        photoBusy = false;
+        fileInput.value = '';
+      }
+    };
 
     document.getElementById('fxLangSwitch').setAttribute('aria-checked', String(!en));
     document.getElementById('fxLang').hidden = obIndex !== 0;
@@ -193,7 +261,41 @@ export const NOVA_ONBOARDING = `
     document.getElementById('obDots').lastElementChild?.remove();
   };
   obNext = function () {
-    if (obIndex >= 3) { finishOnboarding(); return; }
+    if (obIndex >= 3) {
+      const status = steps[3].querySelector('[role="status"]');
+      const en = fxLang === 'en';
+      if (photoBusy) {
+        status.textContent = en ? 'Preparing your photo…' : 'Preparando tu foto…';
+        return;
+      }
+      const name = draft.name.trim();
+      const handle = draft.handle.trim().replace(/^@/, '');
+      if (!draft.owner && handle && !/^[a-z0-9_]{1,25}$/i.test(handle)) {
+        status.textContent = en ? 'Use letters, numbers or underscores for your username.' : 'Usa letras, números o guion bajo en tu usuario.';
+        return;
+      }
+      try {
+        if (draft.owner) {
+          if (currentUser()?.id !== draft.owner) throw Error();
+          const db = dbLoad();
+          const user = db.users.find(item => item.id === draft.owner);
+          if (!user) throw Error();
+          if (name) user.name = name;
+          if (draft.photo) user.profile_photo = draft.photo;
+          dbSave(db);
+          const verified = currentUser();
+          if ((name && verified?.name !== name) || (draft.photo && verified?.profile_photo !== draft.photo)) throw Error();
+          updateAccountChip();
+        } else {
+          localStorage.setItem(guestKey, JSON.stringify({ name, handle, profile_photo: draft.photo }));
+        }
+      } catch {
+        status.textContent = en ? 'Your browser could not save the profile.' : 'Tu navegador no pudo guardar el perfil.';
+        return;
+      }
+      finishOnboarding();
+      return;
+    }
     obIndex++;
     renderOnboarding();
     steps[obIndex].scrollTop = 0;
