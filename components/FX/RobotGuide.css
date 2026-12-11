@@ -31,7 +31,7 @@
   animation: rbg-arrival .65s ease-out, rbg-hover 1.6s .65s ease-in-out infinite;
 }
 
-.rbg-pointing-hand { animation: rbg-point-left 1.9s ease-in-out infinite; }
+.rbg-pointing-hand { visibility: hidden; }
 
 @keyframes rbg-point-left {
   0%, 55%, 100% { transform: translateX(0); }
@@ -58,26 +58,29 @@
 
 /* Each step stays inside the field and lands before the next hop. */
 .rbg-robot[data-departing="true"] {
+  --rbg-turn-time: .32s;
+  --rbg-walk-time: 1.8s;
   --rbg-end: calc(100% - var(--rbg-size) - 8px);
   --rbg-travel: max(0px, calc(var(--rbg-end) - var(--rbg-x)));
-  animation: rbg-advance 1.8s steps(10, end) .32s both;
+  animation: rbg-advance var(--rbg-walk-time) steps(10, end) var(--rbg-turn-time) both;
   left: var(--rbg-end);
   transition: none;
 }
 
 .rbg-robot[data-departing="true"] .rbg-svg {
-  animation: rbg-turn-hop .32s ease-in-out, rbg-hop .18s ease-in-out .32s 10;
+  animation: rbg-turn-hop var(--rbg-turn-time) ease-in-out, rbg-hop .18s ease-in-out var(--rbg-turn-time) 10;
 }
 
 .rbg-robot[data-departing="true"] .rbg-mouth {
   transform-box: fill-box;
   transform-origin: center;
-  animation: rbg-chomp .18s ease-in-out .32s 10;
+  animation: rbg-chomp .18s ease-in-out var(--rbg-turn-time) 10;
 }
 
 .rbg-robot[data-departing="true"] .rbg-pointing-hand {
-  opacity: 0;
-  animation: none;
+  --rbg-gesture-delay: calc(var(--rbg-turn-time) + var(--rbg-walk-time));
+  animation: rbg-show-hand 0s var(--rbg-gesture-delay) forwards,
+    rbg-point-left .65s ease-in-out var(--rbg-gesture-delay);
 }
 
 .rbg-robot[data-departing="true"] .rbg-front {
@@ -86,6 +89,7 @@
 .rbg-robot[data-departing="true"] .rbg-profile {
   animation: rbg-show-profile 0s .16s forwards;
 }
+@keyframes rbg-show-hand { to { visibility: visible; } }
 @keyframes rbg-hide-front { to { visibility: hidden; } }
 @keyframes rbg-show-profile { to { visibility: visible; } }
 
@@ -116,5 +120,6 @@
   .rbg-robot[data-departing="true"] .rbg-mouth { animation: none; }
   .rbg-robot[data-departing="true"] .rbg-front { animation: none; visibility: hidden; }
   .rbg-robot[data-departing="true"] .rbg-profile { animation: none; visibility: visible; }
-  .rbg-svg, .rbg-led, .rbg-eyes, .rbg-pointing-hand { animation: none; }
+  .rbg-robot[data-departing="true"] .rbg-pointing-hand { animation: none; visibility: visible; }
+  .rbg-svg, .rbg-led, .rbg-eyes { animation: none; }
 }
