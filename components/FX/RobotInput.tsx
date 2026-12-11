@@ -11,7 +11,8 @@ type Props = {
 
 export default function RobotGuide({ inputRef, value, size = 24 }: Props) {
   const gradientId = useId();
-  const [offset, setOffset] = useState(6);
+  const gapAfterUsername = 16;
+  const [offset, setOffset] = useState(gapAfterUsername);
 
   useLayoutEffect(() => {
     const input = inputRef.current;
@@ -29,7 +30,7 @@ export default function RobotGuide({ inputRef, value, size = 24 }: Props) {
       const end = input.clientWidth - size - 6;
       const letterSpacing = parseFloat(style.letterSpacing) || 0;
       const textWidth = context.measureText(text).width + text.length * letterSpacing;
-      setOffset(Math.max(0, Math.min(end, start + textWidth - input.scrollLeft + 6)));
+      setOffset(Math.max(0, Math.min(end, start + textWidth - input.scrollLeft + gapAfterUsername)));
     }
 
     const observer = new ResizeObserver(measure);
@@ -61,6 +62,10 @@ export default function RobotGuide({ inputRef, value, size = 24 }: Props) {
           <circle cx="29" cy="24.5" r="2.8" />
         </g>
         <rect x="20" y="34" width="8" height="2" rx="1" fill="#0b4a70" />
+        <g className="rbg-pointing-hand" stroke="#603a38" strokeWidth="1.15" strokeLinejoin="round">
+          <path fill="#f4bb94" d="M24 36h-4l-3-3a1.5 1.5 0 0 0-2.3 1.8l1.3 2H3.4a1.7 1.7 0 0 0 0 3.4h9.2l1.8 4.3a2.8 2.8 0 0 0 2.6 1.7h7.2l3.2-3v-5z" />
+          <path fill="none" d="M13.8 41.7h5.7m-4.7 2.3h4.3" />
+        </g>
         <defs>
           <linearGradient id={gradientId} x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0" stopColor="#fff" stopOpacity="0.35" />

@@ -31,6 +31,13 @@
   animation: rbg-arrival .65s ease-out, rbg-hover 1.6s .65s ease-in-out infinite;
 }
 
+.rbg-pointing-hand { animation: rbg-point-left 1.9s ease-in-out infinite; }
+
+@keyframes rbg-point-left {
+  0%, 55%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+}
+
 .rbg-led { animation: rbg-led 1s steps(2, end) infinite; }
 .rbg-eyes { transform-origin: 24px 24.5px; animation: rbg-blink 4s infinite; }
 
@@ -50,5 +57,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .rbg-robot { transition: none; }
-  .rbg-svg, .rbg-led, .rbg-eyes { animation: none; }
+  .rbg-svg, .rbg-led, .rbg-eyes, .rbg-pointing-hand { animation: none; }
 }
