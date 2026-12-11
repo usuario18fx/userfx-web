@@ -94,6 +94,14 @@ export const NOVA_ONBOARDING = `
   #onboarding .ob-choice-detail { padding: 8px 10px; border-inline-start: 2px solid var(--accent); }
   #onboarding .ob-choice-detail strong { display: block; color: var(--ink); }
 
+  #onboarding .ob-nav #obNext, #onboarding .ob-nav #obBack { flex: 0 0 58px; font-size: 24px; }
+  #onboarding .ob-nav { justify-content: flex-end; align-items:center; }
+  #onboarding .ob-nav [data-skip-profile] { margin-inline-end:auto; font-size:12px; }
+  #onboarding .ob-profile-fields textarea { width:100%; min-height:52px; resize:vertical; color:inherit; background:#101217; border:1px solid rgba(var(--accent-rgb),.4); border-radius:5px; padding:7px; }
+  #onboarding .ob-extra-fields { display:grid; grid-template-columns: minmax(65px, .35fr) minmax(0,1fr); gap:8px; }
+  #onboarding .ob-album-items { display:grid; gap:4px; }
+  #onboarding .ob-album-items > div { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px; overflow-wrap:anywhere; }
+  #onboarding .ob-album-items button { padding:4px 8px; flex:none; }
 </style>
 <script>
 (function () {
@@ -168,6 +176,57 @@ export const NOVA_ONBOARDING = `
   ];
   old[0].remove();
   const nav = root.querySelector('.ob-nav');
+  const skip = document.createElement('button');
+  skip.type = 'button';
+  skip.className = 'ob-skip';
+  skip.dataset.skipProfile = '';
+  nav.prepend(skip);
+  skip.onclick = () => {
+    const invitation = Boolean(parseInviteHash() || parseRoomHash());
+    if (editingProfile) { closeProfileModal(); return; }
+    finishOnboarding();
+    if (invitation) return;
+    showScreen('screen-studio');
+    selectMode('private');
+    openLaunch('private');
+  };
+  let editingProfile = false;
+  const edit = document.createElement('button');
+  edit.type = 'button';
+  edit.className = 'btn-sm';
+  document.querySelector('#screen-auth .auth-intro').after(edit);
+  edit.onclick = () => {
+    editingProfile = true;
+    draft = null;
+    obIndex = 3;
+    renderOnboarding();
+    root.classList.add('open');
+    root.setAttribute('aria-hidden', 'false');
+  };
+
+  function closeProfileModal() {
+    editingProfile = false;
+    root.classList.remove('open');
+    root.setAttribute('aria-hidden', 'true');
+    edit.focus();
+  }
+
+  function extraProfile(owner, data) {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open('nova_profile_media', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('profiles');
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        const tx = db.transaction('profiles', data ? 'readwrite' : 'readonly');
+        const store = tx.objectStore('profiles');
+        const operation = data ? store.put(data, owner || 'guest') : store.get(owner || 'guest');
+        tx.oncomplete = () => { db.close(); resolve(operation.result); };
+        tx.onabort = () => { db.close(); reject(tx.error); };
+      };
+    });
+  }
+
   steps.forEach((step, index) => {
     step.dataset.ob = String(index);
     step.innerHTML = '<span class="ob-kicker"></span><h2></h2><div data-ob-body></div>';
@@ -208,6 +267,8 @@ export const NOVA_ONBOARDING = `
       '</p><div class="ob-permission-icons"></div>';
     camera.setAttribute('aria-label', t('Permitir cámara', 'Allow camera'));
     mic.setAttribute('aria-label', t('Permitir micrófono', 'Allow microphone'));
+    camera.title = t('Permite usar la cámara para tu vista previa y llamadas.', 'Allow video for your preview and calls.');
+    mic.title = t('Permite usar el micrófono cuando actives tu audio.', 'Allow microphone access when you enable audio.');
     video.querySelector('.ob-permission-icons').append(camera, mic, states[0], states[1]);
     syncPermissionIcons();
 
@@ -244,7 +305,13 @@ export const NOVA_ONBOARDING = `
     const owner = user?.id || null;
     const saved = user || guestProfile();
     if (!draft || draft.owner !== owner) {
-      draft = { owner, name: saved.name || '', handle: saved.handle || '', photo: saved.profile_photo || '' };
+      draft = { owner, name: saved.name || '', handle: saved.handle || '', photo: saved.profile_photo || '',
+        age: '', role: '', intro: '', files: [], extraError: false };
+      const target = draft;
+      draft.loadingExtra = extraProfile(owner).then(data => {
+        if (data) Object.assign(target, { age: data.age, role: data.role, intro: data.intro, files: data.files });
+      }).catch(() => { target.extraError = true; });
+
     }
     const profile = bodies[3];
     profile.innerHTML = '<p>' + t('Añade tus datos básicos. La foto es opcional y se guarda en este navegador.',
@@ -255,7 +322,7 @@ export const NOVA_ONBOARDING = `
       '<div class="ob-profile-fields"><label>' + t('Nombre', 'Name') +
       '<input name="name" maxlength="40" autocomplete="nickname"></label><label>' +
       t('Usuario', 'Username') + '<input name="handle" maxlength="25" autocomplete="username"' +
-      (user ? ' readonly' : '') + '></label><p role="status"></p></div></form>';
+      (user ? ' readonly' : '') + '></label><div data-extra></div><p role="status"></p></div></form>';
     const form = profile.querySelector('form');
     const photo = form.querySelector('[data-photo]');
     const fileInput = form.querySelector('[type="file"]');
@@ -267,6 +334,61 @@ export const NOVA_ONBOARDING = `
     form.elements.handle.value = draft.handle;
     form.elements.name.oninput = event => { draft.name = event.target.value; };
     form.elements.handle.oninput = event => { draft.handle = event.target.value; };
+    const target = draft;
+    target.loadingExtra.then(() => {
+      if (target !== draft || !form.isConnected) return;
+      const extra = form.querySelector('[data-extra]');
+      extra.innerHTML = '<div class="ob-extra-fields"><label>' + t('Edad', 'Age') +
+        '<input name="age" type="number" min="1" max="120"></label><label>' + t('Rol', 'Role') +
+        '<input name="role" maxlength="30"></label></div><label>Intro<textarea name="intro" maxlength="160" rows="2"></textarea></label>' +
+        '<details><summary>' + t('Álbum privado', 'Private album') +
+        ' · <span data-total></span></summary><p>' + t('Guardado solo en este navegador.', 'Saved in this browser only.') +
+        '</p><input type="file" data-album multiple accept="image/*,video/*" aria-label="' + t('Añadir al álbum', 'Add to album') +
+        '"><div class="ob-album-items" data-files></div></details>';
+      for (const key of ['age', 'role', 'intro']) {
+        form.elements[key].value = target[key];
+        form.elements[key].oninput = event => { target[key] = event.target.value; };
+      }
+      const albumInput = extra.querySelector('[data-album]');
+      function paintAlbum() {
+        const photos = target.files.filter(item => item.type.startsWith('image/')).length;
+        extra.querySelector('[data-total]').textContent = photos + '/10 ' + t('fotos', 'photos') + ' · ' +
+          (target.files.length - photos) + '/3 ' + t('videos', 'videos');
+        extra.querySelector('[data-files]').replaceChildren(...target.files.map((file, index) => {
+          const item = document.createElement('div');
+          const title = document.createElement('span');
+          title.textContent = file.name;
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 'btn-sm';
+          remove.textContent = t('Quitar', 'Remove');
+          remove.setAttribute('aria-label', t('Quitar ', 'Remove ') + file.name);
+          remove.onclick = () => { target.files.splice(index, 1); paintAlbum(); };
+          item.append(title, remove);
+          return item;
+        }));
+      }
+      albumInput.onchange = () => {
+        const added = Array.from(albumInput.files);
+        albumInput.value = '';
+        const combined = [...target.files, ...added];
+        if (added.some(file => !/^(image|video)\//.test(file.type))) {
+          profileStatus.textContent = t('Selecciona solo fotos o videos.', 'Select photos or videos only.');
+        } else if (combined.filter(file => file.type.startsWith('image/')).length > 10 ||
+                   combined.filter(file => file.type.startsWith('video/')).length > 3) {
+          profileStatus.textContent = t('El máximo es de 10 fotos y 3 videos.', 'Maximum: 10 photos and 3 videos.');
+        } else {
+          target.files = combined;
+          profileStatus.textContent = '';
+          paintAlbum();
+        }
+      };
+      if (target.extraError) {
+        albumInput.disabled = true;
+        profileStatus.textContent = t('El álbum local no está disponible en este navegador.', 'Local album storage is unavailable in this browser.');
+      }
+      paintAlbum();
+    });
     form.onsubmit = event => { event.preventDefault(); obNext(); };
     function paintPhoto() {
       photo.innerHTML = icon('camera');
@@ -310,9 +432,17 @@ export const NOVA_ONBOARDING = `
 
     document.getElementById('fxLangSwitch').setAttribute('aria-checked', String(!en));
     document.getElementById('fxLang').hidden = obIndex !== 0;
-    document.getElementById('obBack').textContent = t('ATRÁS', 'BACK');
-    document.getElementById('obNext').textContent = obIndex === 3
-      ? t('EMPEZAR ↗', 'START ↗') : t('SIGUIENTE ↗', 'NEXT ↗');
+    const prev = document.getElementById('obBack');
+    prev.hidden = obIndex === 0 || editingProfile;
+    prev.textContent = '«';
+    prev.setAttribute('aria-label', t('Atrás', 'Back'));
+    prev.title = prev.getAttribute('aria-label');
+    const next = document.getElementById('obNext');
+    next.textContent = obIndex === 3 ? '✓' : '»';
+    next.setAttribute('aria-label', obIndex === 3 ? t('Guardar perfil', 'Save profile') : t('Siguiente', 'Next'));
+    next.title = next.getAttribute('aria-label');
+    skip.textContent = editingProfile ? t('Cancelar', 'Cancel') : t('Saltar a Room 1x1', 'Skip to Room 1x1');
+    edit.textContent = t('Editar perfil', 'Edit profile');
   }
 
   fxApplyObLang = drawCopy;
@@ -321,10 +451,12 @@ export const NOVA_ONBOARDING = `
     renderBase();
     document.getElementById('obDots').lastElementChild?.remove();
   };
-  obNext = function () {
+  let savingProfile = false;
+  obNext = async function () {
     if (obIndex >= 3) {
       const status = steps[3].querySelector('[role="status"]');
       const en = fxLang === 'en';
+      if (savingProfile) return;
       if (photoBusy) {
         status.textContent = en ? 'Preparing your photo…' : 'Preparando tu foto…';
         return;
@@ -335,7 +467,18 @@ export const NOVA_ONBOARDING = `
         status.textContent = en ? 'Use letters, numbers or underscores for your username.' : 'Usa letras, números o guion bajo en tu usuario.';
         return;
       }
+      if (draft.age && (!Number.isInteger(Number(draft.age)) || Number(draft.age) < 1 || Number(draft.age) > 120)) {
+        status.textContent = en ? 'Enter an age from 1 to 120.' : 'Escribe una edad entre 1 y 120.';
+        return;
+      }
+      savingProfile = true;
+      skip.disabled = true;
       try {
+        await draft.loadingExtra;
+        if ((currentUser()?.id || null) !== draft.owner) throw Error();
+        if (!draft.extraError) await extraProfile(draft.owner, {
+          age: draft.age, role: draft.role.trim(), intro: draft.intro.trim(), files: draft.files,
+        });
         if (draft.owner) {
           if (currentUser()?.id !== draft.owner) throw Error();
           const db = dbLoad();
@@ -353,8 +496,12 @@ export const NOVA_ONBOARDING = `
       } catch {
         status.textContent = en ? 'Your browser could not save the profile.' : 'Tu navegador no pudo guardar el perfil.';
         return;
+      } finally {
+        savingProfile = false;
+        skip.disabled = false;
       }
-      finishOnboarding();
+      if (editingProfile) closeProfileModal();
+      else finishOnboarding();
       return;
     }
     obIndex++;
@@ -363,6 +510,7 @@ export const NOVA_ONBOARDING = `
   };
   const back = obPrev;
   obPrev = function () {
+    if (savingProfile) return;
     back();
     steps[obIndex].scrollTop = 0;
   };
