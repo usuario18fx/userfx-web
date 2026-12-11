@@ -44,7 +44,7 @@ export default function RobotGuide({ inputRef, value, size = 24 }: Props) {
   }, [inputRef, value, size]);
 
   return (
-    <span className="rbg-robot" aria-hidden="true"
+    <span className="rbg-robot" data-fx-robot-guide="" data-empty={!value} aria-hidden="true"
       style={{ "--rbg-size": `${size}px`, "--rbg-x": `${offset}px` } as CSSProperties}>
       <svg viewBox="0 0 48 48" className="rbg-svg">
         <line x1="24" y1="4" x2="24" y2="11" stroke="#2aabee" strokeWidth="2" />

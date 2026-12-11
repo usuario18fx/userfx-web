@@ -412,7 +412,7 @@ USER FX
             </span>
                 <div className="rbg-field">
                   <input ref={usernameRef} id="fx-ah-username" type="text" value={username} onChange={(event) => { setUsername(event.target.value.replace(/^@+/, "")); setIdentityOk(false); setIdentityMessage(""); }} placeholder="username" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={32} required />
-                  <RobotGuide inputRef={usernameRef} value={username} size={24} />
+                  <RobotGuide inputRef={usernameRef} value={username} size={32} />
                 </div>
                 <button type="submit" disabled={identityBusy}>
                   {identityBusy ? "CHECKING…" : "VERIFY USER"}

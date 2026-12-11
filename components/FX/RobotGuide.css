@@ -9,7 +9,7 @@
 .rbg-field > #fx-ah-username {
   width: 100%;
   min-width: 0;
-  padding-right: 38px;
+  padding-right: 46px;
 }
 
 .rbg-robot {
@@ -22,6 +22,8 @@
   z-index: 2;
   transition: left .18s ease-out;
 }
+
+.rbg-robot[data-empty="true"] { left: calc(100% - var(--rbg-size) - 8px); }
 
 .rbg-svg {
   display: block;
