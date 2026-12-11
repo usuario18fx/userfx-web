@@ -39,7 +39,7 @@
 }
 
 .rbg-led { animation: rbg-led 1s steps(2, end) infinite; }
-.rbg-eyes { transform-origin: 24px 24.5px; animation: rbg-blink 4s infinite; }
+.rbg-eyes { transform-origin: 32px 25px; animation: rbg-blink 4s infinite; }
 
 @keyframes rbg-arrival {
   from { transform: translateX(12px) scale(.55); opacity: .65; }
@@ -55,35 +55,49 @@
   97% { transform: scaleY(.1); }
 }
 
-/* After pointing, turn toward the right and glide within the input. */
+/* Each step stays inside the field and lands before the next hop. */
 .rbg-robot[data-departing="true"] {
-  left: calc(100% - var(--rbg-size) - 8px);
-  transition: left 1.45s cubic-bezier(.35, .15, .25, 1);
+  --rbg-end: calc(100% - var(--rbg-size) - 8px);
+  --rbg-travel: max(0px, calc(var(--rbg-end) - var(--rbg-x)));
+  animation: rbg-advance 1.8s steps(5, jump-none) both;
+  left: var(--rbg-end);
+  transition: none;
 }
 
 .rbg-robot[data-departing="true"] .rbg-svg {
-  animation: rbg-profile-glide 1.45s ease-in-out both;
+  animation: rbg-hop .36s ease-in-out 5;
+}
+
+.rbg-robot[data-departing="true"] .rbg-mouth {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rbg-chomp .36s ease-in-out 5;
 }
 
 .rbg-robot[data-departing="true"] .rbg-pointing-hand {
   opacity: 0;
   animation: none;
-  transition: opacity .2s ease;
 }
 
-@keyframes rbg-profile-glide {
-  0% { transform: perspective(110px) rotateY(0deg) translateY(0); }
-  25% { transform: perspective(110px) rotateY(58deg) translateY(-7px); }
-  58% { transform: perspective(110px) rotateY(58deg) translateY(5px); }
-  82% { transform: perspective(110px) rotateY(58deg) translateY(-3px); }
-  100% { transform: perspective(110px) rotateY(58deg) translateY(0); }
+@keyframes rbg-advance {
+  from { left: var(--rbg-x); }
+  to { left: calc(var(--rbg-x) + var(--rbg-travel)); }
+}
+
+@keyframes rbg-hop {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  45% { transform: translateY(-7px) rotate(-5deg); }
+  75% { transform: translateY(-2px) rotate(4deg); }
+}
+
+@keyframes rbg-chomp {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(.55); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rbg-robot, .rbg-robot[data-departing="true"] { transition: none; }
-  .rbg-robot[data-departing="true"] .rbg-svg {
-    animation: none;
-    transform: perspective(110px) rotateY(58deg);
-  }
+  .rbg-robot, .rbg-robot[data-departing="true"] { transition: none; animation: none; }
+  .rbg-robot[data-departing="true"] .rbg-svg,
+  .rbg-robot[data-departing="true"] .rbg-mouth { animation: none; }
   .rbg-svg, .rbg-led, .rbg-eyes, .rbg-pointing-hand { animation: none; }
 }
