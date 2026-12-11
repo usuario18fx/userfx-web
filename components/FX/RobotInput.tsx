@@ -21,12 +21,14 @@ export default function RobotGuide({ inputRef, value, size = 24 }: Props) {
 
     function measure() {
       if (!input || !context) return;
-      const style = getComputedStyle(input);
-      context.font = style.font;
-      const start = input.clientLeft + (parseFloat(style.paddingLeft) || 0);
+      const inputStyle = getComputedStyle(input);
+      const style = value ? inputStyle : getComputedStyle(input, "::placeholder");
+      context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const text = value || input.placeholder;
+      const start = input.clientLeft + (parseFloat(inputStyle.paddingLeft) || 0);
       const end = input.clientWidth - size - 6;
       const letterSpacing = parseFloat(style.letterSpacing) || 0;
-      const textWidth = context.measureText(value).width + value.length * letterSpacing;
+      const textWidth = context.measureText(text).width + text.length * letterSpacing;
       setOffset(Math.max(0, Math.min(end, start + textWidth - input.scrollLeft + 6)));
     }
 
@@ -44,7 +46,7 @@ export default function RobotGuide({ inputRef, value, size = 24 }: Props) {
   }, [inputRef, value, size]);
 
   return (
-    <span className="rbg-robot" data-fx-robot-guide="" data-empty={!value} aria-hidden="true"
+    <span className="rbg-robot" data-fx-robot-guide="" aria-hidden="true"
       style={{ "--rbg-size": `${size}px`, "--rbg-x": `${offset}px` } as CSSProperties}>
       <svg viewBox="0 0 48 48" className="rbg-svg">
         <line x1="24" y1="4" x2="24" y2="11" stroke="#2aabee" strokeWidth="2" />

@@ -20,10 +20,8 @@
   height: var(--rbg-size);
   pointer-events: none;
   z-index: 2;
-  transition: left .18s ease-out;
+  transition: left .12s ease-out;
 }
-
-.rbg-robot[data-empty="true"] { left: calc(100% - var(--rbg-size) - 8px); }
 
 .rbg-svg {
   display: block;
