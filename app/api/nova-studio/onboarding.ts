@@ -1,5 +1,31 @@
 export const NOVA_ONBOARDING = `
 <style>
+  #onboarding .ob-card {
+    padding: 56px clamp(16px, 4vw, 40px) 18px;
+    max-height: calc(100dvh - 24px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #onboarding .ob-steps { margin-bottom: 12px; flex: none; }
+  #onboarding .ob-step.active { min-height: 0; overflow: auto; padding-inline-end: 4px; }
+  #onboarding .ob-step h2 { font-size: clamp(29px, 5.2vw, 52px); margin: 5px 0 12px; }
+  #onboarding .ob-step p { font-size: 13px; line-height: 1.5; }
+  #onboarding .ob-nav { margin-top: 14px; flex: none; }
+  #onboarding .ob-nav button { min-height: 44px; padding-block: 10px; }
+  #onboarding .ob-feature-list.ob-two-columns {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+    align-items: start;
+  }
+  #onboarding .ob-feature > span { min-width: 0; }
+  #onboarding .ob-feature .ob-allow { text-align: left; padding: 7px 9px; }
+  #onboarding .ob-feature .ob-state { padding: 0; margin: 5px 0 0; font-size: 11px; }
+  #onboarding .ob-alert-heading { color: var(--muted); font-weight: 650; }
+  #onboarding .ob-profile-name { display: grid; gap: 3px; }
+  #onboarding .ob-profile-name small { color: var(--muted); }
+  #onboarding summary.ob-allow { width: fit-content; padding: 7px 10px; cursor: pointer; }
+  #onboarding .obFeatureStatus { margin: 5px 0 0; }
+
   #onboarding .ob-feature-list { display:grid; gap:8px; margin:12px 0; }
   #onboarding .ob-feature { display:flex; align-items:center; gap:10px; padding:9px 12px;
     border:1px solid rgba(var(--accent-rgb),.25); border-radius:8px; background:rgba(var(--accent-rgb),.06); }
@@ -19,9 +45,10 @@ export const NOVA_ONBOARDING = `
   const mic = root.querySelector('#obAllowMic');
   const push = root.querySelector('#obAllowPush');
   const states = ['obCamState', 'obMicState', 'obPushState'].map(id => document.getElementById(id));
+  states.forEach(state => state.setAttribute('role', 'status'));
   const icon = name => '<svg class="ico" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
   const row = (name, text) => '<div class="ob-feature">' + icon(name) + '<span>' + text + '</span></div>';
-  const list = content => '<div class="ob-feature-list">' + content + '</div>';
+  const list = (content, twoColumns = false) => '<div class="ob-feature-list' + (twoColumns ? ' ob-two-columns' : '') + '">' + content + '</div>';
   const titles = [
     ['Permisos de<br><span>cámara</span>', 'Camera<br><span>permissions</span>'],
     ['Avisos<br><span>push</span>', 'Push<br><span>notifications</span>'],
@@ -50,7 +77,7 @@ export const NOVA_ONBOARDING = `
     const bodies = steps.map(step => step.querySelector('[data-ob-body]'));
     const video = bodies[0];
     const infoOpen = video.querySelector('details')?.open;
-    video.innerHTML = list(row('camera', '<span data-camera></span>') + row('mic', '<span data-microphone></span>')) +
+    video.innerHTML = list(row('camera', '<span data-camera></span>') + row('mic', '<span data-microphone></span>'), true) +
       '<details><summary class="ob-allow">' + t('Sobre la cámara', 'About the camera') + '</summary><p>' +
       t('El permiso permite ver tu encuadre y usar video cuando lo actives. En Ajustes de cámara → Video y efectos puedes elegir la resolución y usar HD 1080p o Flash cuando estén disponibles.',
         'Camera permission enables your preview and lets you use video. In Camera Settings → Video and effects, pick a resolution and use HD 1080p or Flash when available.') + '</p></details>';
@@ -60,11 +87,21 @@ export const NOVA_ONBOARDING = `
     video.querySelector('[data-camera]').append(camera, states[0]);
     video.querySelector('[data-microphone]').append(mic, states[1]);
 
+    const perms = permsStore();
+    if (!perms.camera) states[0].textContent = t('Opcional · puedes usar el avatar', 'Optional · you can use the avatar');
+    if (!perms.mic) states[1].textContent = t('Opcional · puedes seguir sin audio', 'Optional · you can continue without audio');
+
     const alerts = bodies[1];
-    alerts.innerHTML = '<p>' + t('Activa los avisos del navegador para llamadas y solicitudes. Puedes cambiarlos en Ajustes → Notificaciones.',
-      'Enable browser alerts for calls and requests. Change them in Settings → Notifications.') + '</p>' +
-      list(row('camera', t('Llamadas entrantes', 'Incoming calls')) + row('users', t('Solicitudes en sala de espera', 'Waiting-room requests')) +
-        row('plus', t('Nuevos participantes en tu directo', 'New participants in your livestream')));
+    const profileAlertsOpen = alerts.querySelector('details')?.open;
+    alerts.innerHTML = '<p>' + t('Activa avisos del navegador para enterarte de llamadas y solicitudes mientras usas NOVA.',
+      'Enable browser alerts for calls and requests while using NOVA.') + '</p>' +
+      '<p class="ob-alert-heading">' + t('Salas y llamadas', 'Rooms and calls') + '</p>' +
+      list(row('camera', t('Llamadas entrantes', 'Incoming calls')) + row('users', t('Sala de espera', 'Waiting room')) +
+        row('plus', t('Participantes de tu directo', 'Livestream participants')), true) +
+      '<details><summary class="ob-allow">' + t('Avisos de perfil en preparación', 'Profile alerts in development') + '</summary>' +
+      list(row('users', t('Solicitudes de amistad', 'Friend requests')) + row('sparkle', t('Foto aprobada', 'Photo approved')) +
+        row('screen', t('Solicitudes de álbum', 'Album requests')), true) + '</details>';
+    alerts.querySelector('details').open = Boolean(profileAlertsOpen);
     push.textContent = t('Activar notificaciones', 'Enable notifications');
     alerts.append(push, states[2]);
 
@@ -76,10 +113,13 @@ export const NOVA_ONBOARDING = `
 
     const user = currentUser();
     const profile = bodies[3];
-    profile.innerHTML = row('users', '<strong data-name></strong><br><small data-handle></small>');
+    profile.innerHTML = row('users', '<span class="ob-profile-name"><strong data-name></strong><small data-handle></small></span>');
     profile.querySelector('[data-name]').textContent = user?.name || t('Invitado', 'Guest');
     profile.querySelector('[data-handle]').textContent = user?.handle ? '@' + user.handle :
       t('Inicia sesión desde Cuenta para ver tu perfil.', 'Sign in from Account to view your profile.');
+    profile.insertAdjacentHTML('beforeend', '<p class="obFeatureStatus">' +
+      t('Desde Meeting puedes revisar tu sala de espera y decidir quién entra.',
+        'In Meeting, you can check your waiting room and choose who joins.') + '</p>');
     const photo = user?.profile_photo || user?.photo;
     if (typeof photo === 'string' && ['https://', 'data:image/jpeg;base64,', 'data:image/png;base64,', 'data:image/webp;base64,'].some(prefix => photo.startsWith(prefix))) {
       const img = document.createElement('img');
@@ -103,8 +143,15 @@ export const NOVA_ONBOARDING = `
     document.getElementById('obDots').lastElementChild?.remove();
   };
   obNext = function () {
-    if (obIndex >= 3) finishOnboarding();
-    else { obIndex++; renderOnboarding(); }
+    if (obIndex >= 3) { finishOnboarding(); return; }
+    obIndex++;
+    renderOnboarding();
+    steps[obIndex].scrollTop = 0;
+  };
+  const back = obPrev;
+  obPrev = function () {
+    back();
+    steps[obIndex].scrollTop = 0;
   };
   obIndex = Math.min(obIndex, 3);
   renderOnboarding();
