@@ -39,7 +39,8 @@
 }
 
 .rbg-led { animation: rbg-led 1s steps(2, end) infinite; }
-.rbg-eyes { transform-origin: 32px 25px; animation: rbg-blink 4s infinite; }
+.rbg-profile { visibility: hidden; }
+.rbg-eyes { transform-origin: 24px 25px; animation: rbg-blink 4s infinite; }
 
 @keyframes rbg-arrival {
   from { transform: translateX(12px) scale(.55); opacity: .65; }
@@ -59,24 +60,38 @@
 .rbg-robot[data-departing="true"] {
   --rbg-end: calc(100% - var(--rbg-size) - 8px);
   --rbg-travel: max(0px, calc(var(--rbg-end) - var(--rbg-x)));
-  animation: rbg-advance 1.8s steps(5, jump-none) both;
+  animation: rbg-advance 1.8s steps(10, end) .32s both;
   left: var(--rbg-end);
   transition: none;
 }
 
 .rbg-robot[data-departing="true"] .rbg-svg {
-  animation: rbg-hop .36s ease-in-out 5;
+  animation: rbg-turn-hop .32s ease-in-out, rbg-hop .18s ease-in-out .32s 10;
 }
 
 .rbg-robot[data-departing="true"] .rbg-mouth {
   transform-box: fill-box;
   transform-origin: center;
-  animation: rbg-chomp .36s ease-in-out 5;
+  animation: rbg-chomp .18s ease-in-out .32s 10;
 }
 
 .rbg-robot[data-departing="true"] .rbg-pointing-hand {
   opacity: 0;
   animation: none;
+}
+
+.rbg-robot[data-departing="true"] .rbg-front {
+  animation: rbg-hide-front 0s .16s forwards;
+}
+.rbg-robot[data-departing="true"] .rbg-profile {
+  animation: rbg-show-profile 0s .16s forwards;
+}
+@keyframes rbg-hide-front { to { visibility: hidden; } }
+@keyframes rbg-show-profile { to { visibility: visible; } }
+
+@keyframes rbg-turn-hop {
+  0%, 100% { transform: translateY(0) scaleX(1); }
+  50% { transform: translateY(-7px) scaleX(.55); }
 }
 
 @keyframes rbg-advance {
@@ -86,8 +101,8 @@
 
 @keyframes rbg-hop {
   0%, 100% { transform: translateY(0) rotate(0); }
-  45% { transform: translateY(-7px) rotate(-5deg); }
-  75% { transform: translateY(-2px) rotate(4deg); }
+  45% { transform: translateY(-3.5px) rotate(-3deg); }
+  75% { transform: translateY(-1px) rotate(2deg); }
 }
 
 @keyframes rbg-chomp {
@@ -99,5 +114,7 @@
   .rbg-robot, .rbg-robot[data-departing="true"] { transition: none; animation: none; }
   .rbg-robot[data-departing="true"] .rbg-svg,
   .rbg-robot[data-departing="true"] .rbg-mouth { animation: none; }
+  .rbg-robot[data-departing="true"] .rbg-front { animation: none; visibility: hidden; }
+  .rbg-robot[data-departing="true"] .rbg-profile { animation: none; visibility: visible; }
   .rbg-svg, .rbg-led, .rbg-eyes, .rbg-pointing-hand { animation: none; }
 }

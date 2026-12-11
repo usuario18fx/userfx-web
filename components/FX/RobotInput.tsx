@@ -35,7 +35,7 @@ export default function RobotGuide({ inputRef, value, size = 24 }: Props) {
       context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
       const text = value || input.placeholder;
       const start = input.clientLeft + (parseFloat(inputStyle.paddingLeft) || 0);
-      const end = input.clientWidth - size - 6;
+      const end = input.clientWidth - size - 8;
       const letterSpacing = parseFloat(style.letterSpacing) || 0;
       const textWidth = context.measureText(text).width + text.length * letterSpacing;
       setOffset(Math.max(0, Math.min(end, start + textWidth - input.scrollLeft + gapAfterUsername)));
@@ -69,22 +69,40 @@ export default function RobotGuide({ inputRef, value, size = 24 }: Props) {
         <path d="M19 13q0-6 5-6t5 6" fill="#6952a2" />
         <circle cx="24" cy="6" r="4.5" fill="#ffab32" className="rbg-led" />
         <circle cx="22.7" cy="4.5" r="1.3" fill="#ffe5a3" />
-        <path d="m38 25 8 5-8 5" fill="#f0564b" stroke="#a32f3d" strokeWidth="1.2" />
-        <path d="M8 13h23a9 9 0 0 1 9 9v13a8 8 0 0 1-8 8H8Z"
-          fill={`url(#${gradientId})`} stroke="#24616d" strokeWidth="1.3" />
-        <path d="M9 14h7v28H9" fill="#1b5968" opacity=".28" />
-        <path d="M10 15h21a7 7 0 0 1 6 3" fill="none" stroke="#e0fffa" strokeWidth="1.1" opacity=".72" />
-        <rect x="17" y="24" width="6" height="13" rx="3" fill="#ed554d" />
-        <path d="M19 27v7" stroke="#98383b" strokeWidth="1.4" strokeLinecap="round" />
-        <g className="rbg-eyes">
-          <circle cx="32" cy="25" r="6" fill="#1f9ac5" />
-          <circle cx="32" cy="25" r="4.3" fill="#f1fffc" />
-          <circle cx="33.4" cy="24.8" r="2.2" fill="#11283b" />
-          <circle cx="34" cy="24" r=".62" fill="white" />
+        <g className="rbg-front">
+          <rect x="4" y="23" width="7" height="11" rx="2.5" fill="#ed554d" />
+          <rect x="37" y="23" width="7" height="11" rx="2.5" fill="#ed554d" />
+          <rect x="8" y="13" width="32" height="30" rx="8" fill={`url(#${gradientId})`} stroke="#24616d" strokeWidth="1.3" />
+          <path d="M13 17h21" stroke="#e0fffa" strokeWidth="1.1" opacity=".72" />
+          <g className="rbg-eyes">
+            <circle cx="18" cy="25" r="5" fill="#1f9ac5" />
+            <circle cx="30" cy="25" r="5" fill="#1f9ac5" />
+            <circle cx="18" cy="25" r="3.5" fill="#f1fffc" />
+            <circle cx="30" cy="25" r="3.5" fill="#f1fffc" />
+            <circle cx="18" cy="25" r="1.8" fill="#11283b" />
+            <circle cx="30" cy="25" r="1.8" fill="#11283b" />
+          </g>
+          <rect x="19" y="34" width="10" height="4" rx="1.2" fill="#f4ffff" stroke="#193b49" />
+          <path d="M22.4 34.5v3m3.2-3v3" stroke="#193b49" strokeWidth=".8" />
         </g>
-        <g className="rbg-mouth">
-          <rect x="29" y="34" width="11" height="5" rx="1" fill="#f4ffff" stroke="#193b49" strokeWidth="1.2" />
-          <path d="M32 35v3m2.6-3v3m2.6-3v3" stroke="#193b49" strokeWidth=".8" />
+        <g className="rbg-profile">
+          <path d="m38 25 8 5-8 5" fill="#f0564b" stroke="#a32f3d" strokeWidth="1.2" />
+          <path d="M8 13h23a9 9 0 0 1 9 9v13a8 8 0 0 1-8 8H8Z"
+            fill={`url(#${gradientId})`} stroke="#24616d" strokeWidth="1.3" />
+          <path d="M9 14h7v28H9" fill="#1b5968" opacity=".28" />
+          <path d="M10 15h21a7 7 0 0 1 6 3" fill="none" stroke="#e0fffa" strokeWidth="1.1" opacity=".72" />
+          <rect x="17" y="24" width="6" height="13" rx="3" fill="#ed554d" />
+          <path d="M19 27v7" stroke="#98383b" strokeWidth="1.4" strokeLinecap="round" />
+          <g className="rbg-eyes">
+            <circle cx="32" cy="25" r="6" fill="#1f9ac5" />
+            <circle cx="32" cy="25" r="4.3" fill="#f1fffc" />
+            <circle cx="33.4" cy="24.8" r="2.2" fill="#11283b" />
+            <circle cx="34" cy="24" r=".62" fill="white" />
+          </g>
+          <g className="rbg-mouth">
+            <rect x="29" y="34" width="11" height="5" rx="1" fill="#f4ffff" stroke="#193b49" strokeWidth="1.2" />
+            <path d="M32 35v3m2.6-3v3m2.6-3v3" stroke="#193b49" strokeWidth=".8" />
+          </g>
         </g>
         <g className="rbg-pointing-hand" stroke="#16495f" strokeWidth="1.1" strokeLinejoin="round">
           <path fill="#9edce2" d="M14 36h-3l-2-2-2 1 1 3H3l-2 2 2 2h5l2 3h4l3-2v-4z" />
