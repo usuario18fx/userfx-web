@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useLayoutEffect, useState, type CSSProperties, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useState, type CSSProperties, type RefObject } from "react";
 import "./RobotGuide.css";
 
 type Props = {
@@ -13,6 +13,14 @@ export default function RobotGuide({ inputRef, value, size = 24 }: Props) {
   const gradientId = useId();
   const gapAfterUsername = 16;
   const [offset, setOffset] = useState(gapAfterUsername);
+
+  const [departing, setDeparting] = useState(false);
+
+  useEffect(() => {
+    setDeparting(false);
+    const timer = window.setTimeout(() => setDeparting(true), 4000);
+    return () => window.clearTimeout(timer);
+  }, [value]);
 
   useLayoutEffect(() => {
     const input = inputRef.current;
@@ -47,7 +55,7 @@ export default function RobotGuide({ inputRef, value, size = 24 }: Props) {
   }, [inputRef, value, size]);
 
   return (
-    <span className="rbg-robot" data-fx-robot-guide="" aria-hidden="true"
+    <span className="rbg-robot" data-fx-robot-guide="" data-departing={departing} aria-hidden="true"
       style={{ "--rbg-size": `${size}px`, "--rbg-x": `${offset}px` } as CSSProperties}>
       <svg viewBox="0 0 48 48" className="rbg-svg">
         <line x1="24" y1="4" x2="24" y2="11" stroke="#2aabee" strokeWidth="2" />
@@ -62,9 +70,11 @@ export default function RobotGuide({ inputRef, value, size = 24 }: Props) {
           <circle cx="29" cy="24.5" r="2.8" />
         </g>
         <rect x="20" y="34" width="8" height="2" rx="1" fill="#0b4a70" />
-        <g className="rbg-pointing-hand" stroke="#603a38" strokeWidth="1.15" strokeLinejoin="round">
-          <path fill="#f4bb94" d="M24 36h-4l-3-3a1.5 1.5 0 0 0-2.3 1.8l1.3 2H3.4a1.7 1.7 0 0 0 0 3.4h9.2l1.8 4.3a2.8 2.8 0 0 0 2.6 1.7h7.2l3.2-3v-5z" />
-          <path fill="none" d="M13.8 41.7h5.7m-4.7 2.3h4.3" />
+        <g className="rbg-pointing-hand" stroke="#16495f" strokeWidth="1.1" strokeLinejoin="round">
+          <path fill="#8bc5da" d="M23 34h-4l-3-3-2 1 2 4H3l-2 2 2 2h9l2 5h10l4-3v-5z" />
+          <path fill="#277b9c" d="M23 35h5l3 2v5l-3 2h-5z" />
+          <path fill="none" d="M7 36v4m4-4v4m3 1h5m-4 2h4" />
+          <circle cx="22" cy="39" r="1.5" fill="#b6ff00" />
         </g>
         <defs>
           <linearGradient id={gradientId} x1="0%" y1="0%" x2="0%" y2="100%">
