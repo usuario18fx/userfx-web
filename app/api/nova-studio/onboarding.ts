@@ -22,8 +22,9 @@ export const NOVA_ONBOARDING = `
   #onboarding .ob-feature .ob-state { padding: 0; margin: 5px 0 0; font-size: 11px; }
   #onboarding .ob-permission-icons {
     display: flex;
-    gap: 12px;
-    margin: 14px 0 8px;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 8px;
   }
   #onboarding .ob-permission-icons .ob-permission-icon {
     display: grid;
@@ -86,7 +87,12 @@ export const NOVA_ONBOARDING = `
   }
   #onboarding .ob-profile-picker { margin:0; flex:none; }
   #onboarding .ob-profile-picker button { overflow:hidden; }
-  #onboarding .ob-permission-icons .ob-permission-icon[role="img"] { cursor:default; }
+  #onboarding .ob-permission-icon[aria-expanded="true"] {
+    border-color: var(--accent);
+    box-shadow: 0 0 10px rgba(var(--accent-rgb), .36);
+  }
+  #onboarding .ob-choice-detail { padding: 8px 10px; border-inline-start: 2px solid var(--accent); }
+  #onboarding .ob-choice-detail strong { display: block; color: var(--ink); }
 
 </style>
 <script>
@@ -100,9 +106,48 @@ export const NOVA_ONBOARDING = `
   const push = root.querySelector('#obAllowPush');
   const states = ['obCamState', 'obMicState', 'obPushState'].map(id => document.getElementById(id));
   states.forEach(state => state.setAttribute('role', 'status'));
-  const icon = name => '<svg class="ico" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
-  const badge = (symbol, label) => '<span class="ob-permission-icon" role="img" aria-label="' + label +
-    '" title="' + label + '">' + icon(symbol) + '</span>';
+  const customIcons = {
+    bell: '<path d="M18 8a6 6 0 0 0-12 0c0 6-2 7-2 8h16c0-1-2-2-2-8m-8 11a2 2 0 0 0 4 0"/>',
+    friendship: '<path d="M14 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m17-12v6m-3-3h6"/><circle cx="8" cy="7" r="4"/>',
+    album: '<path d="M3 17V6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+  };
+  const icon = name => customIcons[name]
+    ? '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + customIcons[name] + '</svg>'
+    : '<svg class="ico" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+  function showChoices(body, choices, panelId) {
+    const controls = body.querySelector('.ob-permission-icons');
+    const details = document.createElement('p');
+    details.id = panelId;
+    details.className = 'ob-choice-detail';
+    details.setAttribute('aria-live', 'polite');
+    details.hidden = true;
+    body.append(details);
+    const buttons = choices.map(([symbol, label, description]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'ob-permission-icon';
+      button.title = label;
+      button.setAttribute('aria-label', label);
+      button.setAttribute('aria-controls', panelId);
+      button.setAttribute('aria-expanded', 'false');
+      button.innerHTML = icon(symbol);
+      button.onclick = () => {
+        const open = button.getAttribute('aria-expanded') !== 'true';
+        buttons.forEach(item => item.setAttribute('aria-expanded', 'false'));
+        button.setAttribute('aria-expanded', String(open));
+        details.hidden = !open;
+        details.replaceChildren();
+        if (open) {
+          const title = document.createElement('strong');
+          title.textContent = label;
+          details.append(title, document.createTextNode(description));
+        }
+      };
+      controls.append(button);
+      return button;
+    });
+  }
+
   const guestKey = 'nova_guest_profile_v1';
   let draft;
   let photoBusy = false;
@@ -136,7 +181,7 @@ export const NOVA_ONBOARDING = `
     push.dataset.permission = perms.notifications || '';
   }
 
-  for (const [control, status, symbol] of [[camera, states[0], 'camera'], [mic, states[1], 'mic'], [push, states[2], 'chat']]) {
+  for (const [control, status, symbol] of [[camera, states[0], 'camera'], [mic, states[1], 'mic'], [push, states[2], 'bell']]) {
     control.classList.replace('ob-allow', 'ob-permission-icon');
     control.innerHTML = icon(symbol);
     control.setAttribute('aria-describedby', status.id);
@@ -167,17 +212,33 @@ export const NOVA_ONBOARDING = `
     syncPermissionIcons();
 
     const alerts = bodies[1];
-    alerts.innerHTML = '<p>' + t('Activa los avisos para llamadas, sala de espera y directos. Los avisos de amistad, fotos y álbumes siguen en preparación.',
-      'Enable alerts for calls, the waiting room and livestreams. Friend, photo and album alerts are in development.') +
+    alerts.innerHTML = '<p>' + t('El primer icono activa los avisos del navegador. Pulsa los demás para ver qué avisos puedes recibir.',
+      'The first icon enables browser alerts. Select any other icon to see what alerts you can receive.') +
       '</p><div class="ob-permission-icons"></div>';
     push.setAttribute('aria-label', t('Activar notificaciones', 'Enable notifications'));
     push.title = push.getAttribute('aria-label');
     alerts.querySelector('.ob-permission-icons').append(push, states[2]);
+    showChoices(alerts, [
+      ['camera', t('Llamadas', 'Calls'), t('Avisos de llamadas entrantes mientras usas NOVA.', 'Incoming call alerts while you use NOVA.')],
+      ['users', t('Sala de espera', 'Waiting room'), t('Consulta y gestiona las solicitudes desde Meeting.', 'View and manage requests in Meeting.')],
+      ['plus', t('Directos', 'Livestreams'), t('Avisos cuando alguien se une a tu directo.', 'Alerts when someone joins your livestream.')],
+      ['friendship', t('Amistad', 'Friend requests'), t('En preparación.', 'In development.')],
+      ['sparkle', t('Foto aprobada', 'Photo approved'), t('En preparación.', 'In development.')],
+      ['album', t('Álbumes', 'Album requests'), t('En preparación.', 'In development.')],
+    ], 'ob-alert-detail');
 
-    bodies[2].innerHTML = '<p>' + t('NOVA incluye acceso privado y moderación. Los avisos de captura dependen de dispositivos compatibles. El navegador no puede confirmar una captura ni una grabación.',
-      'NOVA includes private access and moderation. Capture alerts depend on supported devices. Browsers cannot verify a screenshot or recording.') +
-      '</p><div class="ob-permission-icons">' + badge('screen', t('Capturas y grabaciones', 'Screenshots and recordings')) +
-      badge('sparkle', t('Avisos de captura', 'Capture alerts')) + badge('lock', t('Acceso privado y moderación', 'Private access and moderation')) + '</div>';
+    const privacy = bodies[2];
+    privacy.innerHTML = '<p>' + t('Pulsa cada icono para ver cómo funcionan las capturas, los avisos de seguridad y los permisos de entrada.',
+      'Select an icon to learn about screenshots, security alerts and entry permissions.') +
+      '</p><div class="ob-permission-icons"></div>';
+    showChoices(privacy, [
+      ['screen', t('Capturas y grabaciones', 'Screenshots and recordings'),
+        t('La versión web no puede detectar ni confirmar capturas o grabaciones del sistema.', 'The web version cannot detect or verify system screenshots or recordings.')],
+      ['sparkle', t('Aviso de captura', 'Capture alerts'),
+        t('Un aviso verificado requiere un reporte de un dispositivo compatible. Los avisos de salida del área de la llamada son independientes.', 'Verified alerts require a report from a compatible device. Leaving the call area is a separate alert.')],
+      ['lock', t('Acceso privado', 'Private access'),
+        t('En Meeting puedes gestionar las solicitudes y configurar si el enlace de una sala privada requiere tu aprobación.', 'In Meeting, manage requests and choose whether your private room link requires approval.')],
+    ], 'ob-privacy-detail');
 
     const user = currentUser();
     const owner = user?.id || null;
