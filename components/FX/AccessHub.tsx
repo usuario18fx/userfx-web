@@ -3,6 +3,7 @@
 "use client";
 // FX_ACCESS_HUB_FULLSCREEN_V1: full viewport, real backend checks only.
 // FX_ACCESS_MANIFESTO_V5: ghost numerals, hairline dividers, image reveals from right on hover.
+import RobotGuide from "./RobotInput";
 import AccessHubVideo from "./AccessHubVideo";
 import {
   useCallback,
@@ -88,6 +89,7 @@ export default function AccessHub() {
   return <MenuProvider><AccessHubContent /><AccessHubMenu /></MenuProvider>;
 }
 function AccessHubContent() {
+  const usernameRef = useRef<HTMLInputElement>(null);
   const [username, setUsername] = useState("");
   const [identityOk, setIdentityOk] = useState(false);
   const [identityBusy, setIdentityBusy] = useState(false);
@@ -408,7 +410,10 @@ USER FX
             <span className="fx-ah-at" aria-hidden="true">
             @
             </span>
-                <input id="fx-ah-username" type="text" value={username} onChange={(event) => { setUsername(event.target.value.replace(/^@+/, "")); setIdentityOk(false); setIdentityMessage(""); }} placeholder="username" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={32} required />
+                <div className="rbg-field">
+                  <input ref={usernameRef} id="fx-ah-username" type="text" value={username} onChange={(event) => { setUsername(event.target.value.replace(/^@+/, "")); setIdentityOk(false); setIdentityMessage(""); }} placeholder="username" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={32} required />
+                  <RobotGuide inputRef={usernameRef} value={username} size={24} />
+                </div>
                 <button type="submit" disabled={identityBusy}>
                   {identityBusy ? "CHECKING…" : "VERIFY USER"}
                 </button>

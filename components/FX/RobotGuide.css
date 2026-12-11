@@ -1,0 +1,54 @@
+.rbg-field {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  isolation: isolate;
+}
+
+.rbg-field > #fx-ah-username {
+  width: 100%;
+  min-width: 0;
+  padding-right: 38px;
+}
+
+.rbg-robot {
+  position: absolute;
+  top: calc(50% - var(--rbg-size) / 2);
+  left: var(--rbg-x);
+  width: var(--rbg-size);
+  height: var(--rbg-size);
+  pointer-events: none;
+  z-index: 2;
+  transition: left .18s ease-out;
+}
+
+.rbg-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 5px #2aabee99);
+  animation: rbg-arrival .65s ease-out, rbg-hover 1.6s .65s ease-in-out infinite;
+}
+
+.rbg-led { animation: rbg-led 1s steps(2, end) infinite; }
+.rbg-eyes { transform-origin: 24px 24.5px; animation: rbg-blink 4s infinite; }
+
+@keyframes rbg-arrival {
+  from { transform: translateX(12px) scale(.55); opacity: .65; }
+  to { transform: translateX(0) scale(1); opacity: 1; }
+}
+@keyframes rbg-hover {
+  0%, 100% { transform: translateY(-1px) rotate(-2deg); }
+  50% { transform: translateY(1px) rotate(2deg); }
+}
+@keyframes rbg-led { 50% { opacity: .25; } }
+@keyframes rbg-blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rbg-robot { transition: none; }
+  .rbg-svg, .rbg-led, .rbg-eyes { animation: none; }
+}
