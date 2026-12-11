@@ -104,10 +104,12 @@ export default function RobotGuide({ inputRef, value, size = 24 }: Props) {
             <path d="M32 35v3m2.6-3v3m2.6-3v3" stroke="#193b49" strokeWidth=".8" />
           </g>
         </g>
-        <g className="rbg-pointing-hand" stroke="#16495f" strokeWidth="1.1" strokeLinejoin="round">
-          <path fill="#9edce2" d="M14 36h-3l-2-2-2 1 1 3H3l-2 2 2 2h5l2 3h4l3-2v-4z" />
-          <path fill="none" d="M5 38v4m5-2h3m-2 2h3" />
-          <circle cx="15" cy="40" r="1.25" fill="#d1ff71" />
+        <g className="rbg-pointing-hand">
+          <g transform="translate(48 0) scale(-1 1)" stroke="#16495f" strokeWidth="1.1" strokeLinejoin="round">
+            <path fill="#9edce2" d="M14 36h-3l-2-2-2 1 1 3H3l-2 2 2 2h5l2 3h4l3-2v-4z" />
+            <path fill="none" d="M5 38v4m5-2h3m-2 2h3" />
+            <circle cx="15" cy="40" r="1.25" fill="#d1ff71" />
+          </g>
         </g>
       </svg>
     </span>

@@ -90,6 +90,8 @@ export default function AccessHub() {
 }
 function AccessHubContent() {
   const usernameRef = useRef<HTMLInputElement>(null);
+  const specialInputRef = useRef<HTMLInputElement>(null);
+  const [robotAtSpecialCode, setRobotAtSpecialCode] = useState(false);
   const [username, setUsername] = useState("");
   const [identityOk, setIdentityOk] = useState(false);
   const [identityBusy, setIdentityBusy] = useState(false);
@@ -411,8 +413,8 @@ USER FX
             @
             </span>
                 <div className="rbg-field">
-                  <input ref={usernameRef} id="fx-ah-username" type="text" value={username} onChange={(event) => { setUsername(event.target.value.replace(/^@+/, "")); setIdentityOk(false); setIdentityMessage(""); }} placeholder="username" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={32} required />
-                  <RobotGuide inputRef={usernameRef} value={username} size={32} />
+                  <input ref={usernameRef} id="fx-ah-username" type="text" onFocus={() => setRobotAtSpecialCode(false)} value={username} onChange={(event) => { setUsername(event.target.value.replace(/^@+/, "")); setIdentityOk(false); setIdentityMessage(""); }} placeholder="username" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={32} required />
+                  {(!identityOk || !robotAtSpecialCode) && <RobotGuide inputRef={usernameRef} value={username} size={32} />}
                 </div>
                 <button type="submit" disabled={identityBusy}>
                   {identityBusy ? "CHECKING…" : "VERIFY USER"}
@@ -435,7 +437,10 @@ COMPLETE SIGN-IN WITH YOUR SPCL CODE
                   <span className="fx-ah-special-prefix">
 SPCL —
 </span>
-                  <input id="fx-ah-special" value={specialSuffix} onChange={(event) => { setSpecialSuffix( event.target.value .toUpperCase() .replace(/[^A-HJ-NP-Z2-9]/g, "") .slice(0, 4), ); setSpecialMessage(""); }} placeholder="4 CHARACTERS" maxLength={4} autoComplete="off" />
+                  <div className="rbg-field">
+                    <input ref={specialInputRef} id="fx-ah-special" onFocus={() => setRobotAtSpecialCode(true)} value={specialSuffix} onChange={(event) => { setSpecialSuffix( event.target.value .toUpperCase() .replace(/[^A-HJ-NP-Z2-9]/g, "") .slice(0, 4), ); setSpecialMessage(""); }} placeholder="4 CHARACTERS" maxLength={4} autoComplete="off" />
+                    {robotAtSpecialCode && <RobotGuide inputRef={specialInputRef} value={specialSuffix} size={32} />}
+                  </div>
                   <button type="submit" disabled={specialBusy}>
                     {specialBusy ? "CHECKING…" : "SIGN IN"}
                   </button>

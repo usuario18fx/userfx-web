@@ -6,7 +6,7 @@
   isolation: isolate;
 }
 
-.rbg-field > #fx-ah-username {
+.rbg-field > :is(#fx-ah-username, #fx-ah-special) {
   width: 100%;
   min-width: 0;
   padding-right: 46px;
@@ -33,9 +33,9 @@
 
 .rbg-pointing-hand { visibility: hidden; }
 
-@keyframes rbg-point-left {
+@keyframes rbg-point-right {
   0%, 55%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-2px); }
+  25% { transform: translateX(2px); }
 }
 
 .rbg-led { animation: rbg-led 1s steps(2, end) infinite; }
@@ -60,6 +60,8 @@
 .rbg-robot[data-departing="true"] {
   --rbg-turn-time: .32s;
   --rbg-walk-time: 1.8s;
+  --rbg-arrival-time: calc(var(--rbg-turn-time) + var(--rbg-walk-time));
+  --rbg-look-time: .24s;
   --rbg-end: calc(100% - var(--rbg-size) - 8px);
   --rbg-travel: max(0px, calc(var(--rbg-end) - var(--rbg-x)));
   animation: rbg-advance var(--rbg-walk-time) steps(10, end) var(--rbg-turn-time) both;
@@ -78,20 +80,28 @@
 }
 
 .rbg-robot[data-departing="true"] .rbg-pointing-hand {
-  --rbg-gesture-delay: calc(var(--rbg-turn-time) + var(--rbg-walk-time));
+  --rbg-gesture-delay: calc(var(--rbg-arrival-time) + var(--rbg-look-time));
   animation: rbg-show-hand 0s var(--rbg-gesture-delay) forwards,
-    rbg-point-left .65s ease-in-out var(--rbg-gesture-delay);
+    rbg-point-right .65s ease-in-out var(--rbg-gesture-delay);
 }
 
 .rbg-robot[data-departing="true"] .rbg-front {
-  animation: rbg-hide-front 0s .16s forwards;
+  transform-origin: 24px 25px;
+  animation: rbg-hide-front 0s .16s forwards,
+    rbg-look-at-button var(--rbg-look-time) ease-out var(--rbg-arrival-time) forwards;
 }
 .rbg-robot[data-departing="true"] .rbg-profile {
-  animation: rbg-show-profile 0s .16s forwards;
+  animation: rbg-show-profile 0s .16s forwards,
+    rbg-hide-front 0s var(--rbg-arrival-time) forwards;
 }
 @keyframes rbg-show-hand { to { visibility: visible; } }
 @keyframes rbg-hide-front { to { visibility: hidden; } }
 @keyframes rbg-show-profile { to { visibility: visible; } }
+
+@keyframes rbg-look-at-button {
+  from { visibility: visible; transform: translateX(3px) scaleX(.58); }
+  to { visibility: visible; transform: translateX(2px) rotate(7deg) scaleX(.84); }
+}
 
 @keyframes rbg-turn-hop {
   0%, 100% { transform: translateY(0) scaleX(1); }
@@ -118,8 +128,8 @@
   .rbg-robot, .rbg-robot[data-departing="true"] { transition: none; animation: none; }
   .rbg-robot[data-departing="true"] .rbg-svg,
   .rbg-robot[data-departing="true"] .rbg-mouth { animation: none; }
-  .rbg-robot[data-departing="true"] .rbg-front { animation: none; visibility: hidden; }
-  .rbg-robot[data-departing="true"] .rbg-profile { animation: none; visibility: visible; }
+  .rbg-robot[data-departing="true"] .rbg-front { animation: none; visibility: visible; transform: translateX(2px) rotate(7deg) scaleX(.84); }
+  .rbg-robot[data-departing="true"] .rbg-profile { animation: none; visibility: hidden; }
   .rbg-robot[data-departing="true"] .rbg-pointing-hand { animation: none; visibility: visible; }
   .rbg-svg, .rbg-led, .rbg-eyes { animation: none; }
 }
