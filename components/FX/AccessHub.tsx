@@ -86,6 +86,42 @@ function openRoom(code: string, planId?: string) {
   window.location.assign("/#/private-room");
   }
 export default function AccessHub() {
+  const [checkingSession, setCheckingSession] = useState(true);
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+    const timer = window.setTimeout(() => controller.abort(), 6000);
+    async function resumeSession() {
+      try {
+        const response = await fetch("/api/access-session", {
+          method: "GET", credentials: "same-origin", cache: "no-store",
+          signal: controller.signal,
+        });
+        const session = response.ok ? await response.json() : null;
+        if (!active) return;
+        if (session?.authenticated === true) {
+          window.location.replace("/#/private-room");
+          return;
+        }
+      } catch {
+        // The sign-in form remains available if the session check fails.
+      } finally {
+        window.clearTimeout(timer);
+      }
+      if (active) setCheckingSession(false);
+    }
+    void resumeSession();
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, []);
+  if (checkingSession) return (
+    <main role="status" style={{ minHeight: "100dvh", display: "grid", placeItems: "center", background: "#05090e", color: "#55e5ed" }}>
+      CHECKING SESSION…
+    </main>
+  );
   return <MenuProvider><AccessHubContent /><AccessHubMenu /></MenuProvider>;
 }
 function AccessHubContent() {
