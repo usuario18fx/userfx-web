@@ -1017,641 +1017,503 @@ export default function PrivateRoomDirectGate({
   }
 
   if (authenticated) {
-    return <>{children}</>;
+   return <>{children}</>;
   }
-
   // Both the full-page gate and the landing card use this exact same form and verifier.
   const codeEntry = (
-    <form className="pvr-direct-form pvr-direct-secondary-panel" onSubmit={handleSubmit}>
-      {prefix === "SPCL" && (
-        <label className="fx-spcl-user" style={{display:"grid",gap:6,width:"100%",marginBottom:10}}>
-          TELEGRAM USERNAME
-          <input type="text" placeholder="@username" autoComplete="username" autoCapitalize="none"
-            value={telegramUsername} disabled={loading} required spellCheck={false}
-            onChange={event => { setTelegramUsername(event.target.value); setError(""); }}
-            style={{width:"100%",minWidth:0,height:44,fontSize:16,padding:"0 12px",color:"white",background:"#040a12",border:"1px solid #428996",borderRadius:6}} />
-        </label>
-      )}
-      <div className="pvr-direct-code-line">
-        <div
-          className={`pvr-direct-inputs ${prefix === "SPCL" || suffix.length > 0 ? "is-on" : "is-off"}`}
-          data-prefix={prefix}>
-          <div
-            ref={prefixDropdownRef}
-            className={`pvr-direct-prefixes ${prefixMenuOpen ? "is-open" : ""}`}>
-            <button
-              type="button"
-              className="pvr-direct-prefix pvr-plan-prefix-art"
-              data-plan-prefix={prefix}
-              onClick={() =>
-                !loading && attempts < MAX_ATTEMPTS && setPrefixMenuOpen((current) => !current)
-              }
-              disabled={loading || attempts >= MAX_ATTEMPTS}
-              aria-haspopup="listbox"
-              aria-expanded={prefixMenuOpen}
-              aria-label="Access code prefix">
-              {prefix === "PRX0" && inlineActive && !reducedMotion && (
-                <video
-                  className="pvr-plan-prefix-video"
-                  src="/assets/FX-Y24V01.mp4"
-                  poster="/icon7.png"
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="metadata"
-                  aria-hidden="true"
-                />
-              )}
-              {inlineCode ? (
-                <span className="pvr-prefix-label">
-                  <strong>{prefix}</strong>
-                  <small>
-                    {prefix === "BSIC"
-                      ? "BASIC"
-                      : prefix === "PRX0"
-                        ? "PRO"
-                        : prefix === "VIPX"
-                          ? "VIP"
-                          : "SPECIAL"}
-                  </small>
-                </span>
-              ) : (
-                <span>{prefix}</span>
-              )}
-
-              <i aria-hidden="true" />
-            </button>
-            <div
-              className="pvr-direct-prefix-menu"
-              hidden={inlineCode && !prefixMenuOpen}
-              role="listbox"
-              aria-label="Access code prefix options">
-              {(["BSIC", "PRX0", "VIPX", "SPCL"] as const)
-                .filter((plan) => plan !== prefix)
-                .map((plan) => (
-                  <button
-                    key={plan}
-                    type="button"
-                    role="option"
-                    aria-selected={prefix === plan}
-                    className={`pvr-plan-prefix-art ${prefix === plan ? "is-selected" : ""}`}
-                    data-plan-prefix={plan}
-                    onClick={() => {
-                      setPrefix(plan);
-                      setSuffix("");
-                      setPrefixMenuOpen(false);
-                      setError("");
-                      setNotice("");
-                    }}>
-                    {plan === "PRX0" && prefixMenuOpen && inlineActive && !reducedMotion && (
-                      <video
-                        className="pvr-plan-prefix-video"
-                        src="/assets/FX-Y24V01.mp4"
-                        poster="/icon7.png"
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        preload="metadata"
-                        aria-hidden="true"
-                      />
-                    )}
-                    {inlineCode ? (
-                      <span className="pvr-prefix-label">
-                        <strong>{plan}</strong>
-                        <small>
-                          {plan === "BSIC"
-                            ? "BASIC"
-                            : plan === "PRX0"
-                              ? "PRO"
-                              : plan === "VIPX"
-                                ? "VIP"
-                                : "SPECIAL"}
-                        </small>
-                      </span>
-                    ) : (
-                      <span>{plan}</span>
-                    )}
-                  </button>
-                ))}
-            </div>
-          </div>
-          <span className="pvr-direct-code-emoji" aria-hidden="true">
-            {prefix === "BSIC" ? "🌹" : prefix === "PRX0" ? "🔥" : prefix === "VIPX" ? "👑" : "✦"}
-          </span>
-          <input
-            type="text"
-            value={suffix}
-            onChange={(event) => {
-              setSuffix(event.target.value.toUpperCase());
-              setNotice("");
-            }}
-            placeholder="CODE"
-            maxLength={4}
-            autoCapitalize="characters"
-            autoComplete="off"
-            onPaste={(event) => {
-              const pasted = event.clipboardData
-                .getData("text")
-                .trim()
-                .toUpperCase()
-                .replace(/\s+/g, "");
-              const full = pasted.match(/^(BSIC|PRX0|VIPX|SPCL)-?([A-HJ-NP-Z2-9]{4})$/);
-              if (!full) return;
-              event.preventDefault();
-              setPrefix(full[1]);
-              setSuffix(full[2]);
-              setError("");
-              setNotice("");
-            }}
-            disabled={loading || attempts >= MAX_ATTEMPTS}
-            aria-label="Access code suffix; paste the full code to auto-select its plan"
-          />
-        </div>
-        <button
-          type="submit"
-          className={`pvr-direct-code-enter ${suffix.length === 4 ? "is-on" : "is-off"}`}
-          data-prefix={prefix}
-          disabled={loading || attempts >= MAX_ATTEMPTS}>
-          {loading ? "VERIFYING…" : "ENTER"}
-        </button>
+   <form className="pvr-direct-form pvr-direct-secondary-panel" onSubmit={handleSubmit}>
+    {prefix === "SPCL" && (
+     <label className="fx-spcl-user" style={{display:"grid",gap:6,width:"100%",marginBottom:10}}>
+      TELEGRAM USERNAME
+      <input type="text" placeholder="@username" autoComplete="username" autoCapitalize="none" value={telegramUsername} disabled={loading} required spellCheck={false} onChange={event => { setTelegramUsername(event.target.value); setError(""); }}
+       style={{width:"100%",minWidth:0,height:44,fontSize:16,padding:"0 12px",color:"white",background:"#040a12",border:"1px solid #428996",borderRadius:6}} />
+     </label>
+    )}
+    <div className="pvr-direct-code-line">
+     <div className={`pvr-direct-inputs ${prefix === "SPCL" || suffix.length > 0 ? "is-on" : "is-off"}`} data-prefix={prefix}>
+      <div ref={prefixDropdownRef} className={`pvr-direct-prefixes ${prefixMenuOpen ? "is-open" : ""}`}>
+       <button type="button" className="pvr-direct-prefix pvr-plan-prefix-art" data-plan-prefix={prefix}
+        onClick={() => !loading && attempts < MAX_ATTEMPTS && setPrefixMenuOpen((current) => !current)}
+        disabled={loading || attempts >= MAX_ATTEMPTS}
+        aria-haspopup="listbox"
+        aria-expanded={prefixMenuOpen}
+        aria-label="Access code prefix">
+        {prefix === "PRX0" && inlineActive && !reducedMotion && (
+         <video className="pvr-plan-prefix-video" src="/assets/FX-Y24V01.mp4" poster="/icon7.png"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-hidden="true" />
+        )}
+        {inlineCode ? (
+         <span className="pvr-prefix-label">
+          <strong>{prefix}</strong>
+          <small>
+           {prefix === "BSIC"
+            ? "BASIC"
+            : prefix === "PRX0"
+             ? "PRO"
+             : prefix === "VIPX"
+              ? "VIP"
+              : "SPECIAL"}
+          </small>
+         </span>
+        ) : (
+         <span>{prefix}</span>
+        )}
+        <i aria-hidden="true" />
+       </button>
+       <div className="pvr-direct-prefix-menu" hidden={inlineCode && !prefixMenuOpen} role="listbox"
+        aria-label="Access code prefix options">
+        {(["BSIC", "PRX0", "VIPX", "SPCL"] as const)
+         .filter((plan) => plan !== prefix)
+         .map((plan) => (
+          <button key={plan} type="button" role="option"
+           aria-selected={prefix === plan}
+           className={`pvr-plan-prefix-art ${prefix === plan ? "is-selected" : ""}`}
+           data-plan-prefix={plan}
+           onClick={() => {
+            setPrefix(plan);
+            setSuffix("");
+            setPrefixMenuOpen(false);
+            setError("");
+            setNotice("");
+           }}>
+           {plan === "PRX0" && prefixMenuOpen && inlineActive && !reducedMotion && (
+            <video className="pvr-plan-prefix-video" src="/assets/FX-Y24V01.mp4" poster="/icon7.png"
+             autoPlay
+             muted
+             loop
+             playsInline
+             preload="metadata"
+             aria-hidden="true" />
+           )}
+           {inlineCode ? (
+            <span className="pvr-prefix-label">
+             <strong>{plan}</strong>
+             <small>
+              {plan === "BSIC"
+               ? "BASIC"
+               : plan === "PRX0"
+                ? "PRO"
+                : plan === "VIPX"
+                 ? "VIP"
+                 : "SPECIAL"}
+             </small>
+            </span>
+           ) : (
+            <span>{plan}</span>
+           )}
+          </button>
+         ))}
+       </div>
       </div>
-      {error && (
-        <p className="pvr-direct-error" role="alert">
-          {error}
-        </p>
-      )}
-      {notice && (
-        <p className="pvr-direct-notice" role="status">
-          {notice}
-        </p>
-      )}
-      <small className="pvr-direct-attempts">
-        {attempts >= MAX_ATTEMPTS
-          ? "ACCESS TEMPORARILY LOCKED · REFRESH TO TRY AGAIN"
-          : `${MAX_ATTEMPTS - attempts} ATTEMPTS AVAILABLE`}
-      </small>
-    </form>
+      <span className="pvr-direct-code-emoji" aria-hidden="true">
+       {prefix === "BSIC" ? "🌹" : prefix === "PRX0" ? "🔥" : prefix === "VIPX" ? "👑" : "✦"}
+      </span>
+      <input type="text" value={suffix} onChange={(event) => {
+        setSuffix(event.target.value.toUpperCase());
+        setNotice("");
+       }}
+       placeholder="CODE"
+       maxLength={4}
+       autoCapitalize="characters"
+       autoComplete="off"
+       onPaste={(event) => {
+        const pasted = event.clipboardData
+         .getData("text")
+         .trim()
+         .toUpperCase()
+         .replace(/\s+/g, "");
+        const full = pasted.match(/^(BSIC|PRX0|VIPX|SPCL)-?([A-HJ-NP-Z2-9]{4})$/);
+        if (!full) return;
+        event.preventDefault();
+        setPrefix(full[1]);
+        setSuffix(full[2]);
+        setError("");
+        setNotice("");
+       }}
+       disabled={loading || attempts >= MAX_ATTEMPTS}
+       aria-label="Access code suffix; paste the full code to auto-select its plan" />
+     </div>
+     <button type="submit" className={`pvr-direct-code-enter ${suffix.length === 4 ? "is-on" : "is-off"}`} data-prefix={prefix}
+      disabled={loading || attempts >= MAX_ATTEMPTS}>
+      {loading ? "VERIFYING…" : "ENTER"}
+     </button>
+    </div>
+    {error && (
+     <p className="pvr-direct-error" role="alert">
+      {error}
+     </p>
+    )}
+    {notice && (
+     <p className="pvr-direct-notice" role="status">
+      {notice}
+     </p>
+    )}
+    <small className="pvr-direct-attempts">
+     {attempts >= MAX_ATTEMPTS
+      ? "ACCESS TEMPORARILY LOCKED · REFRESH TO TRY AGAIN"
+      : `${MAX_ATTEMPTS - attempts} ATTEMPTS AVAILABLE`}
+    </small>
+   </form>
   );
   if (inlineCode) {
-    return (
-      <div className="pvr-direct-card pvr-inline-code">
-        <div className="pvr-direct-secondary-stage is-open">{codeEntry}</div>
-      </div>
-    );
+   return (
+    <div className="pvr-direct-card pvr-inline-code">
+     <div className="pvr-direct-secondary-stage is-open">{codeEntry}</div>
+    </div>
+   );
   }
   return (
-    <motion.main
-      className={embeddedChooser ? "pvr-direct-gate pvr-direct-gate--embedded" : "pvr-direct-gate"}
-      initial={reducedMotion ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: reducedMotion ? 0 : 0.3 }}>
-      <motion.section
-        className={`pvr-direct-card ${paidCodeFirst ? "is-paid-chooser" : ""} ${paidCodeFirst && secondaryMode === "none" ? "is-chooser-home" : ""}`}
-        transformTemplate={(_, generated) =>
-          `var(--fx-gate-base-transform) ${generated === "none" ? "" : generated}`
-        }
-        initial={reducedMotion ? false : { opacity: 0, y: 48, scale: 0.94, filter: "blur(8px)" }}
-        animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-        transition={{ duration: reducedMotion ? 0 : 0.75, ease: EASE }}>
-        <motion.div
-          className="fx-gate-content"
-          variants={stagger(0.12, 0.18)}
-          initial={reducedMotion ? false : "hidden"}
-          animate="show">
-          {/* One unified backdrop: wallpaperGeneral.png is applied to the card in CSS. */}
-          {/* ═════════ HEADER ═════════ */}
-          <motion.header
-            className="pvr-direct-head"
-            variants={reducedMotion ? { hidden: {}, show: {} } : gateBlock}>
-            <span>USER FX · PRIVATE CLUB</span>
-            <strong>PRIVATE ROOM</strong>
-            <small>CODED ACCESS</small>
-          </motion.header>
-          {/* ═════════ COPY ═════════ */}
-          <motion.div
-            className="pvr-direct-copy"
-            variants={reducedMotion ? { hidden: {}, show: {} } : gateBlock}>
-            <h1>
-              {paidCodeFirst ? (
-                secondaryMode === "plans" ? (
-                  <>
-                    CHOOSE YOUR
-                    <br />
-                    <em>ACCESS PLAN</em>
-                  </>
-                ) : (
-                  <>
-                    ENTER YOUR
-                    <br />
-                    <em>ACCESS CODE</em>
-                  </>
-                )
-              ) : (
-                <>
-                  ᴇɴᴛᴇʀ ᴡɪᴛʜ
-                  <br />
-                  <em>𝕋𝐄𝐋𝐄𝐆𝐑𝐀𝐌</em>
-                </>
-              )}
-            </h1>
-            <p>
-              {paidCodeFirst
-                ? "Enter the code @User18Fx_bot sent after your Telegram Stars payment."
-                : "Are you a special user? Enter your Telegram username to continue."}
+   <motion.main className={embeddedChooser ? "pvr-direct-gate pvr-direct-gate--embedded" : "pvr-direct-gate"} initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }}
+    transition={{ duration: reducedMotion ? 0 : 0.3 }}>
+    <motion.section className={`pvr-direct-card ${paidCodeFirst ? "is-paid-chooser" : ""} ${paidCodeFirst && secondaryMode === "none" ? "is-chooser-home" : ""}`} transformTemplate={(_, generated) =>
+      `var(--fx-gate-base-transform) ${generated === "none" ? "" : generated}`
+     }
+     initial={reducedMotion ? false : { opacity: 0, y: 48, scale: 0.94, filter: "blur(8px)" }}
+     animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+     transition={{ duration: reducedMotion ? 0 : 0.75, ease: EASE }}>
+     <motion.div className="fx-gate-content" variants={stagger(0.12, 0.18)} initial={reducedMotion ? false : "hidden"}
+      animate="show">
+      {/* One unified backdrop: wallpaperGeneral.png is applied to the card in CSS. */}
+      {/* ═════════ HEADER ═════════ */}
+      <motion.header className="pvr-direct-head" variants={reducedMotion ? { hidden: {}, show: {} } : gateBlock}>
+       <span>USER FX · PRIVATE CLUB</span>
+       <strong>PRIVATE ROOM</strong>
+       <small>CODED ACCESS</small>
+      </motion.header>
+      {/* ═════════ COPY ═════════ */}
+      <motion.div className="pvr-direct-copy" variants={reducedMotion ? { hidden: {}, show: {} } : gateBlock}>
+       <h1>
+        {paidCodeFirst ? (
+         secondaryMode === "plans" ? (
+          <>
+           CHOOSE YOUR
+           <br />
+           <em>ACCESS PLAN</em>
+          </>
+         ) : (
+          <>
+           ENTER YOUR
+           <br />
+           <em>ACCESS CODE</em>
+          </>
+         )
+        ) : (
+         <>
+          ᴇɴᴛᴇʀ ᴡɪᴛʜ
+          <br />
+          <em>𝕋𝐄𝐋𝐄𝐆𝐑𝐀𝐌</em>
+         </>
+        )}
+       </h1>
+       <p>
+        {paidCodeFirst
+         ? "Enter the code @User18Fx_bot sent after your Telegram Stars payment."
+         : "Are you a special user? Enter your Telegram username to continue."}
+       </p>
+      </motion.div>
+      {/* ═════════ BLOQUE PRINCIPAL: TELEGRAM ═════════ */}
+      {!paidCodeFirst && (
+       <motion.div key={`${telegramVerified}-${verifiedStage}`} className="fx-gate-step" initial={reducedMotion ? false : { opacity: 0, y: 22, filter: "blur(4px)" }}
+        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        transition={{
+         duration: reducedMotion ? 0 : 0.55,
+         delay: reducedMotion ? 0 : 0.16,
+         ease: EASE,
+        }}>
+        {!telegramVerified ? (
+         <section className="pvr-direct-verified-zone">
+          {/* ───── PANEL TEEGRAM ───── */}
+          <section className="pvr-direct-telegram-panel is-primary">
+           <header>
+            <span>
+             <b>·TELEGRAM IDENTITY·</b>
+            </span>
+            <strong>ENTER YOUR USERNAME</strong>
+           </header>
+           <form className="pvr-direct-telegram-form" onSubmit={handleTelegramSubmit}>
+            <div className="pvr-direct-username">
+             <button type="button" className={`pvr-direct-telegram-remember ${usernameRemembered ? "is-saved" : ""}`} onClick={() => rememberTelegramUsername()}
+              disabled={telegramLoading || specialLoading}
+              aria-label="Remember Telegram username"
+              title="Remember username">
+              <span>
+              @
+              </span>
+             </button>
+             <input type="text" value={telegramUsername.replace(/^@/, "")} onChange={(event) => {
+               setTelegramUsername(event.target.value);
+               setTelegramVerified(false);
+               setUsernameRemembered(false);
+               setSpecialCode("");
+               setTelegramError("");
+               setNotice("");
+              }}
+              placeholder="username"
+              maxLength={32}
+              autoCapitalize="none"
+              autoCorrect="off"
+              autoComplete="off"
+              spellCheck={false}
+              disabled={telegramLoading || specialLoading}
+              aria-label="Telegram username" />
+             <button type="submit" disabled={telegramLoading || specialLoading}>
+              {telegramLoading ? "CHECKING…" : "VERIFY USER"}
+             </button>
+            </div>
+           </form>
+           {telegramError && (
+            <p className="pvr-direct-telegram-error" role="alert">
+             {telegramError}
             </p>
-          </motion.div>
-          {/* ═════════ BLOQUE PRINCIPAL: TELEGRAM ═════════ */}
-          {!paidCodeFirst && (
-            <motion.div
-              key={`${telegramVerified}-${verifiedStage}`}
-              className="fx-gate-step"
-              initial={reducedMotion ? false : { opacity: 0, y: 22, filter: "blur(4px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              transition={{
-                duration: reducedMotion ? 0 : 0.55,
-                delay: reducedMotion ? 0 : 0.16,
-                ease: EASE,
-              }}>
-              {!telegramVerified ? (
-                <section className="pvr-direct-verified-zone">
-                  {/* ───── PANEL TEEGRAM ───── */}
-
-                  <section className="pvr-direct-telegram-panel is-primary">
-                    <header>
-                      <span>
-                        <b>·TELEGRAM IDENTITY·</b>
-                      </span>
-                      <strong>ENTER YOUR USERNAME</strong>
-                    </header>
-                    <form className="pvr-direct-telegram-form" onSubmit={handleTelegramSubmit}>
-                      <div className="pvr-direct-username">
-                        <button
-                          type="button"
-                          className={`pvr-direct-telegram-remember ${usernameRemembered ? "is-saved" : ""}`}
-                          onClick={() => rememberTelegramUsername()}
-                          disabled={telegramLoading || specialLoading}
-                          aria-label="Remember Telegram username"
-                          title="Remember username">
-                          <span>
-                          @
-                          </span>
-                        </button>
-                        <input
-                          type="text"
-                          value={telegramUsername.replace(/^@/, "")}
-                          onChange={(event) => {
-                            setTelegramUsername(event.target.value);
-                            setTelegramVerified(false);
-                            setUsernameRemembered(false);
-                            setSpecialCode("");
-                            setTelegramError("");
-                            setNotice("");
-                          }}
-                          placeholder="username"
-                          maxLength={32}
-                          autoCapitalize="none"
-                          autoCorrect="off"
-                          autoComplete="off"
-                          spellCheck={false}
-                          disabled={telegramLoading || specialLoading}
-                          aria-label="Telegram username"
-                        />
-                        <button type="submit" disabled={telegramLoading || specialLoading}>
-                          {telegramLoading ? "CHECKING…" : "VERIFY USER"}
-                        </button>
-                      </div>
-                    </form>
-                    {telegramError && (
-                      <p className="pvr-direct-telegram-error" role="alert">
-                        {telegramError}
-                      </p>
-                    )}
-                    {notice && (
-                      <p className="pvr-direct-notice" role="status">
-                        {notice}
-                      </p>
-                    )}
-                  </section>
-                  {/* ───── SEPARADOR “ALREADY HAVE ACCESS?” ───── */}
-                  <div className="pvr-direct-method-label" aria-hidden="true">
-                    <span />
-                    <strong>ALREADY HAVE ACCESS?</strong>
-                    <span />
-                  </div>
-                  {/* ───── BOTONES DE OPCIONES ADICIONALES ───── */}
-                  <div className="pvr-direct-secondary-actions">
-                    <button
-                      type="button"
-                      className={`pvr-direct-has-code ${secondaryMode === "code" ? "is-active" : ""}`}
-                      onClick={() => toggleSecondaryMode("code")}
-                      aria-expanded={secondaryMode === "code"}>
-                      <span className="pvr-direct-action-text">ALREADY GOT CODE</span>
-                    </button>
-                    <button
-                      type="button"
-                      className={`pvr-direct-get-code ${secondaryMode === "plans" ? "is-active" : ""}`}
-                      onClick={() => toggleSecondaryMode("plans")}
-                      aria-expanded={secondaryMode === "plans"}>
-                      <span className="pvr-direct-action-text">GET MY CODE</span>
-                    </button>
-                  </div>
-                </section>
-              ) : verifiedStage === "granted" ? (
-                /* ═════════ USUARIO VERIFICADO (SPECIAL CODE) ═════════ */
-                <section
-                  className={`pvr-direct-granted ${returningIdentityRef.current ? "is-code-entry" : ""}`}
-                  aria-live="polite">
-                  <div className="pvr-direct-granted-check">
-                    <img src="/assets/iconos/ok.png" alt="" aria-hidden="true" />
-                  </div>
-                  <strong>YOU'VE BEEN SELECTED</strong>
-                  <span className="pvr-direct-granted-user">WELCOME {telegramUsername}</span>
-                  <p className="pvr-direct-granted-message">
-                    You were selected for early access to our new videocall platform. Tap the green
-                    button below to get your FREE access code.
-                  </p>
-                  {returningIdentityRef.current ? (
-                    /* ───── FORMULARIO SPCL CODE ───── */
-                    <form className="pvr-direct-granted-code" onSubmit={handleSpecialSubmit}>
-                      <div className="pvr-direct-granted-code-row">
-                        <b>SPCL</b>
-                        <i>—</i>
-                        <div className="pvr-direct-granted-code-field">
-                          <input
-                            type="text"
-                            value={specialCode}
-                            onChange={(event) => {
-                              setSpecialCode(normalizeSpecialSuffix(event.target.value));
-                              setTelegramError("");
-                            }}
-                            placeholder="CODE"
-                            maxLength={4}
-                            autoCapitalize="characters"
-                            autoComplete="off"
-                            disabled={specialLoading}
-                            aria-label="Special access code"
-                          />
-                          <button
-                            type="button"
-                            className="pvr-direct-granted-paste"
-                            onClick={handleSpecialPaste}
-                            disabled={specialLoading}>
-                            PASTE
-                          </button>
-                        </div>
-                      </div>
-                      <button
-                        type="submit"
-                        className="pvr-direct-granted-enter"
-                        disabled={specialLoading || specialCode.length !== 4}>
-                        {specialLoading ? "VERIFYING…" : "VERIFY & ENTER"}
-                      </button>
-                    </form>
-                  ) : (
-                    /* ───── BOTÓN SPECIAL CODE (TELEGRAM) ───── */
-                    <button
-                      type="button"
-                      className="pvr-direct-granted-special buttonupgrade"
-                      onClick={() => openTelegramLink("https://t.me/User18Fx_bot?start=identity")}>
-                      <svg
-                        viewBox="0 0 36 24"
-                        xmlns="http://www.w3.org/2000/svg"
-                        aria-hidden="true">
-                        <path d="m18 0 8 12 10-8-4 20H4L0 4l10 8 8-12z" />
-                      </svg>
-                      <span>
-                        ꜱᴘᴇᴄɪᴀʟ
-                        <br />
-                        ᴄᴏᴅᴇ
-                      </span>
-                    </button>
-                  )}
-                  {!returningIdentityRef.current && (
-                    <button
-                      type="button"
-                      className="pvr-direct-open-special-entry"
-                      onClick={() => {
-                        setVerifiedStage("actions");
-                        setTelegramError("");
-                      }}>
-                      I HAVE A SPECIAL CODE
-                    </button>
-                  )}
-                  {telegramError && (
-                    <p className="pvr-direct-granted-error" role="alert">
-                      {telegramError}
-                    </p>
-                  )}
-                  {notice && (
-                    <p className="pvr-direct-notice" role="status">
-                      {notice}
-                    </p>
-                  )}
-                </section>
-              ) : (
-                /* ═════════ YA VERIFICADO, MOSTRAR SPECIAL ACCESS ═════════ */
-                <section className="pvr-direct-verified-zone">
-                  {/* Verified Telegram username panel */}
-                  <section className="pvr-direct-telegram-panel is-primary is-verified-panel">
-                    <header>
-                      <span>
-                        <b>·TELEGRAM IDENTITY·</b>
-                      </span>
-                      <strong>USERNAME VERIFIED</strong>
-                    </header>
-                    <div className="pvr-direct-username is-verified">
-                      <button
-                        type="button"
-                        className="pvr-direct-telegram-remember is-saved"
-                        onClick={() => rememberTelegramUsername()}
-                        aria-label="Remember Telegram username"
-                        title="Username remembered">
-                        <span>@</span>
-                      </button>
-                      <input
-                        type="text"
-                        value={telegramUsername.replace(/^@/, "")}
-                        readOnly
-                        aria-label="Verified Telegram username"
-                      />
-                      <button type="button" disabled>
-                        VERIFIED
-                      </button>
-                    </div>
-                  </section>
-                  {/* Special access button and code form */}
-                  <div className="pvr-direct-special-access">
-                    <button
-                      type="button"
-                      className="pvr-direct-special-launcher"
-                      onClick={() => openTelegramLink("https://t.me/User18Fx_bot?start=identity")}>
-                      <img src="/assets/iconos/corona.png" alt="" aria-hidden="true" />
-                      <span>
-                        <small>STEP 02 · TELEGRAM</small>
-                        <strong>GET SPECIAL CODE</strong>
-                      </span>
-                      <i>↗</i>
-                    </button>
-                    <form className="pvr-direct-special-form" onSubmit={handleSpecialSubmit}>
-                      <div className="pvr-direct-special-input">
-                        <span>SPCL</span>
-                        <i>—</i>
-                        <div className="pvr-direct-special-code-field">
-                          <input
-                            type="text"
-                            value={specialCode}
-                            onChange={(event) => {
-                              setSpecialCode(normalizeSpecialSuffix(event.target.value));
-                              setTelegramError("");
-                            }}
-                            placeholder="CODE"
-                            maxLength={4}
-                            autoCapitalize="characters"
-                            autoComplete="off"
-                            disabled={specialLoading}
-                            aria-label="Special access code"
-                          />
-                          <button
-                            type="button"
-                            className="pvr-direct-special-paste"
-                            onClick={handleSpecialPaste}
-                            disabled={specialLoading}>
-                            PASTE
-                          </button>
-                        </div>
-                      </div>
-
-                      <button type="submit" disabled={specialLoading || specialCode.length !== 4}>
-                        {specialLoading ? "VERIFYING…" : "VERIFY & ENTER"}
-                      </button>
-                    </form>
-                  </div>
-                  {telegramError && (
-                    <p className="pvr-direct-telegram-error" role="alert">
-                      {telegramError}
-                    </p>
-                  )}
-                </section>
-              )}
-            </motion.div>
-          )}
-          {/* ═════════ PANELES SECUNDARIOS (CÓDIGO / PLANES) ═════════ */}
-          {paidCodeFirst && (
-            <>
-              <div
-                className="pvr-direct-secondary-actions"
-                role="group"
-                aria-label="Access code options">
-                <button
-                  type="button"
-                  className={`pvr-direct-has-code ${secondaryMode === "code" ? "is-active" : ""}`}
-                  onClick={() => {
-                    setSecondaryMode("code");
-                    setError("");
-                  }}
-                  aria-pressed={secondaryMode === "code"}>
-                  <span className="pvr-direct-action-text">ALREADY GOT CODE</span>
-                </button>
-                <button
-                  type="button"
-                  className={`pvr-direct-get-code ${secondaryMode === "plans" ? "is-active" : ""}`}
-                  onClick={() => {
-                    setSecondaryMode("plans");
-                    setError("");
-                  }}
-                  aria-pressed={secondaryMode === "plans"}>
-                  <span className="pvr-direct-action-text">GET MY CODE</span>
-                </button>
-              </div>
-              <p className="pvr-direct-paid-code-note">
-                {secondaryMode === "plans"
-                  ? "Choose your plan below. Tap PAY to open Telegram, then return with your code."
-                  : "Select your plan prefix and enter the code received after payment."}
-              </p>
-            </>
-          )}
-
-          <div
-            className={`pvr-direct-secondary-stage ${secondaryMode !== "none" ? "is-open" : ""}`}>
-            {secondaryMode === "code" && codeEntry}
-
-            {secondaryMode === "plans" && (
-              /* ───── PANEL “GET MY CODE” (PLANES) ───── */
-
-              <section
-                className="pvr-direct-plans pvr-direct-secondary-panel"
-                aria-label="Choose access plan">
-                {ACCESS_PLANS.map((plan) => (
-                  <article
-                    key={plan.id}
-                    className={`pvr-direct-plan is-${plan.id} ${selectedPlan === plan.id ? "is-selected" : ""}`}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => setSelectedPlan(plan.id)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        setSelectedPlan(plan.id);
-                      }
-                    }}>
-                    <span className="pvr-direct-plan-emoji" aria-hidden="true">
-                      {plan.emoji}
-                    </span>
-
-                    <span className="pvr-direct-plan-info">
-                      <strong>{plan.name}</strong>
-
-                      <small className="pvr-direct-plan-prefix">{plan.prefix}</small>
-
-                      <small className="pvr-direct-plan-price">✦ {plan.stars}</small>
-                    </span>
-
-                    <button
-                      type="button"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        setSelectedPlan(plan.id);
-                        openTelegramLink(`https://t.me/User18Fx_bot?start=pay_${plan.id}`);
-                      }}>
-                      PAY
-                    </button>
-                  </article>
-                ))}
-              </section>
-            )}
+           )}
+           {notice && (
+            <p className="pvr-direct-notice" role="status">
+             {notice}
+            </p>
+           )}
+          </section>
+          {/* ───── SEPARADOR “ALREADY HAVE ACCESS?” ───── */}
+          <div className="pvr-direct-method-label" aria-hidden="true">
+           <span />
+           <strong>ALREADY HAVE ACCESS?</strong>
+           <span />
           </div>
-
-          {/* ═════════ FOOTER ═════════ */}
-
-          <footer className="pvr-direct-foot fx-tight-footer">
-            <button
-              type="button"
-              onClick={() => {
-                if (telegramVerified) {
-                  setTelegramVerified(false);
-                  setVerifiedStage("idle");
-                  setSpecialCode("");
-                  setTelegramError("");
-                  setSecondaryMode("none");
-                } else if (onRequestClose) {
-                  onRequestClose();
-                } else {
-                  window.location.hash = "#/";
-                }
-              }}>
-              ← BACK
+          {/* ───── BOTONES DE OPCIONES ADICIONALES ───── */}
+          <div className="pvr-direct-secondary-actions">
+           <button type="button" className={`pvr-direct-has-code ${secondaryMode === "code" ? "is-active" : ""}`} onClick={() => toggleSecondaryMode("code")}
+            aria-expanded={secondaryMode === "code"}>
+            <span className="pvr-direct-action-text">ALREADY GOT CODE</span>
+           </button>
+           <button type="button" className={`pvr-direct-get-code ${secondaryMode === "plans" ? "is-active" : ""}`} onClick={() => toggleSecondaryMode("plans")}
+            aria-expanded={secondaryMode === "plans"}>
+            <span className="pvr-direct-action-text">GET MY CODE</span>
+           </button>
+          </div>
+         </section>
+        ) : verifiedStage === "granted" ? (
+         /* ═════════ USUARIO VERIFICADO (SPECIAL CODE) ═════════ */
+         <section className={`pvr-direct-granted ${returningIdentityRef.current ? "is-code-entry" : ""}`} aria-live="polite">
+          <div className="pvr-direct-granted-check">
+           <img src="/assets/iconos/ok.png" alt="" aria-hidden="true" />
+          </div>
+          <strong>YOU'VE BEEN SELECTED</strong>
+          <span className="pvr-direct-granted-user">WELCOME {telegramUsername}</span>
+          <p className="pvr-direct-granted-message">
+           You were selected for early access to our new videocall platform. Tap the green
+           button below to get your FREE access code.
+          </p>
+          {returningIdentityRef.current ? (
+           /* ───── FORMULARIO SPCL CODE ───── */
+           <form className="pvr-direct-granted-code" onSubmit={handleSpecialSubmit}>
+            <div className="pvr-direct-granted-code-row">
+             <b>SPCL</b>
+             <i>—</i>
+             <div className="pvr-direct-granted-code-field">
+              <input type="text" value={specialCode} onChange={(event) => {
+                setSpecialCode(normalizeSpecialSuffix(event.target.value));
+                setTelegramError("");
+               }}
+               placeholder="CODE"
+               maxLength={4}
+               autoCapitalize="characters"
+               autoComplete="off"
+               disabled={specialLoading}
+               aria-label="Special access code" />
+              <button type="button" className="pvr-direct-granted-paste" onClick={handleSpecialPaste}
+               disabled={specialLoading}>
+               PASTE
+              </button>
+             </div>
+            </div>
+            <button type="submit" className="pvr-direct-granted-enter" disabled={specialLoading || specialCode.length !== 4}>
+             {specialLoading ? "VERIFYING…" : "VERIFY & ENTER"}
             </button>
-
-            <button
-              type="button"
-              onClick={() => openTelegramLink("https://t.me/User18Fx_bot?start=support")}>
-              NEED HELP?
+           </form>
+          ) : (
+           /* ───── BOTÓN SPECIAL CODE (TELEGRAM) ───── */
+           <button type="button" className="pvr-direct-granted-special buttonupgrade" onClick={() => openTelegramLink("https://t.me/User18Fx_bot?start=identity")}>
+            <svg viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+             <path d="m18 0 8 12 10-8-4 20H4L0 4l10 8 8-12z" />
+            </svg>
+            <span>
+             ꜱᴘᴇᴄɪᴀʟ
+             <br />
+             ᴄᴏᴅᴇ
+            </span>
+           </button>
+          )}
+          {!returningIdentityRef.current && (
+           <button type="button" className="pvr-direct-open-special-entry" onClick={() => {
+             setVerifiedStage("actions");
+             setTelegramError("");
+            }}>
+            I HAVE A SPECIAL CODE
+           </button>
+          )}
+          {telegramError && (
+           <p className="pvr-direct-granted-error" role="alert">
+            {telegramError}
+           </p>
+          )}
+          {notice && (
+           <p className="pvr-direct-notice" role="status">
+            {notice}
+           </p>
+          )}
+         </section>
+        ) : (
+         /* ═════════ YA VERIFICADO, MOSTRAR SPECIAL ACCESS ═════════ */
+         <section className="pvr-direct-verified-zone">
+          {/* Verified Telegram username panel */}
+          <section className="pvr-direct-telegram-panel is-primary is-verified-panel">
+           <header>
+            <span>
+             <b>·TELEGRAM IDENTITY·</b>
+            </span>
+            <strong>USERNAME VERIFIED</strong>
+           </header>
+           <div className="pvr-direct-username is-verified">
+            <button type="button" className="pvr-direct-telegram-remember is-saved" onClick={() => rememberTelegramUsername()}
+             aria-label="Remember Telegram username"
+             title="Username remembered">
+             <span>@</span>
             </button>
-          </footer>
-        </motion.div>
-      </motion.section>
-    </motion.main>
-  );
-}
+            <input type="text" value={telegramUsername.replace(/^@/, "")}
+             readOnly
+             aria-label="Verified Telegram username" />
+            <button type="button" disabled>
+             VERIFIED
+            </button>
+           </div>
+          </section>
+          {/* Special access button and code form */}
+          <div className="pvr-direct-special-access">
+           <button type="button" className="pvr-direct-special-launcher" onClick={() => openTelegramLink("https://t.me/User18Fx_bot?start=identity")}>
+            <img src="/assets/iconos/corona.png" alt="" aria-hidden="true" />
+            <span>
+             <small>STEP 02 · TELEGRAM</small>
+             <strong>GET SPECIAL CODE</strong>
+            </span>
+            <i>↗</i>
+           </button>
+           <form className="pvr-direct-special-form" onSubmit={handleSpecialSubmit}>
+            <div className="pvr-direct-special-input">
+             <span>SPCL</span>
+             <i>—</i>
+             <div className="pvr-direct-special-code-field">
+              <input type="text" value={specialCode} onChange={(event) => {
+                setSpecialCode(normalizeSpecialSuffix(event.target.value));
+                setTelegramError("");
+               }}
+               placeholder="CODE"
+               maxLength={4}
+               autoCapitalize="characters"
+               autoComplete="off"
+               disabled={specialLoading}
+               aria-label="Special access code" />
+              <button type="button" className="pvr-direct-special-paste" onClick={handleSpecialPaste}
+               disabled={specialLoading}>
+               PASTE
+              </button>
+             </div>
+            </div>
+            <button type="submit" disabled={specialLoading || specialCode.length !== 4}>
+             {specialLoading ? "VERIFYING…" : "VERIFY & ENTER"}
+            </button>
+           </form>
+          </div>
+          {telegramError && (
+           <p className="pvr-direct-telegram-error" role="alert">
+            {telegramError}
+           </p>
+          )}
+         </section>
+        )}
+       </motion.div>
+      )}
+      {/* ═════════ PANELES SECUNDARIOS (CÓDIGO / PLANES) ═════════ */}
+      {paidCodeFirst && (
+       <>
+        <div className="pvr-direct-secondary-actions" role="group" aria-label="Access code options">
+         <button type="button" className={`pvr-direct-has-code ${secondaryMode === "code" ? "is-active" : ""}`} onClick={() => {
+           setSecondaryMode("code");
+           setError("");
+          }}
+          aria-pressed={secondaryMode === "code"}>
+          <span className="pvr-direct-action-text">ALREADY GOT CODE</span>
+         </button>
+         <button type="button" className={`pvr-direct-get-code ${secondaryMode === "plans" ? "is-active" : ""}`} onClick={() => {
+           setSecondaryMode("plans");
+           setError("");
+          }}
+          aria-pressed={secondaryMode === "plans"}>
+          <span className="pvr-direct-action-text">GET MY CODE</span>
+         </button>
+        </div>
+        <p className="pvr-direct-paid-code-note">
+         {secondaryMode === "plans"
+          ? "Choose your plan below. Tap PAY to open Telegram, then return with your code."
+          : "Select your plan prefix and enter the code received after payment."}
+        </p>
+       </>
+      )}
+      <div className={`pvr-direct-secondary-stage ${secondaryMode !== "none" ? "is-open" : ""}`}>
+       {secondaryMode === "code" && codeEntry}
+       {secondaryMode === "plans" && (
+        /* ───── PANEL “GET MY CODE” (PLANES) ───── */
+        <section className="pvr-direct-plans pvr-direct-secondary-panel" aria-label="Choose access plan">
+         {ACCESS_PLANS.map((plan) => (
+          <article key={plan.id} className={`pvr-direct-plan is-${plan.id} ${selectedPlan === plan.id ? "is-selected" : ""}`} role="button"
+           tabIndex={0}
+           onClick={() => setSelectedPlan(plan.id)}
+           onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") {
+             event.preventDefault();
+             setSelectedPlan(plan.id);
+            }
+           }}>
+           <span className="pvr-direct-plan-emoji" aria-hidden="true">
+            {plan.emoji}
+           </span>
+           <span className="pvr-direct-plan-info">
+            <strong>{plan.name}</strong>
+            <small className="pvr-direct-plan-prefix">{plan.prefix}</small>
+            <small className="pvr-direct-plan-price">✦ {plan.stars}</small>
+           </span>
+           <button type="button" onClick={(event) => {
+             event.stopPropagation();
+             setSelectedPlan(plan.id);
+             openTelegramLink(`https://t.me/User18Fx_bot?start=pay_${plan.id}`);
+            }}>
+            PAY
+           </button>
+          </article>
+         ))}
+        </section>
+       )}
+      </div>
+{/* ═════════ FOOTER ═════════ */}
+                    <footer className="pvr-direct-foot fx-tight-footer">
+                    <button type="button" onClick={() => { if (telegramVerified) {
+                     setTelegramVerified(false);
+                     setVerifiedStage("idle");
+                     setSpecialCode("");
+                     setTelegramError("");
+                     setSecondaryMode("none");
+                     } else if (onRequestClose) {onRequestClose();
+                     } else {window.location.hash = "#/";}}}>
+                     ← BACK
+                    </button>
+                    <button type="button" onClick={() => openTelegramLink("https://t.me/User18Fx_bot?start=support")}>
+                     NEED HELP?
+                    </button>
+                    </footer>
+                    </motion.div>
+                    </motion.section>
+                    </motion.main>
+                    );
+                    }
