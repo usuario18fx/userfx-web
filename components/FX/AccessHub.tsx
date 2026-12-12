@@ -244,7 +244,7 @@ function AccessHubContent() {
 
   async function submitTelegram(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (identityBusy) return;
+    if (identityBusy || identityOk) return;
     const clean = username.trim().replace(/^@+/, "");
     if (!USERNAME_PATTERN.test(clean)) {
       setIdentityMessage("ENTER A VALID TELEGRAM USERNAME (5–32 CHARACTERS)");
@@ -453,9 +453,11 @@ USER FX
                   <input ref={usernameRef} id="fx-ah-username" disabled={identityBusy} type="text" value={username} onChange={(event) => { setUsername(event.target.value.replace(/^@+/, "")); setIdentityOk(false); setIdentityMessage(""); }} placeholder="username" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={32} required />
                   {!robotAtSpecialCode && <RobotGuide inputRef={usernameRef} value={username} size={32} />}
                 </div>
-                <button type="submit" disabled={identityBusy}>
-                  {identityBusy ? "CHECKING…" : "VERIFY USER"}
-                </button>
+                {!identityOk && (
+                  <button type="submit" disabled={identityBusy}>
+                    {identityBusy ? "CHECKING…" : "VERIFY USER"}
+                  </button>
+                )}
               </div>
             </form>
 
@@ -478,9 +480,11 @@ SPCL —
                     <input ref={specialInputRef} id="fx-ah-special" onFocus={jumpToCode} onClick={jumpToCode} disabled={!identityOk} value={specialSuffix} onChange={(event) => { setSpecialSuffix( event.target.value .toUpperCase() .replace(/[^A-HJ-NP-Z2-9]/g, "") .slice(0, 4), ); setSpecialMessage(""); }} placeholder="4 CHARACTERS" maxLength={4} autoComplete="off" />
                     {robotAtSpecialCode && <RobotGuide inputRef={specialInputRef} value={specialSuffix} size={32} jumpFrom={robotJumpFrom} />}
                   </div>
-                  <button type="submit" disabled={!identityOk || identityBusy || specialBusy}>
-                    {specialBusy ? "CHECKING…" : "SIGN IN"}
-                  </button>
+                  {identityOk && (
+                    <button type="submit" disabled={identityBusy || specialBusy}>
+                      {specialBusy ? "CHECKING…" : "SIGN IN"}
+                    </button>
+                  )}
                 </div>
                 {specialMessage && (
                   <p className="fx-ah-message" role="alert">
