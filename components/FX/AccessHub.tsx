@@ -663,7 +663,7 @@ ENTER YOUR 4-CHARACTER CODE
                   }}>
                   <summary aria-label={`Access code: ${prefix}`} data-plan={prefix}>
                     {prefix}
-                    {prefix === "SPCL" && <svg viewBox="0 0 36 24" width="15" height="10" fill="currentColor" aria-hidden="true"><path d="m18 0 8 12 10-8-4 20H4L0 4l10 8 8-12z" /></svg>}
+                    {(prefix === "SPCL" || prefix === "VIPX") && <svg viewBox="0 0 36 24" width="15" height="10" fill={prefix === "VIPX" ? "#00FFD0" : "currentColor"} aria-hidden="true"><path d="m18 0 8 12 10-8-4 20H4L0 4l10 8 8-12z" /></svg>}
                   </summary>
                   <div className="fx-code-options">
                     {(["BSIC", "PRX0", "VIPX", "SPCL"] as const).map(plan => (
@@ -682,8 +682,8 @@ ENTER YOUR 4-CHARACTER CODE
                           document.getElementById("fx-ah-paid-code")?.focus();
                         }}>
                         {plan}
-                        {plan === "SPCL" && (
-                          <svg viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg" width="18" height="12" fill="currentColor" aria-hidden="true">
+                        {(plan === "SPCL" || plan === "VIPX") && (
+                          <svg viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg" width="18" height="12" fill={plan === "VIPX" ? "#00FFD0" : "currentColor"} aria-hidden="true">
                             <path d="m18 0 8 12 10-8-4 20H4L0 4l10 8 8-12z" />
                           </svg>
                         )}
