@@ -17,8 +17,11 @@ import { PLAN_DAYS, PLAN_STARS, PLAN_SESSION_LABELS } from "@/lib/access-plans.j
 import "./AccessHub.css";
 import { MenuProvider } from "./Chrome";
 import { AccessHubHeaderControls, AccessHubMenu } from "./AccessHubHeaderControls";
+import RobotGuide from "./RobotInput";
+
 const PLANS = [
-  { id: "basic",
+  {
+    id: "basic",
     name: "BASIC",
     numeral: "01",
     prefix: "BSIC",
@@ -29,7 +32,8 @@ const PLANS = [
     description: "Your first private collection.",
     cta: "BEGIN",
   },
-  { id: "pro",
+  {
+    id: "pro",
     name: "PRO",
     numeral: "02",
     prefix: "PRX0",
@@ -40,7 +44,8 @@ const PLANS = [
     description: "More room for your moment.",
     cta: "ASCEND",
   },
-  { id: "vip",
+  {
+    id: "vip",
     name: "VIP",
     numeral: "03",
     prefix: "VIPX",
@@ -52,7 +57,9 @@ const PLANS = [
     cta: "ENTER",
   },
 ] as const;
+
 type PaidPrefix = (typeof PLANS)[number]["prefix"];
+
 type AccessInboxNotice = {
   code: string;
   prefix: PaidPrefix;
@@ -60,19 +67,23 @@ type AccessInboxNotice = {
   stars: number | null;
   createdAt: string;
 };
+
 type AccessInboxPayload = {
   ok?: boolean;
   linked?: boolean;
   items?: AccessInboxNotice[];
   error?: string;
 };
+
 const BOT_LINK_TERMS = "2026-11-08-v1";
 const CODE_PATTERN = /^[A-HJ-NP-Z2-9]{4}$/;
 const USERNAME_PATTERN = /^[A-Za-z0-9_]{5,32}$/;
 const MAX_ATTEMPTS = 5;
+
 function getErrorMessage(value: unknown, fallback: string) {
   return value instanceof Error && value.message ? value.message : fallback;
 }
+
 function openRoom(code: string, planId?: string) {
   try {
     sessionStorage.setItem("vault_unlocked", "true");
@@ -83,10 +94,17 @@ function openRoom(code: string, planId?: string) {
     /* Storage can be unavailable in private browsers. */
   }
   window.location.assign("/#/private-room");
-  }
-export default function AccessHub() {
-  return <MenuProvider><AccessHubContent /><AccessHubMenu /></MenuProvider>;
 }
+
+export default function AccessHub() {
+  return (
+    <MenuProvider>
+      <AccessHubContent />
+      <AccessHubMenu />
+    </MenuProvider>
+  );
+}
+
 function AccessHubContent() {
   const [username, setUsername] = useState("");
   const [identityOk, setIdentityOk] = useState(false);
@@ -101,6 +119,7 @@ function AccessHubContent() {
   const [codeError, setCodeError] = useState("");
   const [attempts, setAttempts] = useState(0);
   const paidInputRef = useRef<HTMLInputElement>(null);
+  const usernameRef = useRef<HTMLInputElement>(null);
   const promotionsRef = useRef<HTMLElement>(null);
 
   function movePromotions(direction: number) {
@@ -109,9 +128,10 @@ function AccessHubContent() {
     const width = el.firstElementChild?.getBoundingClientRect().width || el.clientWidth;
     el.scrollBy({
       left: direction * (width + 12),
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
     });
   }
+
   const [botLinked, setBotLinked] = useState(false);
   const [botItems, setBotItems] = useState<AccessInboxNotice[]>([]);
   const [botConnectOpen, setBotConnectOpen] = useState(false);
@@ -121,13 +141,16 @@ function AccessHubContent() {
   const [botError, setBotError] = useState("");
   const [botNewMessage, setBotNewMessage] = useState(false);
   const lastBotCodeRef = useRef("");
+
   useEffect(() => {
     try {
       const saved = (localStorage.getItem("userfx_telegram_username") || "").replace(/^@+/, "");
       if (USERNAME_PATTERN.test(saved)) setUsername(saved);
     } catch {
       /* Private storage is optional. */
-  }}, []);
+    }
+  }, []);
+
   const loadBotInbox = useCallback(async () => {
     const response = await fetch("/api/access-inbox", {
       credentials: "same-origin",
@@ -145,13 +168,14 @@ function AccessHubContent() {
     if (current && current !== lastBotCodeRef.current) setBotNewMessage(true);
     lastBotCodeRef.current = current;
   }, []);
+
   useEffect(() => {
     let mounted = true;
     const check = () => {
       if (!mounted || document.hidden) return;
       void loadBotInbox().catch(() => {
-// Do not invent a delivery confirmation when offline.
-    });
+        // Do not invent a delivery confirmation when offline.
+      });
     };
     check();
     const timer = window.setInterval(check, 8000);
@@ -160,8 +184,9 @@ function AccessHubContent() {
       mounted = false;
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", check);
-  };
+    };
   }, [loadBotInbox]);
+
   async function connectBotInbox(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!botConsent || botLinkBusy) return;
@@ -183,11 +208,12 @@ function AccessHubContent() {
           code: normalized,
           accepted: true,
           termsVersion: BOT_LINK_TERMS,
-    }),});
+        }),
+      });
       const data = (await response.json().catch(() => ({}))) as {
         linked?: boolean;
         error?: string;
-    };
+      };
       if (!response.ok || !data.linked) throw new Error(data.error || "COULD NOT LINK TELEGRAM");
       setBotLinkCode("");
       setBotConnectOpen(false);
@@ -196,7 +222,9 @@ function AccessHubContent() {
       setBotError(getErrorMessage(error, "LINK UNAVAILABLE · TRY AGAIN"));
     } finally {
       setBotLinkBusy(false);
-    }}
+    }
+  }
+
   function useBotCode(item: AccessInboxNotice) {
     const match = item.code.match(/^(BSIC|PRX0|VIPX)-([A-HJ-NP-Z2-9]{4})$/);
     if (!match) return;
@@ -206,19 +234,23 @@ function AccessHubContent() {
     setBotNewMessage(false);
     paidInputRef.current?.focus();
   }
+
   async function copyBotCode(code: string) {
     try {
       await navigator.clipboard.writeText(code);
       setBotNewMessage(false);
     } catch {
       setBotError("COPY UNAVAILABLE · TAP USE TO FILL YOUR CODE");
-    }}
+    }
+  }
+
   const pickPlan = (value: PaidPrefix) => {
     setPrefix(value);
     setSuffix("");
     setCodeError("");
     paidInputRef.current?.focus();
   };
+
   function pastePaidCode(event: ClipboardEvent<HTMLInputElement>) {
     const pasted = event.clipboardData.getData("text").trim().toUpperCase().replace(/\s+/g, "");
     const match = pasted.match(/^(BSIC|PRX0|VIPX)-?([A-HJ-NP-Z2-9]{4})$/);
@@ -228,6 +260,7 @@ function AccessHubContent() {
     setSuffix(match[2]);
     setCodeError("");
   }
+
   async function submitTelegram(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (identityBusy) return;
@@ -247,7 +280,8 @@ function AccessHubContent() {
           credentials: "same-origin",
           cache: "no-store",
           headers: { Accept: "application/json" },
-    },);
+        },
+      );
       const result: { eligible?: boolean; username?: string; error?: string } = await response
         .json()
         .catch(() => ({}));
@@ -268,7 +302,9 @@ function AccessHubContent() {
       setIdentityMessage(getErrorMessage(error, "TELEGRAM VERIFICATION UNAVAILABLE"));
     } finally {
       setIdentityBusy(false);
-    }}
+    }
+  }
+
   async function submitSpecial(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!identityOk || specialBusy) return;
@@ -307,7 +343,9 @@ function AccessHubContent() {
       setSpecialMessage(getErrorMessage(error, "SIGN-IN UNAVAILABLE"));
     } finally {
       setSpecialBusy(false);
-    }}
+    }
+  }
+
   async function submitPaidCode(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (codeBusy || attempts >= MAX_ATTEMPTS) return;
@@ -348,67 +386,78 @@ function AccessHubContent() {
       setCodeError(getErrorMessage(error, "VERIFICATION UNAVAILABLE"));
     } finally {
       setCodeBusy(false);
-    }}
+    }
+  }
+
   return (
     <main className="fx-ah-root fx-ah-manifesto fx-ah-app-v7 fx-ah-responsive-v12">
       {/* HEADER */}
       <header className="fx-ah-topbar">
         <a className="fx-ah-brand" href="/" aria-label="USER FX home">
           <img src={FX.logo} alt="" />
-          <span>
-USER FX
-</span>
+          <span>USER FX</span>
         </a>
-        <span className="fx-ah-topbar-label">
-ᴘʀɪᴠᴀᴛᴇ ᴀᴄᴄᴇꜱꜱ / ɪᴅᴇɴᴛɪᴛʏ
-</span>
+        <span className="fx-ah-topbar-label">ᴘʀɪᴠᴀᴛᴇ ᴀᴄᴄᴇꜱꜱ / ɪᴅᴇɴᴛɪᴛʏ</span>
         <AccessHubHeaderControls />
       </header>
+
       {/* MAIN TWO-COLUMN LAYOUT */}
       <div className="fx-ah-split">
         {/* LEFT: MEMBERSHIPS — manifesto rows, ghost numerals, image reveals on hover */}
-        
-{/* RIGHT: PRIVATE IDENTITY */}
-            <section data-fx-video-zone="" className="fx-ah-identity"    aria-labelledby="fx-ah-title">
-            <AccessHubVideo />
-            <div className="fx-ah-heading">
-            <span className="fx-ah-eyebrow">
-             USER FX / PRIVATE IDENTITY
-            </span>
+
+        {/* RIGHT: PRIVATE IDENTITY */}
+        <section data-fx-video-zone="" className="fx-ah-identity" aria-labelledby="fx-ah-title">
+          <AccessHubVideo />
+          <div className="fx-ah-heading">
+            <span className="fx-ah-eyebrow">USER FX / PRIVATE IDENTITY</span>
             <h1 id="fx-ah-title">
-              YOUR PRIVATE 
-            <em>
-             ACCESS.
-            </em>
+              YOUR PRIVATE <em>ACCESS.</em>
             </h1>
             <p>
-              Verify your Telegram username to discover if you qualify for exclusive access and unlock all the benefits of the USER FX experience.
+              Verify your Telegram username to discover if you qualify for exclusive access and
+              unlock all the benefits of the USER FX experience.
             </p>
-            </div>
-{/* TELEGRAM SIGN-IN */}
-            <div data-fx-video-card="" className="fx-ah-telegram-zone">
+          </div>
+
+          {/* TELEGRAM SIGN-IN */}
+          <div data-fx-video-card="" className="fx-ah-telegram-zone">
             <div className="fx-ah-zone-heading">
-            <span className="fx-ah-telegram-logo">
-            <img src="/assets/iconos/telegram.png" alt="" />
-            </span>
-            <div>
-            <strong> 
-             TELEGRAM IDENTITY
-            </strong>
-            <small>
-             PERSONAL ACCESS · USERNAME + SPCL CODE
-            </small>
+              <span className="fx-ah-telegram-logo">
+                <img src="/assets/iconos/telegram.png" alt="" />
+              </span>
+              <div>
+                <strong>TELEGRAM IDENTITY</strong>
+                <small>PERSONAL ACCESS · USERNAME + SPCL CODE</small>
+              </div>
             </div>
-            </div>
-            <form className="fx-ah-telegram-form" onSubmit= {submitTelegram}>
-            <label htmlFor="fx-ah-username">
-             YOUR TELEGRAM USERNAME
-            </label>
-            <div className="fx-ah-input-row">
-            <span className="fx-ah-at" aria-hidden="true">
-            @
-            </span>
-                <input id="fx-ah-username" type="text" value={username} onChange={(event) => { setUsername(event.target.value.replace(/^@+/, "")); setIdentityOk(false); setIdentityMessage(""); }} placeholder="username" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={32} required />
+
+            <form className="fx-ah-telegram-form" onSubmit={submitTelegram}>
+              <label htmlFor="fx-ah-username">YOUR TELEGRAM USERNAME</label>
+              <div className="fx-ah-input-row">
+                <span className="fx-ah-at" aria-hidden="true">
+                  @
+                </span>
+                <div className="rbg-field">
+                  <input
+                    ref={usernameRef}
+                    id="fx-ah-username"
+                    type="text"
+                    value={username}
+                    onChange={(event) => {
+                      setUsername(event.target.value.replace(/^@+/, ""));
+                      setIdentityOk(false);
+                      setIdentityMessage("");
+                    }}
+                    placeholder="username"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    maxLength={32}
+                    required
+                  />
+                  <RobotGuide inputRef={usernameRef} value={username} size={24} />
+                </div>
                 <button type="submit" disabled={identityBusy}>
                   {identityBusy ? "CHECKING…" : "VERIFY USER"}
                 </button>
@@ -423,14 +472,25 @@ USER FX
 
             {identityOk && (
               <form className="fx-ah-special-form" onSubmit={submitSpecial}>
-                <label htmlFor="fx-ah-special">
-COMPLETE SIGN-IN WITH YOUR SPCL CODE
-</label>
+                <label htmlFor="fx-ah-special">COMPLETE SIGN-IN WITH YOUR SPCL CODE</label>
                 <div className="fx-ah-input-row">
-                  <span className="fx-ah-special-prefix">
-SPCL —
-</span>
-                  <input id="fx-ah-special" value={specialSuffix} onChange={(event) => { setSpecialSuffix( event.target.value .toUpperCase() .replace(/[^A-HJ-NP-Z2-9]/g, "") .slice(0, 4), ); setSpecialMessage(""); }} placeholder="4 CHARACTERS" maxLength={4} autoComplete="off" />
+                  <span className="fx-ah-special-prefix">SPCL —</span>
+                  <input
+                    id="fx-ah-special"
+                    value={specialSuffix}
+                    onChange={(event) => {
+                      setSpecialSuffix(
+                        event.target.value
+                          .toUpperCase()
+                          .replace(/[^A-HJ-NP-Z2-9]/g, "")
+                          .slice(0, 4),
+                      );
+                      setSpecialMessage("");
+                    }}
+                    placeholder="4 CHARACTERS"
+                    maxLength={4}
+                    autoComplete="off"
+                  />
                   <button type="submit" disabled={specialBusy}>
                     {specialBusy ? "CHECKING…" : "SIGN IN"}
                   </button>
@@ -447,11 +507,10 @@ SPCL —
               className="fx-ah-telegram-link"
               href="https://t.me/User18Fx_bot?start=identity"
               target="_blank"
-              rel="noopener noreferrer">
+              rel="noopener noreferrer"
+            >
               NEED ACCESS? OPEN THE TELEGRAM BOT
-              <span aria-hidden="true">
-↗
-</span>
+              <span aria-hidden="true">↗</span>
             </a>
           </div>
 
@@ -464,19 +523,20 @@ SPCL —
                   aria-hidden="true"
                 />
                 <div>
-                  <strong>
-BOT MESSAGES
-</strong>
+                  <strong>BOT MESSAGES</strong>
                   <small>
                     {botLinked ? "SECURE TELEGRAM SYNC ACTIVE" : "PRIVATE PAYMENT NOTIFICATIONS"}
                   </small>
                 </div>
-                {botNewMessage && botLinked && <span className="fx-ah-bot-new">
-NEW
-</span>}
+                {botNewMessage && botLinked && <span className="fx-ah-bot-new">NEW</span>}
               </div>
               {!botLinked && (
-                <button type="button" className="fx-ah-bot-connect" onClick={() => setBotConnectOpen((value) => !value)} aria-expanded={botConnectOpen}>
+                <button
+                  type="button"
+                  className="fx-ah-bot-connect"
+                  onClick={() => setBotConnectOpen((value) => !value)}
+                  aria-expanded={botConnectOpen}
+                >
                   {botConnectOpen ? "CLOSE" : "CONNECT"}
                 </button>
               )}
@@ -493,17 +553,17 @@ NEW
                           {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : ""}
                         </span>
                       </div>
-                      <p>
-PAYMENT CONFIRMED · YOUR PRIVATE ACCESS CODE IS READY.
-</p>
+                      <p>PAYMENT CONFIRMED · YOUR PRIVATE ACCESS CODE IS READY.</p>
                       <div className="fx-ah-bot-code-row">
-                        <code>
-{item.code}
-</code>
+                        <code>{item.code}</code>
                         <button type="button" onClick={() => void copyBotCode(item.code)}>
                           COPY
                         </button>
-                        <button type="button" className="fx-ah-bot-use" onClick={() => useBotCode(item)}>
+                        <button
+                          type="button"
+                          className="fx-ah-bot-use"
+                          onClick={() => useBotCode(item)}
+                        >
                           USE
                         </button>
                       </div>
@@ -523,27 +583,40 @@ PAYMENT CONFIRMED · YOUR PRIVATE ACCESS CODE IS READY.
 
             {!botLinked && botConnectOpen && (
               <form className="fx-ah-bot-link-form" onSubmit={connectBotInbox}>
-                <p>
-1. OPEN THE BOT AND REQUEST YOUR ONE-TIME WEB CHAT LINK.
-</p>
+                <p>1. OPEN THE BOT AND REQUEST YOUR ONE-TIME WEB CHAT LINK.</p>
                 <a
                   href="https://t.me/User18Fx_bot?start=webchat"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="fx-ah-bot-telegram-link">
+                  className="fx-ah-bot-telegram-link"
+                >
                   OPEN TELEGRAM ↗
                 </a>
                 <label htmlFor="fx-ah-bot-link-code">
                   2. PASTE THE FXCHAT CODE SENT BY THE BOT
                 </label>
                 <div className="fx-ah-bot-link-row">
-                  <input id="fx-ah-bot-link-code" type="text" value={botLinkCode} onChange={(event) => setBotLinkCode( event.target.value.toUpperCase().replace(/\s/g, "").slice(0, 27), ) } placeholder="FXCHAT-XXXXXXXXXXXXXXXXXXXX" autoComplete="off" spellCheck={false} />
+                  <input
+                    id="fx-ah-bot-link-code"
+                    type="text"
+                    value={botLinkCode}
+                    onChange={(event) =>
+                      setBotLinkCode(event.target.value.toUpperCase().replace(/\s/g, "").slice(0, 27))
+                    }
+                    placeholder="FXCHAT-XXXXXXXXXXXXXXXXXXXX"
+                    autoComplete="off"
+                    spellCheck={false}
+                  />
                   <button type="submit" disabled={!botConsent || botLinkBusy}>
                     {botLinkBusy ? "LINKING…" : "LINK"}
                   </button>
                 </div>
                 <label className="fx-ah-bot-consent">
-                  <input type="checkbox" checked={botConsent} onChange={(event) => setBotConsent(event.target.checked)} />
+                  <input
+                    type="checkbox"
+                    checked={botConsent}
+                    onChange={(event) => setBotConsent(event.target.checked)}
+                  />
                   <span>
                     I AGREE TO SYNC PRIVATE BOT MESSAGES IN THIS BROWSER AND ACCEPT THE{" "}
                     <a href="/chat-terms" target="_blank" rel="noopener noreferrer">
@@ -568,40 +641,60 @@ PAYMENT CONFIRMED · YOUR PRIVATE ACCESS CODE IS READY.
                 ✪
               </span>
               <div>
-                <strong>
-PAID ACCESS CODE
-</strong>
-                <small>
-YOUR CODE FROM A TELEGRAM STARS PAYMENT
-</small>
+                <strong>PAID ACCESS CODE</strong>
+                <small>YOUR CODE FROM A TELEGRAM STARS PAYMENT</small>
               </div>
             </div>
 
             <form className="fx-ah-paid-form" onSubmit={submitPaidCode}>
-              <label htmlFor="fx-ah-paid-code">
-ENTER YOUR 4-CHARACTER CODE
-</label>
+              <label htmlFor="fx-ah-paid-code">ENTER YOUR 4-CHARACTER CODE</label>
 
               <div className="fx-ah-input-row fx-ah-paid-inputs">
-                <select value={prefix} onChange={(event) => { setPrefix(event.target.value as PaidPrefix); setSuffix(""); setCodeError(""); }} aria-label="Membership prefix" disabled={codeBusy || attempts >= MAX_ATTEMPTS}>
-                  <option value="BSIC">
-BSIC
-</option>
-                  <option value="PRX0">
-PRX0
-</option>
-                  <option value="VIPX">
-VIPX
-</option>
+                <select
+                  value={prefix}
+                  onChange={(event) => {
+                    setPrefix(event.target.value as PaidPrefix);
+                    setSuffix("");
+                    setCodeError("");
+                  }}
+                  aria-label="Membership prefix"
+                  disabled={codeBusy || attempts >= MAX_ATTEMPTS}
+                >
+                  <option value="BSIC">BSIC</option>
+                  <option value="PRX0">PRX0</option>
+                  <option value="VIPX">VIPX</option>
                 </select>
 
                 <span className="fx-ah-code-separator" aria-hidden="true">
                   —
                 </span>
 
-                <input ref={paidInputRef} id="fx-ah-paid-code" value={suffix} onChange={(event) => { setSuffix( event.target.value .toUpperCase() .replace(/[^A-HJ-NP-Z2-9]/g, "") .slice(0, 4), ); setCodeError(""); }} onPaste={pastePaidCode} placeholder="CODE" maxLength={4} autoComplete="off" required disabled={codeBusy || attempts >= MAX_ATTEMPTS} />
+                <input
+                  ref={paidInputRef}
+                  id="fx-ah-paid-code"
+                  value={suffix}
+                  onChange={(event) => {
+                    setSuffix(
+                      event.target.value
+                        .toUpperCase()
+                        .replace(/[^A-HJ-NP-Z2-9]/g, "")
+                        .slice(0, 4),
+                    );
+                    setCodeError("");
+                  }}
+                  onPaste={pastePaidCode}
+                  placeholder="CODE"
+                  maxLength={4}
+                  autoComplete="off"
+                  required
+                  disabled={codeBusy || attempts >= MAX_ATTEMPTS}
+                />
 
-                <button className="fx-ah-paid-submit" type="submit" disabled={codeBusy || attempts >= MAX_ATTEMPTS}>
+                <button
+                  className="fx-ah-paid-submit"
+                  type="submit"
+                  disabled={codeBusy || attempts >= MAX_ATTEMPTS}
+                >
                   {codeBusy ? "CHECKING…" : "ENTER"}
                 </button>
               </div>
@@ -621,14 +714,11 @@ VIPX
           </div>
 
           <footer className="fx-ah-footer">
-            <span>
-SECURE CHECKS · NO ACCESS WITHOUT SERVER VERIFICATION
-</span>
-            <a href="/privacy">
-PRIVACY
-</a>
+            <span>SECURE CHECKS · NO ACCESS WITHOUT SERVER VERIFICATION</span>
+            <a href="/privacy">PRIVACY</a>
           </footer>
         </section>
+
         <div className="fx-ah-promotions">
           <div className="fx-ah-promotions-head">
             <div>
@@ -636,97 +726,111 @@ PRIVACY
               <h2>Explore memberships</h2>
             </div>
             <div className="fx-ah-promo-arrows">
-              <button type="button" aria-label="Previous membership" onClick={() => movePromotions(-1)}>&#8592;</button>
-              <button type="button" aria-label="Next membership" onClick={() => movePromotions(1)}>&#8594;</button>
+              <button
+                type="button"
+                aria-label="Previous membership"
+                onClick={() => movePromotions(-1)}
+              >
+                &#8592;
+              </button>
+              <button
+                type="button"
+                aria-label="Next membership"
+                onClick={() => movePromotions(1)}
+              >
+                &#8594;
+              </button>
             </div>
           </div>
-          <section ref={promotionsRef} className="fx-ah-memberships" aria-label="Choose an access membership">
-          {PLANS.map((plan) => (
-            <article key={plan.id} className={`fx-ah-tier fx-ah-${plan.id}`}>
-              <span className="fx-ah-tier-numeral" aria-hidden="true">
-                {plan.numeral}
-              </span>
-              {plan.id === "pro" && (
-                <video className="fx-ah-tier-video" src="/assets/FX-Y24V01.mp4" autoPlay loop muted playsInline preload="metadata" aria-hidden="true" />
-              )}
+          <section
+            ref={promotionsRef}
+            className="fx-ah-memberships"
+            aria-label="Choose an access membership"
+          >
+            {PLANS.map((plan) => (
+              <article key={plan.id} className={`fx-ah-tier fx-ah-${plan.id}`}>
+                <span className="fx-ah-tier-numeral" aria-hidden="true">
+                  {plan.numeral}
+                </span>
+                {plan.id === "pro" && (
+                  <img
+                    className="fx-ah-tier-video"
+                    src="/assets/FX-PRO.png"
+                    alt=""
+                    aria-hidden="true"
+                  />
+                )}
                 <div className="fx-ah-tier-image" aria-hidden="true" />
                 <div className="fx-ah-tier-content">
-                <div className="fx-ah-tier-top">
-                <div className="fx-ah-tier-title-block">
-                <h2 className="fx-ah-tier-title">     
-             
-<span
-  className={`fx-ah-letter-art ${
-    plan.id === "basic"
-      ? "fx-ah-letter-art--rose"
-      : plan.id === "pro"
-        ? "fx-ah-letter-art--crown"
-        : "fx-ah-letter-art--vip"
-  }`}
-  style={{
-    display: "inline-block",
-    backgroundImage:
-      plan.id === "basic"
-        ? 'url("/assets/iconBasic.png")'
-        : plan.id === "pro"
-          ? 'url("/assets/iconPro.png")'
-          : 'url("/assets/iconVip.png")',
-    backgroundSize: "cover",
-    backgroundPosition: "center 48%",
-    backgroundRepeat: "no-repeat",
-    backgroundClip: "text",
-    WebkitBackgroundClip: "text",
-    color: "transparent",
-    WebkitTextFillColor: "transparent",
-    textShadow: "none",
-  }}
->
-  {plan.name}
-</span>
-
-                </h2>
-                <button
-                      type="button"
-                      className="fx-ah-prefix-select"
-                      onClick={() => pickPlan(plan.prefix)}
-                      aria-label={`Select ${plan.prefix} for an existing paid code`}
-                      title="Select this code prefix">
-                      {plan.prefix}
-                    </button>
+                  <div className="fx-ah-tier-top">
+                    <div className="fx-ah-tier-title-block">
+                      <h2 className="fx-ah-tier-title">
+                        <span
+                          className={`fx-ah-letter-art ${
+                            plan.id === "basic"
+                              ? "fx-ah-letter-art--rose"
+                              : plan.id === "pro"
+                                ? "fx-ah-letter-art--crown"
+                                : "fx-ah-letter-art--vip"
+                          }`}
+                          style={{
+                            display: "inline-block",
+                            backgroundImage:
+                              plan.id === "basic"
+                                ? 'url("/assets/iconBasic.png")'
+                                : plan.id === "pro"
+                                  ? 'url("/assets/iconPro.png")'
+                                  : 'url("/assets/iconVip.png")',
+                            backgroundSize: "cover",
+                            backgroundPosition: "center 48%",
+                            backgroundRepeat: "no-repeat",
+                            backgroundClip: "text",
+                            WebkitBackgroundClip: "text",
+                            color: "transparent",
+                            WebkitTextFillColor: "transparent",
+                            textShadow: "none",
+                          }}
+                        >
+                          {plan.name}
+                        </span>
+                      </h2>
+                      <button
+                        type="button"
+                        className="fx-ah-prefix-select"
+                        onClick={() => pickPlan(plan.prefix)}
+                        aria-label={`Select ${plan.prefix} for an existing paid code`}
+                        title="Select this code prefix"
+                      >
+                        {plan.prefix}
+                      </button>
+                    </div>
+                    <div className="fx-ah-tier-price">
+                      <strong>✪{plan.stars}</strong>
+                      <span>TELEGRAM STARS</span>
+                    </div>
                   </div>
-                  <div className="fx-ah-tier-price">
-                    <strong>✪{plan.stars}</strong>
-                    <span>
-TELEGRAM STARS
-</span>
+                  <p className="fx-ah-tier-description">{plan.description}</p>
+                  <div className="fx-ah-tier-bottom">
+                    <span className="fx-ah-tier-meta">
+                      {plan.days} DAYS · {plan.session.toUpperCase()}
+                    </span>
+                    <a
+                      className="fx-ah-tier-cta"
+                      href={`https://t.me/User18Fx_bot?start=pay_${plan.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Get ${plan.name} membership through Telegram Stars`}
+                      title="Open Telegram payment"
+                    >
+                      {plan.cta}
+                      <span aria-hidden="true">↗</span>
+                    </a>
                   </div>
                 </div>
-                <p className="fx-ah-tier-description">
-{plan.description}
-</p>
-                <div className="fx-ah-tier-bottom">
-                  <span className="fx-ah-tier-meta">
-                    {plan.days} DAYS · {plan.session.toUpperCase()}
-                  </span>
-                  <a
-                    className="fx-ah-tier-cta"
-                    href={`https://t.me/User18Fx_bot?start=pay_${plan.id}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Get ${plan.name} membership through Telegram Stars`}
-                     title="Open Telegram payment">
-            {plan.cta}
-           <span aria-hidden="true">
-            ↗
-           </span>
-           </a>
-           </div>
-           </div>
-           </article>
+              </article>
             ))}
-           </section>
+          </section>
         </div>
-    
       </div>
     </main>
   );
