@@ -220,17 +220,26 @@ html::-webkit-scrollbar {
 .fx-journey .fx-journey-photo { flex:0 0 100%!important; width:100%!important; height:100%!important; }
 .fx-journey .fx-journey-photo > figure { display:grid; place-items:center; width:100%; height:100%; margin:0; }
 .fx-journey .fx-journey-photo img { width:100%!important; height:100%!important; object-fit:contain!important; object-position:center!important; background:#05070b; }
-/* Rooms: 01 / 02, then 03 over 01, finally landscape 04 over upper right. */
-.fx-journey .fx-room-layers-v12 .pv-rooms-inner { position:relative!important; display:block!important; width:100%!important; height:100%!important; }
-.fx-journey .fx-room-layers-v12 .fx-room-layer { position:absolute; width:50%; height:100%; top:0; overflow:hidden; background:#05070b; }
-.fx-journey .fx-room-layer-1 { left:0; z-index:1; }
-.fx-journey .fx-room-layer-2 { right:0; z-index:1; }
-.fx-journey .fx-room-layer-3 { left:0; z-index:2; }
-.fx-journey .fx-room-layer-4 { right:0; z-index:3; height:auto!important; max-height:55%; aspect-ratio:16/9; }
+/* Match the portrait pair, stacking the later rooms in the same cells. */
+.fx-journey .fx-room-layers-v12 .pv-rooms-inner {
+  position:relative!important;
+  display:grid!important;
+  grid-template: minmax(0,1fr) / repeat(2,minmax(0,1fr));
+  place-items:center;
+  container-type:size;
+  width:100%!important;
+  height:100%!important;
+}
+.fx-journey .fx-room-layers-v12 .fx-room-layer {
+  position:relative;
+  grid-area:1 / 1;
+  overflow:hidden;
+  background:#05070b;
+}
+.fx-journey .fx-room-layers-v12 .fx-room-layer:nth-child(even) { grid-column:2; }
 .fx-journey .fx-room-layers-v12 .pv-room { position:absolute!important; inset:0!important; margin:0!important; width:100%!important; height:100%!important; clip-path:none!important; }
 .fx-journey .fx-room-layers-v12 .pv-room-media { position:absolute!important; inset:0!important; width:100%!important; height:100%!important; }
-.fx-journey .fx-room-layers-v12 .pv-room-video { width:100%!important; height:100%!important; object-fit:contain!important; object-position:center!important; }
-.fx-journey .fx-room-layer-4 .pv-room-video { object-fit:contain!important; }
+.fx-journey .fx-room-layers-v12 .pv-room-video { width:100%!important; height:100%!important; object-fit:cover!important; object-position:center!important; }
 .fx-journey .fx-room-layer-4 .pv-room-tag { bottom:8px!important; }
 .fx-journey .fx-journey-panel--access { overflow:hidden!important; justify-content:center!important; }
 .fx-journey .fx-journey-panel--access > #access { min-height:0!important; height:auto!important; max-height:100%!important; padding:clamp(6px,1.5vh,16px) 0!important; }
@@ -364,6 +373,7 @@ html::-webkit-scrollbar {
   width:100%;
   height:100%;
 }
+.fx-journey .fx-room-layers-v12 .fx-room-layer,
 .fx-photo-duo-pair figure {
   width:min(100%,calc(100svh - var(--fx-journey-header,64px)));
   width:min(100%,100cqh);
