@@ -1467,3 +1467,14 @@
   margin: 0;
   justify-self: end;
 }
+
+/* FX_SPCL_COMPACT */
+.fx-ah-special-form {
+  container: spcl / inline-size;
+}
+@container spcl (min-width: 480px) {
+  .fx-ah-special-form .fx-ah-input-row {
+    grid-template-columns: max-content minmax(0, .6fr) 48px !important;
+    justify-content: start;
+  }
+}
