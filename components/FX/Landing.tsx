@@ -1541,7 +1541,6 @@ export default function Landing() {
         /* FX_PHOTO_DUO_V17 */
         { id: "spaces", hold: .65, content: (
           <section className="fx-photo-duo" aria-label="User Fx portraits">
-            <h2 className="fx-photo-duo-title">User <em>Fx</em></h2>
             <div className="fx-photo-duo-pair">
               <figure><img src={PHOTO_IMAGES[1]} alt="User Fx portrait, seated facing forward" loading="eager" decoding="async" draggable={false} /></figure>
               <figure><img src={PHOTO_IMAGES[2]} alt="User Fx portrait, seated sideways at sunset" loading="eager" decoding="async" draggable={false} /></figure>

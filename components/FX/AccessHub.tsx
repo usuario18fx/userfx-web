@@ -666,7 +666,7 @@ ENTER YOUR 4-CHARACTER CODE
                     {(prefix === "SPCL" || prefix === "VIPX") && <svg viewBox="0 0 36 24" width="15" height="10" fill={prefix === "VIPX" ? "#00FFD0" : "currentColor"} aria-hidden="true"><path d="m18 0 8 12 10-8-4 20H4L0 4l10 8 8-12z" /></svg>}
                   </summary>
                   <div className="fx-code-options">
-                    {(["BSIC", "PRX0", "VIPX", "SPCL"] as const).map(plan => (
+                    {(["BSIC", "PRX0", "VIPX", "SPCL"] as const).filter(plan => plan !== prefix).map(plan => (
                       <button key={plan} type="button" data-plan={plan}
                         disabled={codeBusy || attempts >= MAX_ATTEMPTS}
                         aria-label={plan === "SPCL" ? "SPCL — Telegram Identity" : plan}
