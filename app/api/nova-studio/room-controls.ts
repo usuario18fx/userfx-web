@@ -17,7 +17,7 @@ export const NOVA_ROOM_CONTROLS = `
 
   #screen-studio :is(.mode-hint,.side-label,.network-meta,.recent-orbit,#accountBtn) { display:none!important; }
   #screen-studio .control-rail {
-    top:auto; bottom:12px; left:50%; right:auto;
+    top:auto; bottom:5px; left:50%; right:auto;
     flex-direction:row; gap:4px; padding:5px;
     transform:translateX(-50%);
   }
@@ -86,9 +86,9 @@ export const NOVA_ROOM_CONTROLS = `
   #screen-studio .corner.tr { border-width:2px 2px 0 0; border-top-right-radius:10px; }
   #screen-studio .corner.bl { border-width:0 0 2px 2px; border-bottom-left-radius:10px; }
   #screen-studio .corner.br { border-width:0 2px 2px 0; border-bottom-right-radius:10px; }
-  #screen-studio .camera-bottom-caption { left:20px; bottom:34px; font-size:12px; color:white; text-shadow:0 1px 4px black; }
-  #screen-studio .control-rail { gap:8px; padding:7px; background:#101116e8; }
-  #screen-studio .control-rail .rail-btn { width:54px; height:54px; background-color:#ffffff0b; }
+  #screen-studio .camera-bottom-caption { left:20px; bottom:32px; transform:translateY(50%); font-size:12px; color:white; text-shadow:0 1px 4px black; }
+  #screen-studio .control-rail { gap:8px; padding:4px; background:#101116e8; }
+  #screen-studio .control-rail .rail-btn { width:54px; height:44px; background-color:#ffffff0b; }
   #screen-studio .control-rail .ico { width:26px; height:26px; }
   #screen-studio .nova-panel { gap:14px; }
   #screen-studio .nova-panel .micro { font-size:11px; }
@@ -111,7 +111,7 @@ export const NOVA_ROOM_CONTROLS = `
   #screen-studio .mode-dial .core-kicker, #screen-studio .mode-dial .core-title { font:700 13px system-ui; letter-spacing:.04em; }
   @media(max-width:960px) {
     #screen-studio .control-rail .rail-btn {width:44px;height:44px;}
-    #screen-studio .camera-bottom-caption { bottom:84px; left:50%;transform:translateX(-50%);white-space:nowrap; font-size:11px; }
+    #screen-studio .camera-bottom-caption { bottom:62px; left:50%;transform:translateX(-50%);white-space:nowrap; font-size:11px; }
     #screen-studio .focus-corners { bottom:110px; }
   }
   @media(max-width:700px) and (orientation:portrait), (max-height:540px) {
@@ -125,10 +125,10 @@ export const NOVA_ROOM_CONTROLS = `
     #screen-studio .mode-node .mode-name {font-size:11px;}
   }
   @media(max-height:540px) and (orientation:landscape) {
-    #screen-studio .camera-bottom-caption {bottom:77px;}
-    #screen-studio .control-rail {bottom:6px;}
+    #screen-studio .camera-bottom-caption {bottom:62px;}
+    #screen-studio .control-rail {bottom:5px;}
   }
-  #screen-studio .camera-view { --bar:94px; background:#101115; }
+  #screen-studio .camera-view { --bar:64px; background:#101115; }
   #screen-studio .nova-preview {
     position:absolute; inset:0 0 var(--bar); overflow:hidden;
     border-bottom:1px solid rgba(var(--accent-rgb),.55);
@@ -157,13 +157,13 @@ export const NOVA_ROOM_CONTROLS = `
   #app #screen-studio .nova-panel .nova-tools {grid-template-rows:auto auto minmax(46px,1fr);}
   #screen-studio .nova-tools button:last-child {align-self:end;}
   @media(max-width:960px) {
-    #screen-studio .camera-view { --bar:108px; }
+    #screen-studio .camera-view { --bar:82px; }
   }
   @media(max-width:700px) and (orientation:portrait), (max-height:540px) and (orientation:landscape) {
     #app #screen-studio .nova-panel .nova-tools {grid-template-rows:auto;flex:none;}
   }
   @media(max-height:540px) and (orientation:landscape) {
-    #screen-studio .camera-view { --bar:98px; }
+    #screen-studio .camera-view { --bar:82px; }
   }
 </style>
 <script>
