@@ -76,11 +76,6 @@ export const NOVA_ROOM_CONTROLS = `
     #screen-studio .nova-tools button::after { display:none; }
     #screen-studio .nova-tools button:last-child { grid-column:1/-1; }
   }
-  #screen-studio .camera-state {
-    display:flex; align-items:center; gap:8px; min-height:40px;
-    color:#fafafa; font:600 13px system-ui; letter-spacing:0; cursor:pointer;
-  }
-  #screen-studio .camera-state svg { width:18px; height:18px; color:var(--accent); }
   #screen-studio .focus-corners { inset:70px 5% 94px; }
   #app#app #screen-studio .camera-view .focus-corners .corner {
     width:clamp(42px,6vw,90px); height:clamp(30px,5vh,60px);
@@ -126,12 +121,49 @@ export const NOVA_ROOM_CONTROLS = `
     #app #screen-studio .nova-tools button {justify-content:center;min-height:40px;margin:0;}
     #screen-studio .mode-dial .core-launch { min-height:42px; }
     #screen-studio .camera-top {padding:10px;gap:4px;}
-    #screen-studio .camera-state {padding:6px 10px;}
+
     #screen-studio .mode-node .mode-name {font-size:11px;}
   }
   @media(max-height:540px) and (orientation:landscape) {
     #screen-studio .camera-bottom-caption {bottom:77px;}
     #screen-studio .control-rail {bottom:6px;}
+  }
+  #screen-studio .camera-view { --bar:94px; background:#101115; }
+  #screen-studio .nova-preview {
+    position:absolute; inset:0 0 var(--bar); overflow:hidden;
+    border-bottom:1px solid rgba(var(--accent-rgb),.55);
+  }
+  #screen-studio .focus-corners { bottom:calc(var(--bar) + 14px); }
+  #screen-studio .nova-profile {
+    max-width:95%; border:0; background:transparent; text-align:left;
+    padding:0; color:white; cursor:pointer;
+  }
+  #screen-studio .nova-profile .brand-mark {
+    position:relative; flex:none; width:42px; height:42px; border-radius:50%;
+    overflow:hidden; font:700 18px system-ui;
+  }
+  #screen-studio .nova-profile img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  #screen-studio .nova-profile span:last-child { min-width:0; }
+  #screen-studio .nova-profile :is(strong,small) {
+    display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  #app#app #screen-studio .camera-top button.nova-profile {
+    background:transparent!important; box-shadow:none!important; border:none!important;
+  }
+  #app#app #screen-studio .camera-top .nova-profile .brand-mark { color:#101115!important; display:grid; place-items:center; }
+  #screen-studio .nova-profile strong { color:white; font:700 15px system-ui; }
+  #screen-studio .nova-profile small { font:12px system-ui; color:#ccc; }
+  #screen-studio .nova-panel .nova-tools {margin-top:0; flex:1;}
+  #app #screen-studio .nova-panel .nova-tools {grid-template-rows:auto auto minmax(46px,1fr);}
+  #screen-studio .nova-tools button:last-child {align-self:end;}
+  @media(max-width:960px) {
+    #screen-studio .camera-view { --bar:108px; }
+  }
+  @media(max-width:700px) and (orientation:portrait), (max-height:540px) and (orientation:landscape) {
+    #app #screen-studio .nova-panel .nova-tools {grid-template-rows:auto;flex:none;}
+  }
+  @media(max-height:540px) and (orientation:landscape) {
+    #screen-studio .camera-view { --bar:98px; }
   }
 </style>
 <script>
@@ -156,17 +188,53 @@ export const NOVA_ROOM_CONTROLS = `
   }
   studio.querySelector('.control-rail [data-action="settings"]').remove();
   const icon = name => '<svg aria-hidden="true" class="ico"><use href="#i-'+name+'"></use></svg>';
-  const options = document.createElement('button');
-  options.type = 'button';
-  options.className = 'camera-state';
-  options.innerHTML = icon('gear') + 'Opciones';
-  options.setAttribute('aria-label','Opciones de cámara y efectos');
-  options.onclick = () => {
-    document.getElementById('commandSearch').value = '';
-    currentCategory = 'fxz-video';
-    openCommand();
+  studio.querySelector('.camera-state').remove();
+  const view = studio.querySelector('.camera-view');
+  const preview = document.createElement('div');
+  preview.className = 'nova-preview';
+  preview.append(...view.querySelectorAll('.camera-video,.cam-fallback,.camera-screen,.camera-off-overlay'));
+  view.prepend(preview);
+
+  const profile = document.createElement('button');
+  profile.type = 'button';
+  profile.className = 'studio-id nova-profile';
+  profile.setAttribute('aria-label','Editar mi perfil');
+  profile.innerHTML = '<span class="brand-mark"></span><span><strong></strong><small></small></span>';
+  studio.querySelector('.studio-id').replaceWith(profile);
+  function syncProfile() {
+    let guest = {};
+    try { guest = JSON.parse(localStorage.getItem('nova_guest_profile_v1')) || {}; } catch {}
+    const user = currentUser() || guest;
+    const name = user.name || 'Invitado';
+    profile.querySelector('strong').textContent = name;
+    profile.querySelector('small').textContent = user.handle ? '@' + user.handle.replace(/^@/,'') : 'Mi perfil';
+    const avatar = profile.querySelector('.brand-mark');
+    avatar.textContent = name.trim().charAt(0).toUpperCase();
+    if (user.profile_photo) {
+      const image = new Image();
+      image.alt = '';
+      image.onerror = () => image.remove();
+      image.src = user.profile_photo;
+      avatar.append(image);
+    }
+  }
+  const onboarding = document.getElementById('onboarding');
+  let editing = false;
+  profile.onclick = () => {
+    const edit = document.querySelector('#screen-auth .auth-intro + button');
+    if (!edit) return openAuth();
+    editing = true;
+    edit.click();
   };
-  studio.querySelector('.camera-state').replaceWith(options);
+  new MutationObserver(() => {
+    if (!editing || onboarding.classList.contains('open')) return;
+    editing = false;
+    syncProfile();
+    profile.focus();
+  }).observe(onboarding,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(syncProfile).observe(document.getElementById('accountBtn'),{childList:true});
+  new MutationObserver(syncProfile).observe(studio,{attributes:true,attributeFilter:['class']});
+  syncProfile();
   const modes = {
     live:['camera','En vivo','Emisión pública para tu audiencia.'],
     private:['lock','Privado','Videollamada privada entre dos personas.'],
