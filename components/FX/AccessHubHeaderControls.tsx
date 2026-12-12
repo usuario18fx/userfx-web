@@ -27,7 +27,7 @@ export function AccessHubHeaderControls() {
 export function AccessHubMenu() {
   const { close } = useMenu();
   return <MenuOverlay>
-    <MenuGate embeddedChooser forceOpen onRequestClose={close}>
+    <MenuGate inlineCode embeddedChooser forceOpen onRequestClose={close}>
       <span role="status">ACCESS GRANTED...</span>
     </MenuGate>
   </MenuOverlay>;

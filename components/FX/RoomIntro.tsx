@@ -6,11 +6,6 @@ import { BLOCKS, BLOCK_COUNT, STEPS, STOP_T as STOPS, stepIndex, stepAt, type Bl
 import "./RoomIntro.css";
 const CinematicTour = dynamic(() => import("./CinematicTour"), {
   ssr: false,
-  loading: () => (
-    <div className="fx-room-intro-loading">
-      LOADING USER FX ROOM…
-    </div>
-  ),
 });
 type Action = { title: string; sub: string; arrow: string; run: () => void };
 const BOT_URL = "https://t.me/User18Fx_bot";

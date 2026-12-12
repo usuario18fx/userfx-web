@@ -4,7 +4,9 @@ import { COMMAND_CENTER_LAYOUT } from "./command-center";
 import { MEETING_WAITING_ROOM } from "./meeting-waiting-room";
 import { NOVA_ONBOARDING } from "./onboarding";
 
-const STUDIO_HTML = NOVA_HTML.replace("</body>", () => COMMAND_CENTER_LAYOUT + MEETING_WAITING_ROOM + NOVA_ONBOARDING + "</body>");
+import { NOVA_ROOM_CONTROLS } from "./room-controls";
+
+const STUDIO_HTML = NOVA_HTML.replace("</body>", () => COMMAND_CENTER_LAYOUT + MEETING_WAITING_ROOM + NOVA_ONBOARDING + NOVA_ROOM_CONTROLS + "</body>");
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

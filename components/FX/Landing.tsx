@@ -1419,7 +1419,7 @@ const MenuAccessGate = dynamic(() => import("../PrivateRoom/PR-DirectGate"), {
 function MenuPrivateAccess() {
   const { close } = useMenu();
   return (
-    <MenuAccessGate embeddedChooser forceOpen onRequestClose={close}>
+    <MenuAccessGate inlineCode embeddedChooser forceOpen onRequestClose={close}>
       <span role="status">ACCESS GRANTED...</span>
     </MenuAccessGate>
   );
@@ -1434,25 +1434,7 @@ export default function Landing() {
   const [sceneReady, setSceneReady] = useState(false);
   const [sceneTimedOut, setSceneTimedOut] = useState(false);
   
-  const [introChecked, setIntroChecked] = useState(false);
-
-  useEffect(() => {
-    try {
-      if (sessionStorage.getItem("fx_intro_seen") === "1") {
-        setIntroComplete(true);
-      }
-    } catch {}
-    setIntroChecked(true);
-  }, []);
-
-  const finishIntro = () => {
-    try {
-      sessionStorage.setItem("fx_intro_seen", "1");
-    } catch {}
-    setIntroComplete(true);
-  };
-
-  const showIntro = introChecked && !introComplete;
+  const finishIntro = () => setIntroComplete(true);
 
   const openTelegram = () => setTelegramOpen(true);
   // Paid-code entry uses the actual application route (not the identity modal).
@@ -1540,7 +1522,7 @@ export default function Landing() {
       <style>
 {TELEGRAM_DIALOG_STYLES}
 </style>
-      {showIntro && (
+      {!introComplete && (
       <FxSceneLoader sceneReady={sceneReady || sceneTimedOut} onComplete={finishIntro} />
       )}
       <SmoothScroll />
@@ -1559,7 +1541,6 @@ export default function Landing() {
         /* FX_PHOTO_DUO_V17 */
         { id: "spaces", hold: .65, content: (
           <section className="fx-photo-duo" aria-label="User Fx portraits">
-            <h2 className="fx-photo-duo-title">User <em>Fx</em></h2>
             <div className="fx-photo-duo-pair">
               <figure><img src={PHOTO_IMAGES[1]} alt="User Fx portrait, seated facing forward" loading="eager" decoding="async" draggable={false} /></figure>
               <figure><img src={PHOTO_IMAGES[2]} alt="User Fx portrait, seated sideways at sunset" loading="eager" decoding="async" draggable={false} /></figure>

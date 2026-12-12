@@ -679,20 +679,9 @@ export default function PrivateRoomDirectGate({
       setNotice("");
 
       if (normalizedPrefix === "SPCL") {
-        let rememberedUsername = normalizeTelegramUsername(telegramUsername);
-
+        const rememberedUsername = normalizeTelegramUsername(telegramUsername);
         if (!rememberedUsername) {
-          try {
-            rememberedUsername = normalizeTelegramUsername(
-              localStorage.getItem(USERNAME_STORAGE_KEY) || "",
-            );
-          } catch {
-            rememberedUsername = "";
-          }
-        }
-
-        if (!rememberedUsername) {
-          setError("REMEMBER YOUR TELEGRAM USERNAME BEFORE USING SPCL");
+          setError("ENTER YOUR TELEGRAM USERNAME");
           return;
         }
 
@@ -1034,6 +1023,15 @@ export default function PrivateRoomDirectGate({
   // Both the full-page gate and the landing card use this exact same form and verifier.
   const codeEntry = (
     <form className="pvr-direct-form pvr-direct-secondary-panel" onSubmit={handleSubmit}>
+      {prefix === "SPCL" && (
+        <label className="fx-spcl-user" style={{display:"grid",gap:6,width:"100%",marginBottom:10}}>
+          TELEGRAM USERNAME
+          <input type="text" placeholder="@username" autoComplete="username" autoCapitalize="none"
+            value={telegramUsername} disabled={loading} required spellCheck={false}
+            onChange={event => { setTelegramUsername(event.target.value); setError(""); }}
+            style={{width:"100%",minWidth:0,height:44,fontSize:16,padding:"0 12px",color:"white",background:"#040a12",border:"1px solid #428996",borderRadius:6}} />
+        </label>
+      )}
       <div className="pvr-direct-code-line">
         <div
           className={`pvr-direct-inputs ${prefix === "SPCL" || suffix.length > 0 ? "is-on" : "is-off"}`}

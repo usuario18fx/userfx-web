@@ -1,24 +1,27 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useState, type CSSProperties, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import "./RobotGuide.css";
 
 type Props = {
   inputRef: RefObject<HTMLInputElement | null>;
   value: string;
   size?: number;
+  jumpFrom?: { x: number; y: number };
 };
 
-export default function RobotGuide({ inputRef, value, size = 24 }: Props) {
+export default function RobotGuide({ inputRef, value, size = 24, jumpFrom }: Props) {
   const gradientId = useId();
   const gapAfterUsername = 16;
-  const [offset, setOffset] = useState(gapAfterUsername);
+  const [offset, setOffset] = useState<number | null>(null);
+  const robotRef = useRef<HTMLSpanElement>(null);
+  const playedJump = useRef<typeof jumpFrom>(undefined);
 
   const [departing, setDeparting] = useState(false);
 
   useEffect(() => {
     setDeparting(false);
-    const timer = window.setTimeout(() => setDeparting(true), 4000);
+    const timer = window.setTimeout(() => setDeparting(true), 2000);
     return () => window.clearTimeout(timer);
   }, [value]);
 
@@ -38,7 +41,7 @@ export default function RobotGuide({ inputRef, value, size = 24 }: Props) {
       const end = input.clientWidth - size - 8;
       const letterSpacing = parseFloat(style.letterSpacing) || 0;
       const textWidth = context.measureText(text).width + text.length * letterSpacing;
-      setOffset(Math.max(0, Math.min(end, start + textWidth - input.scrollLeft + gapAfterUsername)));
+      setOffset(Math.max(0, jumpFrom ? end : Math.min(end, start + textWidth - input.scrollLeft + gapAfterUsername)));
     }
 
     const observer = new ResizeObserver(measure);
@@ -52,11 +55,34 @@ export default function RobotGuide({ inputRef, value, size = 24 }: Props) {
       input.removeEventListener("scroll", measure);
       document.fonts?.removeEventListener("loadingdone", measure);
     };
-  }, [inputRef, value, size]);
+  }, [inputRef, value, size, jumpFrom]);
+
+  useLayoutEffect(() => {
+    const robot = robotRef.current;
+    if (!robot || offset === null || !jumpFrom || playedJump.current === jumpFrom) return;
+    playedJump.current = jumpFrom;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const destination = robot.getBoundingClientRect();
+    const x = jumpFrom.x - destination.left;
+    const y = jumpFrom.y - destination.top;
+    // fxSoftLanding
+    const frames = Array.from({ length: 49 }, (_, i) => {
+      const t = i / 48;
+      const u = Math.min(1, t / .86);
+      const drift = u * u * (3 - 2 * u);
+      const fall = u * u * u * (10 - 15 * u + 6 * u * u);
+      const lift = 10 * Math.sin(Math.PI * u) ** 2;
+      const settle = t > .86 ? 1.6 * Math.sin(Math.PI * (t - .86) / .14) ** 2 : 0;
+      const dx = x * (1 - drift) + 5 * Math.sin(Math.PI * drift);
+      const dy = y * (1 - fall) - lift - settle;
+      return { transform: "translate(" + dx + "px," + dy + "px) rotate(" + (3 * Math.sin(Math.PI * drift)) + "deg)" };
+    });
+    robot.animate(frames, { duration: 690, easing: "linear" });
+  }, [jumpFrom, offset]);
 
   return (
-    <span className="rbg-robot" data-fx-robot-guide="" data-departing={departing} aria-hidden="true"
-      style={{ "--rbg-size": `${size}px`, "--rbg-x": `${offset}px` } as CSSProperties}>
+    <span ref={robotRef} className="rbg-robot" data-fx-robot-guide="" data-spcl={!!jumpFrom} data-departing={departing} aria-hidden="true"
+      style={{ "--rbg-size": `${size}px`, "--rbg-x": `${offset ?? gapAfterUsername}px` } as CSSProperties}>
       <svg viewBox="0 0 48 48" className="rbg-svg">
         <defs>
           <linearGradient id={gradientId} x1="0%" y1="0%" x2="82%" y2="100%">
