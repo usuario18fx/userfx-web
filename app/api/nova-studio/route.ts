@@ -1,3 +1,4 @@
+import { ONLINE_ROOMS } from "./online-rooms";
 import { NextRequest } from "next/server";
 import { NOVA_HTML } from "./nova-html";
 import { COMMAND_CENTER_LAYOUT } from "./command-center";
@@ -6,7 +7,7 @@ import { NOVA_ONBOARDING } from "./onboarding";
 
 import { NOVA_ROOM_CONTROLS } from "./room-controls";
 
-const STUDIO_HTML = NOVA_HTML.replace("</body>", () => COMMAND_CENTER_LAYOUT + MEETING_WAITING_ROOM + NOVA_ONBOARDING + NOVA_ROOM_CONTROLS + "</body>");
+const STUDIO_HTML = NOVA_HTML.replace("</body>", () => COMMAND_CENTER_LAYOUT + MEETING_WAITING_ROOM + NOVA_ONBOARDING + NOVA_ROOM_CONTROLS + ONLINE_ROOMS + "</body>");
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
