@@ -233,6 +233,14 @@ function AccessHubContent() {
     setSuffix(match[2]);
     setCodeError("");
   }
+  function jumpToCode() {
+    if (robotAtSpecialCode) return;
+    const robot = usernameRef.current?.parentElement?.querySelector("[data-fx-robot-guide]");
+    const position = robot?.getBoundingClientRect();
+    setRobotJumpFrom(position ? { x: position.left, y: position.top } : undefined);
+    setRobotAtSpecialCode(true);
+  }
+
   async function submitTelegram(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (identityBusy) return;
@@ -242,8 +250,10 @@ function AccessHubContent() {
       setIdentityOk(false);
       return;
     }
+    jumpToCode();
+    setIdentityOk(false);
     setIdentityBusy(true);
-    setIdentityMessage("");
+    setIdentityMessage("CHECKING TELEGRAM USERNAME…");
     try {
       const response = await fetch(
         `/api/telegram-eligibility?username=${encodeURIComponent("@" + clean)}`,
@@ -260,10 +270,6 @@ function AccessHubContent() {
         throw new Error(result.error || "USERNAME IS NOT ACTIVE IN TELEGRAMFX");
       const returned = String(result.username || "@" + clean).replace(/^@+/, "");
       const verified = USERNAME_PATTERN.test(returned) ? returned : clean;
-      const robot = usernameRef.current?.parentElement?.querySelector("[data-fx-robot-guide]");
-      const position = robot?.getBoundingClientRect();
-      setRobotJumpFrom(position ? { x: position.left, y: position.top } : undefined);
-      setRobotAtSpecialCode(true);
       setUsername(verified);
       setIdentityOk(true);
       setIdentityMessage("USERNAME CHECKED · AN SPCL CODE IS REQUIRED TO SIGN IN");
@@ -274,6 +280,8 @@ function AccessHubContent() {
       }
     } catch (error) {
       setIdentityOk(false);
+      setRobotAtSpecialCode(false);
+      setRobotJumpFrom(undefined);
       setIdentityMessage(getErrorMessage(error, "TELEGRAM VERIFICATION UNAVAILABLE"));
     } finally {
       setIdentityBusy(false);
@@ -418,8 +426,8 @@ USER FX
             @
             </span>
                 <div className="rbg-field">
-                  <input ref={usernameRef} id="fx-ah-username" type="text" onFocus={() => { setRobotJumpFrom(undefined); setRobotAtSpecialCode(false); }} value={username} onChange={(event) => { setUsername(event.target.value.replace(/^@+/, "")); setIdentityOk(false); setIdentityMessage(""); }} placeholder="username" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={32} required />
-                  {(!identityOk || !robotAtSpecialCode) && <RobotGuide inputRef={usernameRef} value={username} size={32} />}
+                  <input ref={usernameRef} id="fx-ah-username" disabled={identityBusy} type="text" onFocus={() => { setRobotJumpFrom(undefined); setRobotAtSpecialCode(false); }} value={username} onChange={(event) => { setUsername(event.target.value.replace(/^@+/, "")); setIdentityOk(false); setIdentityMessage(""); }} placeholder="username" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={32} required />
+                  {!robotAtSpecialCode && <RobotGuide inputRef={usernameRef} value={username} size={32} />}
                 </div>
                 <button type="submit" disabled={identityBusy}>
                   {identityBusy ? "CHECKING…" : "VERIFY USER"}
@@ -433,7 +441,7 @@ USER FX
               </p>
             )}
 
-            {identityOk && (
+            {(identityBusy || identityOk) && (
               <form className="fx-ah-special-form" onSubmit={submitSpecial}>
                 <label htmlFor="fx-ah-special">
 COMPLETE SIGN-IN WITH YOUR SPCL CODE
@@ -443,10 +451,10 @@ COMPLETE SIGN-IN WITH YOUR SPCL CODE
 SPCL —
 </span>
                   <div className="rbg-field">
-                    <input ref={specialInputRef} id="fx-ah-special" onFocus={() => setRobotAtSpecialCode(true)} value={specialSuffix} onChange={(event) => { setSpecialSuffix( event.target.value .toUpperCase() .replace(/[^A-HJ-NP-Z2-9]/g, "") .slice(0, 4), ); setSpecialMessage(""); }} placeholder="4 CHARACTERS" maxLength={4} autoComplete="off" />
+                    <input ref={specialInputRef} id="fx-ah-special" onFocus={jumpToCode} onClick={jumpToCode} disabled={!identityOk} value={specialSuffix} onChange={(event) => { setSpecialSuffix( event.target.value .toUpperCase() .replace(/[^A-HJ-NP-Z2-9]/g, "") .slice(0, 4), ); setSpecialMessage(""); }} placeholder="4 CHARACTERS" maxLength={4} autoComplete="off" />
                     {robotAtSpecialCode && <RobotGuide inputRef={specialInputRef} value={specialSuffix} size={32} jumpFrom={robotJumpFrom} />}
                   </div>
-                  <button type="submit" disabled={specialBusy}>
+                  <button type="submit" disabled={!identityOk || identityBusy || specialBusy}>
                     {specialBusy ? "CHECKING…" : "SIGN IN"}
                   </button>
                 </div>

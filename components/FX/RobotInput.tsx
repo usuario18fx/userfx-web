@@ -41,7 +41,7 @@ export default function RobotGuide({ inputRef, value, size = 24, jumpFrom }: Pro
       const end = input.clientWidth - size - 8;
       const letterSpacing = parseFloat(style.letterSpacing) || 0;
       const textWidth = context.measureText(text).width + text.length * letterSpacing;
-      setOffset(Math.max(0, Math.min(end, start + textWidth - input.scrollLeft + gapAfterUsername)));
+      setOffset(Math.max(0, jumpFrom && !value ? end : Math.min(end, start + textWidth - input.scrollLeft + gapAfterUsername)));
     }
 
     const observer = new ResizeObserver(measure);
@@ -55,7 +55,7 @@ export default function RobotGuide({ inputRef, value, size = 24, jumpFrom }: Pro
       input.removeEventListener("scroll", measure);
       document.fonts?.removeEventListener("loadingdone", measure);
     };
-  }, [inputRef, value, size]);
+  }, [inputRef, value, size, jumpFrom]);
 
   useLayoutEffect(() => {
     const robot = robotRef.current;
@@ -65,11 +65,15 @@ export default function RobotGuide({ inputRef, value, size = 24, jumpFrom }: Pro
     const destination = robot.getBoundingClientRect();
     const x = jumpFrom.x - destination.left;
     const y = jumpFrom.y - destination.top;
+    const arc = Math.min(36, Math.max(0, window.innerWidth - destination.right - Math.max(x, 0) - 4));
     robot.animate([
       { transform: `translate(${x}px, ${y}px)` },
-      { transform: `translate(${x * .55}px, ${y * .55 - 22}px)`, offset: .42 },
+      { transform: `translate(${x + arc * .6}px, ${y - 18}px) rotate(12deg)`, offset: .22 },
+      { transform: `translate(${Math.max(x, 0) + arc}px, ${y * .5}px) rotate(18deg)`, offset: .56 },
+      { transform: "translate(0, 0)", offset: .88 },
+      { transform: "translateY(-5px)", offset: .94 },
       { transform: "translate(0, 0)" },
-    ], { duration: 540, easing: "cubic-bezier(.22,.65,.35,1)" });
+    ], { duration: 510, easing: "ease-in-out" });
   }, [jumpFrom, offset]);
 
   return (
