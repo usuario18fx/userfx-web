@@ -607,45 +607,24 @@ ENTER YOUR 4-CHARACTER CODE
 
               <div className="fx-ah-input-row fx-ah-paid-inputs">
                 {/* FX_PREFIX_ART_START */}
-                <div className="fx-paid-prefix-art">
-                  <style>{`
-                    .fx-paid-prefix-art { position:relative; flex:none; min-width:0; }
-                    .fx-paid-prefix-art select { display:block; }
-                    .fx-paid-prefix-art option { color:#f2fdff; background:#070e15; }
-                    .fx-paid-prefix-label { display:none; }
-                    @supports (background-clip:text) or (-webkit-background-clip:text) {
-                      @media (forced-colors:none) {
-                        .fx-ah-paid-form .fx-paid-prefix-art select {
-                          color:transparent;
-                          appearance:none;
-                          background-image:linear-gradient(45deg,transparent 50%,white 50%),linear-gradient(135deg,white 50%,transparent 50%);
-                          background-position:calc(100% - 15px) center,calc(100% - 10px) center;
-                          background-size:5px 5px;
-                          background-repeat:no-repeat;
-                        }
-                        .fx-paid-prefix-label {
-                          position:absolute;
-                          inset:0 26px 0 6px;
-                          display:grid;
-                          place-items:center;
-                          pointer-events:none;
-                        }
-                        .fx-paid-prefix-label b {
-                          font-size:clamp(18px,2vw,23px);
-                          font-weight:900;
-                          line-height:1.15;
-                          background-color:#e3edf2;
-                          background-position:center 48%;
-                          background-size:cover;
-                          background-clip:text;
-                          -webkit-background-clip:text;
-                          color:transparent;
-                          filter:brightness(1.3);
-                        }
-                      }
-                    }
-                  `}</style>
-                  <select value={prefix} aria-label="Membership prefix"
+                <style>{`
+                  .fx-paid-prefix-photo option {
+                    background: #070e15;
+                    color: #fff;
+                    text-shadow: none;
+                  }
+                `}</style>
+                <select className="fx-paid-prefix-photo" value={prefix} aria-label="Membership prefix"
+                    style={{
+                      backgroundImage: `linear-gradient(#0006, #0009), url('/assets/${prefix === "BSIC" ? "iconBasic" : prefix === "PRX0" ? "iconPro" : "iconVip"}.png')`,
+                      backgroundPosition: "center 48%",
+                      backgroundSize: "cover",
+                      backgroundRepeat: "no-repeat",
+                      color: "#fff",
+                      fontWeight: 800,
+                      textShadow: "0 1px 4px #000",
+                      colorScheme: "dark",
+                    }}
                     disabled={codeBusy || attempts >= MAX_ATTEMPTS}
                     onChange={(event) => {
                       setPrefix(event.target.value as PaidPrefix);
@@ -656,18 +635,6 @@ ENTER YOUR 4-CHARACTER CODE
                     <option value="PRX0">PRX0</option>
                     <option value="VIPX">VIPX</option>
                   </select>
-                  <span className="fx-paid-prefix-label" aria-hidden="true">
-                    <b style={{
-                      backgroundImage: prefix === "BSIC"
-                        ? "url('/assets/iconBasic.png')"
-                        : prefix === "PRX0"
-                          ? "url('/assets/iconPro.png')"
-                          : "url('/assets/iconVip.png')",
-                    }}>
-                      {prefix}
-                    </b>
-                  </span>
-                </div>
                 {/* FX_PREFIX_ART_END */}
 
                 <span className="fx-ah-code-separator" aria-hidden="true">
