@@ -3,8 +3,8 @@
 import {useEffect,useRef} from "react";
 import "./AccessHubVideo.css";
 
-export default function AccessHubVideo(){
-  const ref=useRef<HTMLVideoElement>(null);
+export default function AccessHubBackground(){
+  const ref=useRef<HTMLDivElement>(null);
 
   useEffect(()=>{
     const v=ref.current;
@@ -25,7 +25,25 @@ export default function AccessHubVideo(){
     return ()=>observer.disconnect();
   },[]);
 
-  return <video ref={ref} className="fx-access-video-bg"
-    src="/assets/my-room/videoGif.mp4"
-    autoPlay muted loop playsInline aria-hidden="true"/>;
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      className="fx-access-image-bg"
+      style={{
+        position: "absolute",
+        inset: "0 auto auto 0",
+        width: "100%",
+        height: "100%",
+        backgroundImage: "url('/assets/my-room/crownCyan.png')",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+        opacity: 0.32,
+        borderRadius: "inherit",
+        pointerEvents: "none",
+        zIndex: -1,
+      }}
+    />
+  );
 }
