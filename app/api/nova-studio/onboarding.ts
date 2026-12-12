@@ -106,6 +106,12 @@ export const NOVA_ONBOARDING = `
 <script>
 (function () {
   const root = document.getElementById('onboarding');
+  const onboardingVersionKey = 'nova_onboard_v2';
+  const finishBase = finishOnboarding;
+  finishOnboarding = function () {
+    try { localStorage.setItem(onboardingVersionKey, '1'); } catch {}
+    return finishBase.apply(this, arguments);
+  };
   const old = Array.from(root.querySelectorAll('.ob-step'));
   if (old.length !== 5) return;
   const steps = [old[1], old[3], old[2], old[4]];
@@ -195,6 +201,15 @@ export const NOVA_ONBOARDING = `
   edit.type = 'button';
   edit.className = 'btn-sm';
   document.querySelector('#screen-auth .auth-intro').after(edit);
+  const review = document.createElement('button');
+  review.type = 'button';
+  review.className = 'btn-sm';
+  edit.after(review);
+  review.onclick = () => {
+    editingProfile = false;
+    draft = null;
+    openOnboarding();
+  };
   edit.onclick = () => {
     editingProfile = true;
     draft = null;
@@ -372,7 +387,7 @@ export const NOVA_ONBOARDING = `
         const added = Array.from(albumInput.files);
         albumInput.value = '';
         const combined = [...target.files, ...added];
-        if (added.some(file => !/^(image|video)\//.test(file.type))) {
+        if (added.some(file => !file.type.startsWith('image/') && !file.type.startsWith('video/'))) {
           profileStatus.textContent = t('Selecciona solo fotos o videos.', 'Select photos or videos only.');
         } else if (combined.filter(file => file.type.startsWith('image/')).length > 10 ||
                    combined.filter(file => file.type.startsWith('video/')).length > 3) {
@@ -443,6 +458,7 @@ export const NOVA_ONBOARDING = `
     next.title = next.getAttribute('aria-label');
     skip.textContent = editingProfile ? t('Cancelar', 'Cancel') : t('Saltar a Room 1x1', 'Skip to Room 1x1');
     edit.textContent = t('Editar perfil', 'Edit profile');
+    review.textContent = t('Ver guía inicial', 'View setup guide');
   }
 
   fxApplyObLang = drawCopy;
@@ -516,6 +532,15 @@ export const NOVA_ONBOARDING = `
   };
   obIndex = Math.min(obIndex, 3);
   renderOnboarding();
+  try {
+    const completedOldGuide = localStorage.getItem(NOVA_ONBOARD) === '1';
+    const completedNewGuide = localStorage.getItem(onboardingVersionKey) === '1';
+    if (completedOldGuide && !completedNewGuide && !location.hash &&
+        document.getElementById('screen-studio').classList.contains('active')) {
+      openOnboarding();
+    }
+  } catch {}
+
 })();
 </script>
 `;
