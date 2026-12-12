@@ -1419,7 +1419,7 @@ const MenuAccessGate = dynamic(() => import("../PrivateRoom/PR-DirectGate"), {
 function MenuPrivateAccess() {
   const { close } = useMenu();
   return (
-    <MenuAccessGate embeddedChooser forceOpen onRequestClose={close}>
+    <MenuAccessGate inlineCode embeddedChooser forceOpen onRequestClose={close}>
       <span role="status">ACCESS GRANTED...</span>
     </MenuAccessGate>
   );
