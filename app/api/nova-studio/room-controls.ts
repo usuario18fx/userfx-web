@@ -86,7 +86,6 @@ export const NOVA_ROOM_CONTROLS = `
   #screen-studio .corner.tr { border-width:2px 2px 0 0; border-top-right-radius:10px; }
   #screen-studio .corner.bl { border-width:0 0 2px 2px; border-bottom-left-radius:10px; }
   #screen-studio .corner.br { border-width:0 2px 2px 0; border-bottom-right-radius:10px; }
-  #screen-studio .camera-bottom-caption { left:20px; bottom:32px; transform:translateY(50%); font-size:12px; color:white; text-shadow:0 1px 4px black; }
   #screen-studio .control-rail { gap:8px; padding:4px; background:#101116e8; }
   #screen-studio .control-rail .rail-btn { width:54px; height:44px; background-color:#ffffff0b; }
   #screen-studio .control-rail .ico { width:26px; height:26px; }
@@ -111,7 +110,6 @@ export const NOVA_ROOM_CONTROLS = `
   #screen-studio .mode-dial .core-kicker, #screen-studio .mode-dial .core-title { font:700 13px system-ui; letter-spacing:.04em; }
   @media(max-width:960px) {
     #screen-studio .control-rail .rail-btn {width:44px;height:44px;}
-    #screen-studio .camera-bottom-caption { bottom:62px; left:50%;transform:translateX(-50%);white-space:nowrap; font-size:11px; }
     #screen-studio .focus-corners { bottom:110px; }
   }
   @media(max-width:700px) and (orientation:portrait), (max-height:540px) {
@@ -125,7 +123,6 @@ export const NOVA_ROOM_CONTROLS = `
     #screen-studio .mode-node .mode-name {font-size:11px;}
   }
   @media(max-height:540px) and (orientation:landscape) {
-    #screen-studio .camera-bottom-caption {bottom:62px;}
     #screen-studio .control-rail {bottom:5px;}
   }
   #screen-studio .camera-view { --bar:64px; background:#101115; }
@@ -156,14 +153,20 @@ export const NOVA_ROOM_CONTROLS = `
   #screen-studio .nova-panel .nova-tools {margin-top:0; flex:1;}
   #app #screen-studio .nova-panel .nova-tools {grid-template-rows:auto auto minmax(46px,1fr);}
   #screen-studio .nova-tools button:last-child {align-self:end;}
-  @media(max-width:960px) {
-    #screen-studio .camera-view { --bar:82px; }
-  }
   @media(max-width:700px) and (orientation:portrait), (max-height:540px) and (orientation:landscape) {
     #app #screen-studio .nova-panel .nova-tools {grid-template-rows:auto;flex:none;}
   }
-  @media(max-height:540px) and (orientation:landscape) {
-    #screen-studio .camera-view { --bar:82px; }
+  #screen-studio .camera-top { justify-content:flex-start; gap:14px; }
+  #screen-studio .nova-profile { min-width:0; max-width:50%; }
+  #screen-studio .camera-top .camera-bottom-caption {
+    position:static; transform:none; display:flex; flex:none; color:#ededf1;
+    font:500 12px/1.3 system-ui; padding:6px 10px;
+    background:#090b10ad; border-radius:18px; border:1px solid #ffffff20;
+  }
+  @media(max-width:650px) {
+    #screen-studio .camera-top {gap:6px;}
+    #screen-studio .camera-top .camera-bottom-caption {font-size:10px;max-width:48%;padding:5px 7px;}
+    #screen-studio .camera-bottom-caption .dot {flex:none;}
   }
 </style>
 <script>
@@ -201,6 +204,9 @@ export const NOVA_ROOM_CONTROLS = `
   profile.setAttribute('aria-label','Editar mi perfil');
   profile.innerHTML = '<span class="brand-mark"></span><span><strong></strong><small></small></span>';
   studio.querySelector('.studio-id').replaceWith(profile);
+  const status = studio.querySelector('.camera-bottom-caption');
+  profile.after(status);
+  status.setAttribute('role','status');
   function syncProfile() {
     let guest = {};
     try { guest = JSON.parse(localStorage.getItem('nova_guest_profile_v1')) || {}; } catch {}
