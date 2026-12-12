@@ -100,7 +100,8 @@ function AccessHubContent() {
   const [specialSuffix, setSpecialSuffix] = useState("");
   const [specialBusy, setSpecialBusy] = useState(false);
   const [specialMessage, setSpecialMessage] = useState("");
-  const [prefix, setPrefix] = useState<PaidPrefix>("BSIC");
+  const [prefix, setPrefix] = useState<PaidPrefix | "SPCL">("BSIC");
+  const [fxInlineUser, setFxInlineUser] = useState<string | null>(null);
   const [suffix, setSuffix] = useState("");
   const [codeBusy, setCodeBusy] = useState(false);
   const [codeError, setCodeError] = useState("");
@@ -226,7 +227,7 @@ function AccessHubContent() {
   };
   function pastePaidCode(event: ClipboardEvent<HTMLInputElement>) {
     const pasted = event.clipboardData.getData("text").trim().toUpperCase().replace(/\s+/g, "");
-    const match = pasted.match(/^(BSIC|PRX0|VIPX)-?([A-HJ-NP-Z2-9]{4})$/);
+    const match = pasted.match(/^(BSIC|PRX0|VIPX|SPCL)-?([A-HJ-NP-Z2-9]{4})$/);
     if (!match) return;
     event.preventDefault();
     setPrefix(match[1] as PaidPrefix);
@@ -336,6 +337,29 @@ function AccessHubContent() {
     setCodeBusy(true);
     setCodeError("");
     try {
+      if (prefix === "SPCL") {
+        const clean = (fxInlineUser ?? username).trim().replace(/^@+/, "");
+        if (!USERNAME_PATTERN.test(clean)) {
+          setCodeError("ENTER YOUR TELEGRAM USERNAME");
+          return;
+        }
+        const code = "SPCL-" + part;
+        const auth = await fetch("/api/identity", {
+          method: "POST", credentials: "same-origin", cache: "no-store",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: "@" + clean, code }),
+        });
+        const result = await auth.json().catch(() => ({}));
+        if (!auth.ok || result.verified !== true) throw new Error(result.error || "SPCL VERIFICATION FAILED");
+        const session = await fetch("/api/access-session", {
+          method: "POST", credentials: "same-origin", cache: "no-store",
+          headers: { Accept: "application/json" },
+        });
+        const data = await session.json().catch(() => ({}));
+        if (!session.ok || data.authenticated !== true) throw new Error(data.error || "SESSION NOT CONFIRMED");
+        openRoom(code, "vip");
+        return;
+      }
       const res = await fetch("/api/verify", {
         method: "POST",
         credentials: "same-origin",
@@ -592,15 +616,24 @@ PAYMENT CONFIRMED · YOUR PRIVATE ACCESS CODE IS READY.
               </span>
               <div>
                 <strong>
-PAID ACCESS CODE
+{prefix === "SPCL" ? "SPECIAL ACCESS" : "PAID ACCESS CODE"}
 </strong>
                 <small>
-YOUR CODE FROM A TELEGRAM STARS PAYMENT
+{prefix === "SPCL" ? "TELEGRAM IDENTITY · SPCL" : "YOUR CODE FROM A TELEGRAM STARS PAYMENT"}
 </small>
               </div>
             </div>
 
             <form className="fx-ah-paid-form" onSubmit={submitPaidCode}>
+              {prefix === "SPCL" && (
+                <label style={{display:"grid", gap:6}}>
+                  TELEGRAM USERNAME
+                  <input type="text" autoComplete="username" autoCapitalize="none" spellCheck={false}
+                    placeholder="@username" value={fxInlineUser ?? username} disabled={codeBusy}
+                    onChange={event => { setFxInlineUser(event.target.value.replace(/^@+/, "")); setCodeError(""); }}
+                    style={{width:"100%",minWidth:0,height:44,padding:"0 12px",fontSize:16,color:"white",background:"#040a12",border:"1px solid #428996",borderRadius:6}} required />
+                </label>
+              )}
               <label htmlFor="fx-ah-paid-code">
 ENTER YOUR 4-CHARACTER CODE
 </label>
@@ -630,22 +663,17 @@ ENTER YOUR 4-CHARACTER CODE
                   }}>
                   <summary aria-label={`Access code: ${prefix}`} data-plan={prefix}>
                     {prefix}
+                    {prefix === "SPCL" && <svg viewBox="0 0 36 24" width="15" height="10" fill="currentColor" aria-hidden="true"><path d="m18 0 8 12 10-8-4 20H4L0 4l10 8 8-12z" /></svg>}
                   </summary>
                   <div className="fx-code-options">
                     {(["BSIC", "PRX0", "VIPX", "SPCL"] as const).map(plan => (
                       <button key={plan} type="button" data-plan={plan}
-                        disabled={plan === "SPCL" ? identityBusy : codeBusy || attempts >= MAX_ATTEMPTS}
+                        disabled={codeBusy || attempts >= MAX_ATTEMPTS}
                         aria-label={plan === "SPCL" ? "SPCL — Telegram Identity" : plan}
                         onMouseDown={event => event.preventDefault()}
                         onClick={(event) => {
                           const box = event.currentTarget.closest("details");
                           if (box) box.open = false;
-                          if (plan === "SPCL") {
-                            const field = document.getElementById("fx-ah-special") || usernameRef.current;
-                            field?.focus({ preventScroll: true });
-                            field?.scrollIntoView({ block: "center" });
-                            return;
-                          }
                           if (plan !== prefix) {
                             setPrefix(plan);
                             setSuffix("");

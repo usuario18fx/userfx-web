@@ -384,3 +384,26 @@ html::-webkit-scrollbar {
   .fx-photo-duo-pair { margin-top:24px; }
 }
 /* END FX_PHOTO_DUO_V17 */
+
+/* FX_DUO_ROWS */
+.fx-journey .fx-photo-duo {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:clamp(12px,3svh,32px);
+  padding:3svh 0;
+  box-sizing:border-box;
+  container-type:size;
+}
+.fx-photo-duo .fx-photo-duo-title {
+  position:static;
+  flex:none;
+  font-size:min(17vw,16svh);
+  font-size:min(17vw,18cqh);
+  line-height:1.1;
+}
+.fx-photo-duo .fx-photo-duo-pair { margin:0; flex:none; }
+.fx-photo-duo .fx-photo-duo-pair figure {
+  width:min(43%,48svh,510px);
+  width:min(43%,54cqh,510px);
+}
