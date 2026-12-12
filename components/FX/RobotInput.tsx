@@ -1,18 +1,21 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useState, type CSSProperties, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import "./RobotGuide.css";
 
 type Props = {
   inputRef: RefObject<HTMLInputElement | null>;
   value: string;
   size?: number;
+  jumpFrom?: { x: number; y: number };
 };
 
-export default function RobotGuide({ inputRef, value, size = 24 }: Props) {
+export default function RobotGuide({ inputRef, value, size = 24, jumpFrom }: Props) {
   const gradientId = useId();
   const gapAfterUsername = 16;
-  const [offset, setOffset] = useState(gapAfterUsername);
+  const [offset, setOffset] = useState<number | null>(null);
+  const robotRef = useRef<HTMLSpanElement>(null);
+  const playedJump = useRef<typeof jumpFrom>(undefined);
 
   const [departing, setDeparting] = useState(false);
 
@@ -54,9 +57,24 @@ export default function RobotGuide({ inputRef, value, size = 24 }: Props) {
     };
   }, [inputRef, value, size]);
 
+  useLayoutEffect(() => {
+    const robot = robotRef.current;
+    if (!robot || offset === null || !jumpFrom || playedJump.current === jumpFrom) return;
+    playedJump.current = jumpFrom;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const destination = robot.getBoundingClientRect();
+    const x = jumpFrom.x - destination.left;
+    const y = jumpFrom.y - destination.top;
+    robot.animate([
+      { transform: `translate(${x}px, ${y}px)` },
+      { transform: `translate(${x * .55}px, ${y * .55 - 22}px)`, offset: .42 },
+      { transform: "translate(0, 0)" },
+    ], { duration: 540, easing: "cubic-bezier(.22,.65,.35,1)" });
+  }, [jumpFrom, offset]);
+
   return (
-    <span className="rbg-robot" data-fx-robot-guide="" data-departing={departing} aria-hidden="true"
-      style={{ "--rbg-size": `${size}px`, "--rbg-x": `${offset}px` } as CSSProperties}>
+    <span ref={robotRef} className="rbg-robot" data-fx-robot-guide="" data-departing={departing} aria-hidden="true"
+      style={{ "--rbg-size": `${size}px`, "--rbg-x": `${offset ?? gapAfterUsername}px` } as CSSProperties}>
       <svg viewBox="0 0 48 48" className="rbg-svg">
         <defs>
           <linearGradient id={gradientId} x1="0%" y1="0%" x2="82%" y2="100%">

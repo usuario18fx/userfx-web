@@ -92,6 +92,7 @@ function AccessHubContent() {
   const usernameRef = useRef<HTMLInputElement>(null);
   const specialInputRef = useRef<HTMLInputElement>(null);
   const [robotAtSpecialCode, setRobotAtSpecialCode] = useState(false);
+  const [robotJumpFrom, setRobotJumpFrom] = useState<{ x: number; y: number }>();
   const [username, setUsername] = useState("");
   const [identityOk, setIdentityOk] = useState(false);
   const [identityBusy, setIdentityBusy] = useState(false);
@@ -259,6 +260,10 @@ function AccessHubContent() {
         throw new Error(result.error || "USERNAME IS NOT ACTIVE IN TELEGRAMFX");
       const returned = String(result.username || "@" + clean).replace(/^@+/, "");
       const verified = USERNAME_PATTERN.test(returned) ? returned : clean;
+      const robot = usernameRef.current?.parentElement?.querySelector("[data-fx-robot-guide]");
+      const position = robot?.getBoundingClientRect();
+      setRobotJumpFrom(position ? { x: position.left, y: position.top } : undefined);
+      setRobotAtSpecialCode(true);
       setUsername(verified);
       setIdentityOk(true);
       setIdentityMessage("USERNAME CHECKED · AN SPCL CODE IS REQUIRED TO SIGN IN");
@@ -413,7 +418,7 @@ USER FX
             @
             </span>
                 <div className="rbg-field">
-                  <input ref={usernameRef} id="fx-ah-username" type="text" onFocus={() => setRobotAtSpecialCode(false)} value={username} onChange={(event) => { setUsername(event.target.value.replace(/^@+/, "")); setIdentityOk(false); setIdentityMessage(""); }} placeholder="username" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={32} required />
+                  <input ref={usernameRef} id="fx-ah-username" type="text" onFocus={() => { setRobotJumpFrom(undefined); setRobotAtSpecialCode(false); }} value={username} onChange={(event) => { setUsername(event.target.value.replace(/^@+/, "")); setIdentityOk(false); setIdentityMessage(""); }} placeholder="username" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={32} required />
                   {(!identityOk || !robotAtSpecialCode) && <RobotGuide inputRef={usernameRef} value={username} size={32} />}
                 </div>
                 <button type="submit" disabled={identityBusy}>
@@ -439,7 +444,7 @@ SPCL —
 </span>
                   <div className="rbg-field">
                     <input ref={specialInputRef} id="fx-ah-special" onFocus={() => setRobotAtSpecialCode(true)} value={specialSuffix} onChange={(event) => { setSpecialSuffix( event.target.value .toUpperCase() .replace(/[^A-HJ-NP-Z2-9]/g, "") .slice(0, 4), ); setSpecialMessage(""); }} placeholder="4 CHARACTERS" maxLength={4} autoComplete="off" />
-                    {robotAtSpecialCode && <RobotGuide inputRef={specialInputRef} value={specialSuffix} size={32} />}
+                    {robotAtSpecialCode && <RobotGuide inputRef={specialInputRef} value={specialSuffix} size={32} jumpFrom={robotJumpFrom} />}
                   </div>
                   <button type="submit" disabled={specialBusy}>
                     {specialBusy ? "CHECKING…" : "SIGN IN"}
