@@ -64,7 +64,7 @@
   --rbg-look-time: .24s;
   --rbg-end: calc(100% - var(--rbg-size) - 8px);
   --rbg-travel: max(0px, calc(var(--rbg-end) - var(--rbg-x)));
-  animation: rbg-advance var(--rbg-walk-time) steps(10, end) var(--rbg-turn-time) both;
+  animation: rbg-advance var(--rbg-walk-time) linear var(--rbg-turn-time) both;
   left: var(--rbg-end);
   transition: none;
 }
@@ -105,7 +105,7 @@
 
 @keyframes rbg-turn-hop {
   0%, 100% { transform: translateY(0) scaleX(1); }
-  50% { transform: translateY(-7px) scaleX(.55); }
+  50% { transform: translateY(-4px) scaleX(.8); }
 }
 
 @keyframes rbg-advance {
@@ -115,8 +115,8 @@
 
 @keyframes rbg-hop {
   0%, 100% { transform: translateY(0) rotate(0); }
-  45% { transform: translateY(-3.5px) rotate(-3deg); }
-  75% { transform: translateY(-1px) rotate(2deg); }
+  45% { transform: translateY(-2px) rotate(-1deg); }
+  75% { transform: translateY(-.6px) rotate(.5deg); }
 }
 
 @keyframes rbg-chomp {
@@ -133,3 +133,5 @@
   .rbg-robot[data-departing="true"] .rbg-pointing-hand { animation: none; visibility: visible; }
   .rbg-svg, .rbg-led, .rbg-eyes { animation: none; }
 }
+
+.rbg-robot[data-spcl="true"] .rbg-svg { animation: none; }

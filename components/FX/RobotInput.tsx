@@ -21,7 +21,7 @@ export default function RobotGuide({ inputRef, value, size = 24, jumpFrom }: Pro
 
   useEffect(() => {
     setDeparting(false);
-    const timer = window.setTimeout(() => setDeparting(true), 4000);
+    const timer = window.setTimeout(() => setDeparting(true), 2000);
     return () => window.clearTimeout(timer);
   }, [value]);
 
@@ -41,7 +41,7 @@ export default function RobotGuide({ inputRef, value, size = 24, jumpFrom }: Pro
       const end = input.clientWidth - size - 8;
       const letterSpacing = parseFloat(style.letterSpacing) || 0;
       const textWidth = context.measureText(text).width + text.length * letterSpacing;
-      setOffset(Math.max(0, jumpFrom && !value ? end : Math.min(end, start + textWidth - input.scrollLeft + gapAfterUsername)));
+      setOffset(Math.max(0, jumpFrom ? end : Math.min(end, start + textWidth - input.scrollLeft + gapAfterUsername)));
     }
 
     const observer = new ResizeObserver(measure);
@@ -65,19 +65,23 @@ export default function RobotGuide({ inputRef, value, size = 24, jumpFrom }: Pro
     const destination = robot.getBoundingClientRect();
     const x = jumpFrom.x - destination.left;
     const y = jumpFrom.y - destination.top;
-    const arc = Math.min(36, Math.max(0, window.innerWidth - destination.right - Math.max(x, 0) - 4));
-    robot.animate([
-      { transform: `translate(${x}px, ${y}px)` },
-      { transform: `translate(${x + arc * .6}px, ${y - 18}px) rotate(12deg)`, offset: .22 },
-      { transform: `translate(${Math.max(x, 0) + arc}px, ${y * .5}px) rotate(18deg)`, offset: .56 },
-      { transform: "translate(0, 0)", offset: .88 },
-      { transform: "translateY(-5px)", offset: .94 },
-      { transform: "translate(0, 0)" },
-    ], { duration: 510, easing: "ease-in-out" });
+    // fxSoftLanding
+    const frames = Array.from({ length: 49 }, (_, i) => {
+      const t = i / 48;
+      const u = Math.min(1, t / .86);
+      const drift = u * u * (3 - 2 * u);
+      const fall = u * u * u * (10 - 15 * u + 6 * u * u);
+      const lift = 10 * Math.sin(Math.PI * u) ** 2;
+      const settle = t > .86 ? 1.6 * Math.sin(Math.PI * (t - .86) / .14) ** 2 : 0;
+      const dx = x * (1 - drift) + 5 * Math.sin(Math.PI * drift);
+      const dy = y * (1 - fall) - lift - settle;
+      return { transform: "translate(" + dx + "px," + dy + "px) rotate(" + (3 * Math.sin(Math.PI * drift)) + "deg)" };
+    });
+    robot.animate(frames, { duration: 690, easing: "linear" });
   }, [jumpFrom, offset]);
 
   return (
-    <span ref={robotRef} className="rbg-robot" data-fx-robot-guide="" data-departing={departing} aria-hidden="true"
+    <span ref={robotRef} className="rbg-robot" data-fx-robot-guide="" data-spcl={!!jumpFrom} data-departing={departing} aria-hidden="true"
       style={{ "--rbg-size": `${size}px`, "--rbg-x": `${offset ?? gapAfterUsername}px` } as CSSProperties}>
       <svg viewBox="0 0 48 48" className="rbg-svg">
         <defs>
