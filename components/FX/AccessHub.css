@@ -1448,3 +1448,22 @@
     background-color: #ffe9aa;
   }
 }
+
+/* Telegram and SPCL share a fixed submit column. */
+:is(.fx-ah-telegram-form, .fx-ah-special-form) .fx-ah-input-row {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) 48px;
+  align-items: center;
+  width: 100%;
+  gap: 9px;
+}
+:is(.fx-ah-telegram-form, .fx-ah-special-form) .fx-ah-input-row > .rbg-field {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+:is(.fx-ah-telegram-form, .fx-ah-special-form) .fx-ah-input-row > button[type="submit"] {
+  grid-column: 3;
+  margin: 0;
+  justify-self: end;
+}
