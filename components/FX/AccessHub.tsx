@@ -607,34 +607,85 @@ ENTER YOUR 4-CHARACTER CODE
 
               <div className="fx-ah-input-row fx-ah-paid-inputs">
                 {/* FX_PREFIX_ART_START */}
-                <style>{`
-                  .fx-paid-prefix-photo option {
-                    background: #070e15;
-                    color: #fff;
-                    text-shadow: none;
-                  }
-                `}</style>
-                <select className="fx-paid-prefix-photo" value={prefix} aria-label="Membership prefix"
-                    style={{
-                      backgroundImage: `linear-gradient(#0006, #0009), url('/assets/${prefix === "BSIC" ? "iconBasic" : prefix === "PRX0" ? "iconPro" : "iconVip"}.png')`,
-                      backgroundPosition: "center 48%",
-                      backgroundSize: "cover",
-                      backgroundRepeat: "no-repeat",
-                      color: "#fff",
-                      fontWeight: 800,
-                      textShadow: "0 1px 4px #000",
-                      colorScheme: "dark",
-                    }}
-                    disabled={codeBusy || attempts >= MAX_ATTEMPTS}
-                    onChange={(event) => {
-                      setPrefix(event.target.value as PaidPrefix);
-                      setSuffix("");
-                      setCodeError("");
-                    }}>
-                    <option value="BSIC">BSIC</option>
-                    <option value="PRX0">PRX0</option>
-                    <option value="VIPX">VIPX</option>
-                  </select>
+                <details className="fx-code-up"
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+                  }}
+                  onKeyDown={(event) => {
+                    const box = event.currentTarget;
+                    if (event.key === "Escape" && box.open) {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      box.open = false;
+                      box.querySelector("summary")?.focus();
+                    }
+                    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+                      event.preventDefault();
+                      box.open = true;
+                      const list = Array.from(box.querySelectorAll<HTMLButtonElement>("button:enabled"));
+                      const index = list.findIndex(item => item === document.activeElement);
+                      const up = event.key === "ArrowUp";
+                      list[index < 0 ? (up ? list.length - 1 : 0) : (index + (up ? -1 : 1) + list.length) % list.length]?.focus();
+                    }
+                  }}>
+                  <summary aria-label={`Access code: ${prefix}`} data-plan={prefix}>
+                    {prefix}
+                  </summary>
+                  <div className="fx-code-options">
+                    {(["BSIC", "PRX0", "VIPX", "SPCL"] as const).map(plan => (
+                      <button key={plan} type="button" data-plan={plan}
+                        disabled={plan === "SPCL" ? identityBusy : codeBusy || attempts >= MAX_ATTEMPTS}
+                        aria-label={plan === "SPCL" ? "SPCL — Telegram Identity" : plan}
+                        onMouseDown={event => event.preventDefault()}
+                        onClick={(event) => {
+                          const box = event.currentTarget.closest("details");
+                          if (box) box.open = false;
+                          if (plan === "SPCL") {
+                            const field = document.getElementById("fx-ah-special") || usernameRef.current;
+                            field?.focus({ preventScroll: true });
+                            field?.scrollIntoView({ block: "center" });
+                            return;
+                          }
+                          if (plan !== prefix) {
+                            setPrefix(plan);
+                            setSuffix("");
+                            setCodeError("");
+                          }
+                          document.getElementById("fx-ah-paid-code")?.focus();
+                        }}>
+                        {plan}
+                      </button>
+                    ))}
+                  </div>
+                  <style>{`
+                    .fx-code-up { position:relative; flex:0 0 clamp(96px,23vw,130px); }
+                    .fx-code-up[open] { z-index:20; }
+                    .fx-code-up [data-plan="BSIC"] { --art:url('/assets/iconBasic.png'); }
+                    .fx-code-up [data-plan="PRX0"] { --art:url('/assets/iconPro.png'); }
+                    .fx-code-up [data-plan="VIPX"] { --art:url('/assets/iconVip.png'); }
+                    .fx-code-up [data-plan="SPCL"] { --art:linear-gradient(120deg,#0b82cb,#05416c); }
+                    .fx-code-up summary, .fx-ah-paid-form .fx-code-up button {
+                      display:flex; align-items:center; justify-content:space-between;
+                      width:100%; min-height:44px; padding:0 12px; box-sizing:border-box;
+                      background:linear-gradient(#0004,#0008),var(--art) center 48%/cover;
+                      color:white; line-height:1.2; font-size:17px; font-weight:800;
+                      text-shadow:0 1px 4px #000; cursor:pointer;
+                      border:1px solid #43808e; border-radius:6px;
+                    }
+                    .fx-code-up summary {height:48px; list-style:none}
+                    .fx-code-up summary::-webkit-details-marker {display:none}
+                    .fx-code-up summary::after {content:"";width:7px;height:7px;border:solid white;border-width:2px 2px 0 0;transform:rotate(-45deg)}
+                    .fx-code-up[open] summary::after {transform:rotate(135deg)}
+                    .fx-code-up .fx-code-options {
+                      position:absolute; bottom:calc(100% + 6px); left:0; right:0;
+                      display:grid; gap:4px; padding:4px; border-radius:9px;
+                      background:#06131d; box-shadow:0 4px 22px #000b;
+                      max-height:45dvh; overflow:auto;
+                    }
+                    .fx-code-up:not([open]) .fx-code-options {display:none}
+                    .fx-code-up button:hover, .fx-code-up :focus-visible {outline:2px solid #4ce6fa;outline-offset:-2px}
+                  `}</style>
+                </details>
                 {/* FX_PREFIX_ART_END */}
 
                 <span className="fx-ah-code-separator" aria-hidden="true">
