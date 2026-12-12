@@ -151,6 +151,33 @@ export const COMMAND_CENTER_LAYOUT = `
       white-space: nowrap;
     }
   }
+
+  /* Keep Command Center in sync with the active room. */
+  #app #screen-command :is(.fxz-rail-label, .fxz-group h4, .fxz-pending, .ico) {
+    color: var(--accent);
+  }
+
+  #app #screen-command :is(.command-rail, .command-main) {
+    scrollbar-color: rgba(var(--accent-rgb), .65) #15161a;
+  }
+
+  #app #screen-command :is(.fxz-group, .fxz-video, .fxz-search, .fxz-status, .fxz-legacy,
+    .fxz-row select, .fxz-panel button, .fxz-search button) {
+    border-color: rgba(var(--accent-rgb), .35);
+  }
+
+  #app #screen-command :is(.fxz-panel, .fxz-search) :is(button, select):hover {
+    border-color: var(--accent);
+  }
+
+  #app #screen-command :is(button, select, input):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  #app #screen-command .fxz-row input[type=checkbox] {
+    accent-color: var(--accent);
+  }
 </style>
 <script>
   (function () {
