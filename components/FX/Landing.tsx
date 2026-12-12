@@ -1547,10 +1547,18 @@ export default function Landing() {
             </div>
           </section>
         ) },
-        ...[PHOTO_IMAGES[0], PHOTO_IMAGES[3]].map((src, index) => ({
-          id: ["fx-photo-3", "fx-photo-4"][index], photo: true, hold: .5,
-          content: <figure><img src={src} alt={`USER FX photo ${index + 3}`} loading="eager" decoding="async" draggable={false}/></figure>
-        })),
+        { id: "fx-photo-3", hold: .65, content: (
+          <section className="fx-photo-duo" aria-label="User Fx portraits 3 and 4">
+            <div className="fx-photo-duo-pair">
+              <figure>
+                <img src={PHOTO_IMAGES[0]} alt="User Fx by the picnic table at sunset" loading="eager" decoding="async" draggable={false} />
+              </figure>
+              <figure>
+                <img src={PHOTO_IMAGES[3]} alt="User Fx on the lawn in front of a pavilion" loading="eager" decoding="async" draggable={false} />
+              </figure>
+            </div>
+          </section>
+        ) },
         { id: "rooms", hold: 2.4, content: <JourneyRoomPreviews /> },
         { id: "access", hold: .45, content: <SectionPricing /> },
         { id: "faq", hold: 1.0, content: <SectionFaq /> }
