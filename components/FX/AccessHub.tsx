@@ -653,11 +653,12 @@ ENTER YOUR 4-CHARACTER CODE
                           }
                           document.getElementById("fx-ah-paid-code")?.focus();
                         }}>
-                        {plan === "SPCL" ? (
-                          <svg viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg" width="36" height="24" fill="#000" aria-hidden="true">
+                        {plan}
+                        {plan === "SPCL" && (
+                          <svg viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg" width="18" height="12" fill="currentColor" aria-hidden="true">
                             <path d="m18 0 8 12 10-8-4 20H4L0 4l10 8 8-12z" />
                           </svg>
-                        ) : plan}
+                        )}
                       </button>
                     ))}
                   </div>
@@ -667,10 +668,7 @@ ENTER YOUR 4-CHARACTER CODE
                     .fx-code-up [data-plan="BSIC"] { --art:url('/assets/iconBasic.png'); }
                     .fx-code-up [data-plan="PRX0"] { --art:url('/assets/iconPro.png'); }
                     .fx-code-up [data-plan="VIPX"] { --art:url('/assets/iconVip.png'); }
-                    .fx-ah-paid-form .fx-code-up button[data-plan="SPCL"] {
-                      background:linear-gradient(145deg,#a5ad00,#ced600);
-                      justify-content:center;
-                    }
+                    .fx-code-up [data-plan="SPCL"] { --art:linear-gradient(120deg,#0b82cb,#05416c); }
                     .fx-code-up summary, .fx-ah-paid-form .fx-code-up button {
                       display:flex; align-items:center; justify-content:space-between;
                       width:100%; min-height:44px; padding:0 12px; box-sizing:border-box;
