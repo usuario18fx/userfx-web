@@ -1438,3 +1438,13 @@
 @media (forced-colors: active) {
   .fx-ah-input-row:has(#fx-ah-username, #fx-ah-paid-code) > button[type="submit"]::before { forced-color-adjust: none; background: ButtonText; }
 }
+
+/* FX_PAID_ARROW_GOLD */
+@media (forced-colors: none) {
+  .fx-ah-input-row.fx-ah-paid-inputs > button.fx-ah-paid-submit[type="submit"]::before {
+    background-color: #f6da86;
+  }
+  .fx-ah-input-row.fx-ah-paid-inputs > button.fx-ah-paid-submit[type="submit"]:enabled:hover::before {
+    background-color: #ffe9aa;
+  }
+}
