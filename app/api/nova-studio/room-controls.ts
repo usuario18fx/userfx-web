@@ -2,7 +2,7 @@ export const NOVA_ROOM_CONTROLS = `
 <style>
   #screen-studio.active {
     display:grid;
-    grid-template-columns:minmax(0,1fr) clamp(216px,20vw,310px);
+    grid-template-columns:minmax(0,1fr) clamp(240px,21vw,320px);
     gap:12px;
     padding:12px;
   }
@@ -14,7 +14,7 @@ export const NOVA_ROOM_CONTROLS = `
     border-radius:20px;
   }
   #screen-studio .camera-top { padding:16px; }
-  #screen-studio .focus-corners { inset:68px 5% 78px; }
+
   #screen-studio :is(.mode-hint,.side-label,.network-meta,.recent-orbit,#accountBtn) { display:none!important; }
   #screen-studio .control-rail {
     top:auto; bottom:12px; left:50%; right:auto;
@@ -22,7 +22,7 @@ export const NOVA_ROOM_CONTROLS = `
     transform:translateX(-50%);
   }
   #screen-studio .rail-btn { width:42px; height:42px; }
-  #screen-studio .camera-bottom-caption { bottom:76px; left:20px; }
+
   #screen-studio .nova-panel {
     display:flex; flex-direction:column; gap:10px;
     min-height:0; overflow:auto; padding:clamp(10px,1.2vw,20px);
@@ -52,7 +52,7 @@ export const NOVA_ROOM_CONTROLS = `
     background:#ffffff06; border:1px solid #ffffff20; border-radius:9px!important;
     font:600 13px system-ui; letter-spacing:normal; text-transform:none;
   }
-  #screen-studio .nova-tools button::after { content:'↗'; color:var(--accent); }
+  #screen-studio .nova-tools button::after { content:''; width:7px; height:7px; border:solid var(--accent); border-width:2px 2px 0 0; transform:rotate(45deg); }
   #app #screen-studio .nova-tools button:hover { border-color:var(--accent); }
   #screen-studio button:focus-visible { outline:2px solid var(--accent); outline-offset:-3px; }
   @media(max-width:700px) and (orientation:portrait) {
@@ -76,6 +76,63 @@ export const NOVA_ROOM_CONTROLS = `
     #screen-studio .nova-tools button::after { display:none; }
     #screen-studio .nova-tools button:last-child { grid-column:1/-1; }
   }
+  #screen-studio .camera-state {
+    display:flex; align-items:center; gap:8px; min-height:40px;
+    color:#fafafa; font:600 13px system-ui; letter-spacing:0; cursor:pointer;
+  }
+  #screen-studio .camera-state svg { width:18px; height:18px; color:var(--accent); }
+  #screen-studio .focus-corners { inset:70px 5% 94px; }
+  #app#app #screen-studio .camera-view .focus-corners .corner {
+    width:clamp(42px,6vw,90px); height:clamp(30px,5vh,60px);
+    border-color:rgba(var(--accent-rgb),.85)!important;
+    filter:drop-shadow(0 1px 2px #000);
+  }
+  #screen-studio .corner.tl { border-width:2px 0 0 2px; border-top-left-radius:10px; }
+  #screen-studio .corner.tr { border-width:2px 2px 0 0; border-top-right-radius:10px; }
+  #screen-studio .corner.bl { border-width:0 0 2px 2px; border-bottom-left-radius:10px; }
+  #screen-studio .corner.br { border-width:0 2px 2px 0; border-bottom-right-radius:10px; }
+  #screen-studio .camera-bottom-caption { left:20px; bottom:34px; font-size:12px; color:white; text-shadow:0 1px 4px black; }
+  #screen-studio .control-rail { gap:8px; padding:7px; background:#101116e8; }
+  #screen-studio .control-rail .rail-btn { width:54px; height:54px; background-color:#ffffff0b; }
+  #screen-studio .control-rail .ico { width:26px; height:26px; }
+  #screen-studio .nova-panel { gap:14px; }
+  #screen-studio .nova-panel .micro { font-size:11px; }
+  #app #screen-studio .nova-panel .mode-dial { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  #app #screen-studio .mode-dial .mode-node {
+    display:flex; flex-direction:column; justify-content:center; gap:8px; text-align:center;
+    min-height:76px; padding:5px 0; border-radius:10px!important; color:#ccc;
+  }
+  #screen-studio .mode-node .ico {width:21px;height:21px;}
+  #screen-studio .mode-node.selected .ico {color:var(--accent);}
+  #screen-studio .mode-node .mode-name { font:600 12px system-ui; letter-spacing:0; text-transform:none; }
+  #screen-studio .mode-meta { display:none; }
+  #screen-studio .nova-summary { grid-column:1/-1; color:#c8c8ce; font:13px/1.45 system-ui; margin:7px 0; }
+  #screen-studio .mode-dial .core-launch {grid-column:1/-1; min-height:48px;}
+  #screen-studio .nova-panel .nova-tools { gap:8px; margin-top:auto; }
+  #app #screen-studio .nova-tools button {justify-content:flex-start;gap:10px;min-height:46px;}
+  #screen-studio .nova-tools button::after {margin-left:auto;}
+  #screen-studio .nova-tools .ico {width:18px;height:18px;color:var(--accent);}
+  #screen-studio .nova-tools button:last-child { margin-top:4px; }
+  #screen-studio .mode-dial .core-kicker, #screen-studio .mode-dial .core-title { font:700 13px system-ui; letter-spacing:.04em; }
+  @media(max-width:960px) {
+    #screen-studio .control-rail .rail-btn {width:44px;height:44px;}
+    #screen-studio .camera-bottom-caption { bottom:84px; left:50%;transform:translateX(-50%);white-space:nowrap; font-size:11px; }
+    #screen-studio .focus-corners { bottom:110px; }
+  }
+  @media(max-width:700px) and (orientation:portrait), (max-height:540px) {
+    #screen-studio .nova-panel { gap:6px; }
+    #screen-studio .nova-tools .ico,#screen-studio .nova-summary { display:none; }
+    #app #screen-studio .mode-dial .mode-node {min-height:52px;gap:3px;}
+    #app #screen-studio .nova-tools button {justify-content:center;min-height:40px;margin:0;}
+    #screen-studio .mode-dial .core-launch { min-height:42px; }
+    #screen-studio .camera-top {padding:10px;gap:4px;}
+    #screen-studio .camera-state {padding:6px 10px;}
+    #screen-studio .mode-node .mode-name {font-size:11px;}
+  }
+  @media(max-height:540px) and (orientation:landscape) {
+    #screen-studio .camera-bottom-caption {bottom:77px;}
+    #screen-studio .control-rail {bottom:6px;}
+  }
 </style>
 <script>
 (() => {
@@ -98,7 +155,51 @@ export const NOVA_ROOM_CONTROLS = `
     tools.append(button);
   }
   studio.querySelector('.control-rail [data-action="settings"]').remove();
+  const icon = name => '<svg aria-hidden="true" class="ico"><use href="#i-'+name+'"></use></svg>';
+  const options = document.createElement('button');
+  options.type = 'button';
+  options.className = 'camera-state';
+  options.innerHTML = icon('gear') + 'Opciones';
+  options.setAttribute('aria-label','Opciones de cámara y efectos');
+  options.onclick = () => {
+    document.getElementById('commandSearch').value = '';
+    currentCategory = 'fxz-video';
+    openCommand();
+  };
+  studio.querySelector('.camera-state').replaceWith(options);
+  const modes = {
+    live:['camera','En vivo','Emisión pública para tu audiencia.'],
+    private:['lock','Privado','Videollamada privada entre dos personas.'],
+    general:['users','General','Sala abierta para conversar en grupo.']
+  };
+  const summary = document.createElement('p');
+  summary.className = 'nova-summary';
+  summary.setAttribute('aria-live','polite');
+  const launch = dial.querySelector('#coreLaunch');
+  launch.before(summary);
+  const nodes = dial.querySelectorAll('.mode-node');
+  function updateMode() {
+    nodes.forEach(node => {
+      const active = node.classList.contains('selected');
+      node.setAttribute('aria-pressed',String(active));
+      if (active) {
+        const [,label,description] = modes[node.dataset.mode];
+        summary.textContent = description;
+        launch.setAttribute('aria-label','Abrir '+label);
+      }
+    });
+  }
+  const observer = new MutationObserver(updateMode);
+  nodes.forEach(node => {
+    const [glyph,label] = modes[node.dataset.mode];
+    node.querySelector('.mode-index').outerHTML = icon(glyph);
+    node.querySelector('.mode-name').textContent = label;
+    observer.observe(node,{attributes:true,attributeFilter:['class']});
+  });
+  updateMode();
+  [...tools.children].forEach((button,i) => button.insertAdjacentHTML('afterbegin',icon(['plus','screen','gear'][i])));
   studio.append(panel);
+
 })();
 </script>
 `;
