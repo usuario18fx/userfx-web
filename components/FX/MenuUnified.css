@@ -102,3 +102,15 @@
   #site-menu .fx-menu-unified > nav > a > .font-display {font-size:10.6vw}
   #site-menu .fx-menu-unified > nav > a > span:last-child {font-size:12vw}
 }
+
+/* Keep the gate visible on short desktop windows. */
+@media (min-width:601px) and (max-height:900px) {
+  #site-menu .fx-menu-unified > nav { padding-block:1dvh; }
+  #site-menu .fx-menu-unified > nav > a { padding-block:1dvh; }
+  #site-menu .fx-menu-unified > nav > a > .font-display,
+  #site-menu .fx-menu-unified > nav > a > span:last-child {
+    font-size:clamp(28px,min(11vw,9.5dvh),86px);
+    line-height:1;
+  }
+  #site-menu .fx-menu-unified-access { padding-top:6px; }
+}
