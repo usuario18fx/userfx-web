@@ -1,5 +1,22 @@
 export const MEETING_WAITING_ROOM = `
 <style>
+  #screen-meeting .meeting-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 305px);
+    align-items: start;
+    gap: 16px;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+  #screen-meeting .meeting-directory { min-width: 0; }
+  #screen-meeting .meeting-directory .fx-meet-grid { height: auto; }
+  #screen-meeting .meeting-layout .meeting-waiting { margin: 0; }
+  #screen-meeting .meeting-waiting [data-queue] {
+    max-height: min(42vh, 320px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
   #screen-meeting .meeting-waiting {
     width: 100%;
     max-width: 1320px;
@@ -12,8 +29,8 @@ export const MEETING_WAITING_ROOM = `
   }
   .meeting-waiting header {
     display: grid;
-    grid-template-columns: auto minmax(110px, 280px) 38px 1fr;
-    grid-template-areas: "title room settings count";
+    grid-template-columns: minmax(0, 1fr) auto 38px;
+    grid-template-areas: "title count count" "room room settings";
     align-items: center;
     gap: 8px 10px;
   }
@@ -23,7 +40,7 @@ export const MEETING_WAITING_ROOM = `
     align-items: center;
     gap: 7px;
     font-size: 15px;
-    white-space: nowrap;
+    line-height: 1.2;
   }
   .meeting-waiting h2 .ico { width: 16px; height: 16px; color: var(--accent); }
   .meeting-waiting [data-count] { grid-area: count; justify-self: end; white-space: nowrap; }
@@ -57,12 +74,11 @@ export const MEETING_WAITING_ROOM = `
   .meeting-waiting [data-login] { margin-top: 6px; }
   .meeting-waiting .waiting-item > div:first-child { min-width: 0; overflow-wrap: anywhere; }
   .meeting-waiting [hidden], .meeting-waiting [role="status"]:empty { display: none !important; }
-  @media (max-width: 590px) {
-    .meeting-waiting header {
-      grid-template-columns: minmax(0, 1fr) auto 38px;
-      grid-template-areas: "title count count" "room room settings";
-    }
-    .meeting-waiting header:has([data-room-field][hidden]) { grid-template-areas: "title count count"; }
+  .meeting-waiting header:has([data-room-field][hidden]) { grid-template-areas: "title count count"; }
+  @media (max-width: 720px) {
+    #screen-meeting .meeting-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    #screen-meeting .meeting-directory { grid-row: 2; }
+    #screen-meeting .meeting-waiting { grid-row: 1; }
   }
 </style>
 <script>
@@ -80,7 +96,13 @@ export const MEETING_WAITING_ROOM = `
       '<div id="meeting-waiting-options" data-options hidden><form><label class="check-line"><input type="checkbox"> Pedir aprobación para entrar</label>' +
       '<button class="btn-sm primary" type="submit" disabled>Guardar</button></form><p data-rule></p></div>' +
       '<div data-queue></div><p role="status"></p>';
-    meeting.querySelector('.fx-meet-header').after(panel);
+    const layout = document.createElement('div');
+    layout.className = 'meeting-layout';
+    const directory = document.createElement('div');
+    directory.className = 'meeting-directory';
+    meeting.querySelector('.fx-meet-header').after(layout);
+    directory.append(...meeting.querySelectorAll('#fxPresenceBar, #fxMeetingGrid, .fx-meet-note'));
+    layout.append(directory, panel);
 
     const select = panel.querySelector('[data-room]');
     const empty = panel.querySelector('[data-empty]');
