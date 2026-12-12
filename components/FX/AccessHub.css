@@ -1392,7 +1392,7 @@
 /* END FX_PROFILE_HEADER_V16 */
 
 /* FX_ACCESS_ARROW_V1 */
-.fx-ah-input-row:has(#fx-ah-username, #fx-ah-paid-code) > button[type="submit"] {
+.fx-ah-input-row:has(#fx-ah-username, #fx-ah-special, #fx-ah-paid-code) > button[type="submit"] {
   position: relative;
   display: grid;
   place-items: center;
@@ -1408,7 +1408,7 @@
   color: transparent;
   text-shadow: none;
 }
-.fx-ah-input-row:has(#fx-ah-username, #fx-ah-paid-code) > button[type="submit"]::before {
+.fx-ah-input-row:has(#fx-ah-username, #fx-ah-special, #fx-ah-paid-code) > button[type="submit"]::before {
   content: "";
   display: block;
   width: 32px;
@@ -1417,26 +1417,26 @@
   clip-path: polygon(0 0,100% 50%,0 100%,6% 54%,68% 50%,6% 46%);
   transition: transform .18s ease, background-color .18s ease;
 }
-.fx-ah-input-row:has(#fx-ah-username, #fx-ah-paid-code) > button[type="submit"]:enabled:hover::before {
+.fx-ah-input-row:has(#fx-ah-username, #fx-ah-special, #fx-ah-paid-code) > button[type="submit"]:enabled:hover::before {
   transform: translateX(3px);
   background-color: #68baff;
 }
-.fx-ah-input-row:has(#fx-ah-username, #fx-ah-paid-code) > button[type="submit"]:enabled:active::before {
+.fx-ah-input-row:has(#fx-ah-username, #fx-ah-special, #fx-ah-paid-code) > button[type="submit"]:enabled:active::before {
   transform: translateX(4px) scale(.87);
 }
-.fx-ah-input-row:has(#fx-ah-username, #fx-ah-paid-code) > button[type="submit"]:focus-visible {
+.fx-ah-input-row:has(#fx-ah-username, #fx-ah-special, #fx-ah-paid-code) > button[type="submit"]:focus-visible {
   outline: 2px solid #68baff;
   outline-offset: 1px;
 }
-.fx-ah-input-row:has(#fx-ah-username, #fx-ah-paid-code) > button[type="submit"]:disabled {
+.fx-ah-input-row:has(#fx-ah-username, #fx-ah-special, #fx-ah-paid-code) > button[type="submit"]:disabled {
   opacity: .55;
   cursor: not-allowed;
 }
 @media (prefers-reduced-motion: reduce) {
-  .fx-ah-input-row:has(#fx-ah-username, #fx-ah-paid-code) > button[type="submit"]::before { transition: none; }
+  .fx-ah-input-row:has(#fx-ah-username, #fx-ah-special, #fx-ah-paid-code) > button[type="submit"]::before { transition: none; }
 }
 @media (forced-colors: active) {
-  .fx-ah-input-row:has(#fx-ah-username, #fx-ah-paid-code) > button[type="submit"]::before { forced-color-adjust: none; background: ButtonText; }
+  .fx-ah-input-row:has(#fx-ah-username, #fx-ah-special, #fx-ah-paid-code) > button[type="submit"]::before { forced-color-adjust: none; background: ButtonText; }
 }
 
 /* FX_PAID_ARROW_GOLD */
