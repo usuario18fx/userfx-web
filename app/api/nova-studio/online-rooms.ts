@@ -24,13 +24,15 @@ export const ONLINE_ROOMS = `
 #nova-online:has(.fx-join){padding:26px 26px 20px;background:#191b21;border-radius:16px}
 #nova-online:has(.fx-join) h2{font-size:21px;text-align:center;margin:0 18px 25px}
 #nova-online .fx-join input:not([type=checkbox]){background:#101218;font-size:16px;padding:10px 12px;margin:8px 0 15px}
-#nova-online .fx-join .option{display:flex;align-items:center;gap:10px;font-size:14px;margin:14px 0;color:#e2e7f0}
-#nova-online .option input{width:17px;height:17px;accent-color:#2678ed;margin:0}
-#nova-online .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
-#nova-online .actions button{width:auto;min-width:98px;margin:0;min-height:38px;padding:8px 16px}
-#nova-online .actions button[type=submit]{background:#1866db!important;color:white!important;font-weight:600}
-#nova-online .actions button:disabled{opacity:.48;cursor:not-allowed}
-@media(max-width:420px){#nova-online:has(.fx-join){padding:22px 16px}#nova-online .actions button{flex:1}}
+#nova-online .fx-join .actions{display:flex;align-items:center;gap:10px;margin-top:18px}
+#nova-online .fx-join .actions button{display:grid;place-items:center;width:46px;height:46px;margin:0;padding:0;border-radius:14px;color:#ced6e2;cursor:pointer}
+#nova-online .fx-join .actions svg{width:23px;height:23px;pointer-events:none}
+#nova-online .fx-join .actions button[aria-pressed=true]{background:#18395b;color:#8ecaff;border-color:#408cd8}
+#nova-online .fx-join .actions [aria-pressed=true] .slash{display:none}
+#nova-online .fx-join .actions button[type=submit]{margin-left:auto;width:66px;background:#1866db!important;color:white!important}
+#nova-online .fx-join .actions button:disabled{opacity:.42;cursor:not-allowed}
+#nova-online .fx-join .actions button:enabled:hover{filter:brightness(1.22);border-color:#81baff}
+@media(max-width:420px){#nova-online:has(.fx-join){padding:22px 16px}}
 </style>
 <script>
 (()=>{
@@ -128,12 +130,21 @@ join.onclick=()=>{
  show('Unirse a una reunión','<form class="fx-join">'+
  '<input aria-label="ID de reunión o enlace" autofocus required autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="ID de reunión o enlace" aria-describedby="room-error">'+
  '<input aria-label="Tu nombre" required maxlength="32" autocomplete="name" placeholder="Tu nombre">'+
- '<label class="option"><input type="checkbox" checked>Entrar con el micrófono apagado</label>'+
- '<label class="option"><input type="checkbox" checked>Entrar con la cámara apagada</label>'+
- '<div class="actions"><button type="button">Cancelar</button><button type="submit" disabled>Unirse</button></div></form>');
- const form=$('form'),[input,name,mute,hide,cancel,submit]=form.elements,version=revision;
+ '<div class="actions">'+
+ '<button type="button" aria-label="Micrófono" aria-pressed="false">'+icon('<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/>',true)+'</button>'+
+ '<button type="button" aria-label="Cámara" aria-pressed="false">'+icon('<rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4Z"/>',true)+'</button>'+
+ '<button type="submit" aria-label="Unirse" title="Unirse" disabled>'+icon('<path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5M3 12h13m-5-5 5 5-5 5"/>')+'</button></div></form>');
+ function icon(shape,slash=false){
+   return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+shape+(slash?'<g class="slash"><path stroke="#21232b" stroke-width="5" d="M2 2l20 20"/><path d="M2 2l20 20"/></g>':'')+'</svg>';
+ }
+ const form=$('form'),[input,name,mic,cam,submit]=form.elements,version=revision;
  name.value=ownerName().slice(0,32);
- cancel.onclick=()=>modal.close();
+ const enabled=button=>button.getAttribute('aria-pressed')==='true';
+ for(const button of [mic,cam]){
+   const sync=()=>{button.title=(enabled(button)?'Apagar ':'Activar ')+button.getAttribute('aria-label').toLowerCase()};
+   button.onclick=()=>{button.setAttribute('aria-pressed',String(!enabled(button)));sync()};
+   sync();
+ }
  input.focus();
  let busy=false;
  function update(){
@@ -157,7 +168,7 @@ join.onclick=()=>{
      }
      if(version!==revision||!modal.open)return;
      if(!/^[a-f0-9]{40}$/.test(id))throw Error('Revisa el enlace de la reunión.');
-     sessionStorage.setItem('fx-join:'+id,JSON.stringify({expires:Date.now()+60000,name:name.value.trim(),mic:!mute.checked,cam:!hide.checked}));
+     sessionStorage.setItem('fx-join:'+id,JSON.stringify({expires:Date.now()+60000,name:name.value.trim(),mic:enabled(mic),cam:enabled(cam)}));
      visit(id);
    }catch(e){
      if(version!==revision||!modal.open)return;
