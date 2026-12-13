@@ -173,7 +173,12 @@ export const NOVA_ROOM_CONTROLS = `
   #app#app #screen-studio .camera-view :is(.control-rail,.control-rail .rail-btn)::after {border-radius:5px!important}
   #app#app #screen-studio .camera-view .control-rail {max-width:calc(100% - 12px);gap:clamp(3px,1vw,8px);box-sizing:border-box}
   #app#app #screen-studio .camera-view .control-rail .rail-btn {min-width:0!important;flex-shrink:1;padding:0!important}
-  #app#app #screen-studio .camera-view .control-rail [data-p="flash"].on {color:#ffe49a!important;background:#ffce481a!important;border-color:#ffdb79!important}
+  #app#app #screen-studio #screen-command::before {content:none!important;display:none!important}
+  #app#app #screen-studio .camera-view .control-rail [data-p="flash"] {
+    background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:white!important
+  }
+  #app#app #screen-studio .control-rail [data-p="flash"] svg path {stroke:white!important;fill:none!important}
+  #app#app #screen-studio .control-rail [data-p="flash"].on svg path {fill:white!important}
 </style>
 <script>
 (() => {
