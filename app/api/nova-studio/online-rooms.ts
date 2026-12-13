@@ -1,13 +1,20 @@
 export const ONLINE_ROOMS = `
 <style>
-#nova-online {margin:auto;width:min(94vw,470px);max-height:92dvh;overflow:auto;border:1px solid rgba(var(--accent-rgb),.45);border-radius:18px;padding:20px;background:#14161c;color:#f8f9fb;font:14px/1.45 system-ui;color-scheme:dark}
+#nova-online {margin:auto;box-sizing:border-box;width:min(92vw,420px);max-height:92dvh;overflow:auto;border:1px solid rgba(var(--accent-rgb),.45);border-radius:18px;padding:20px;background:#14161c;color:#f8f9fb;font:14px/1.45 system-ui;color-scheme:dark}
 #nova-online::backdrop{background:#040609cc;backdrop-filter:blur(6px)}
-#nova-online h2{font:700 23px system-ui;letter-spacing:-.02em;margin:4px 0 14px}
+#nova-online h2{font:700 23px system-ui;letter-spacing:-.02em;margin:0 42px 18px 0}
 #nova-online label,#nova-online p{display:block;margin:12px 0;color:#c4c6cd}
-#nova-online :is(button,input:not([type=checkbox]),select,textarea){display:block;margin:6px 0;width:100%;border:1px solid #ffffff25;border-radius:9px;padding:10px;background:#21232b;color:white;font:14px system-ui;min-height:43px}
+#nova-online :is(button,input:not([type=checkbox]),select,textarea){box-sizing:border-box;display:block;margin:6px 0;width:100%;border:1px solid #ffffff25;border-radius:9px;padding:10px;background:#21232b;color:white;font:14px system-ui;min-height:43px}
 #nova-online button:hover{border-color:var(--accent)}
 #nova-online button[type=submit]{font-weight:800;color:#101115;background:var(--accent)}
-#nova-online .nova-close{float:right;width:42px;margin:0}
+#nova-online button.nova-close{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:36px;height:36px;min-height:36px;margin:0;padding:0;background:transparent;border:1px solid transparent;font:22px/1 system-ui;color:#cbd5e1}
+#nova-online button.nova-close:hover{background:#ffffff10;color:white}
+#nova-online :focus-visible{outline:2px solid #84caff;outline-offset:2px}
+#nova-online [role=alert]:empty{display:none}
+#nova-online form{margin:0}
+#nova-online form button[type=submit]{margin:14px 0 0}
+#nova-online input[aria-invalid=true]{border-color:#ff9588}
+#nova-online .legacy button{background:transparent;border:0;font-size:12px;color:#a9bfd6;min-height:36px;margin:6px 0 0}
 #nova-online [role=alert]{color:#ffb7ab}
 #nova-online .nova-entry{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:6px}
 #nova-online .nova-entry button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -31,7 +38,7 @@ let revision=0;
 modal.onclose=()=>{revision++};
 function show(title,body){
  revision++;
- modal.innerHTML='<button class="nova-close" aria-label="Cerrar">×</button><h2 id="nova-online-title"></h2>'+body+'<p role="alert"></p><div class="legacy"></div>';
+ modal.innerHTML='<button type="button" class="nova-close" aria-label="Cerrar">×</button><h2 id="nova-online-title"></h2>'+body+'<p id="room-error" role="alert"></p><div class="legacy"></div>';
  $('h2').textContent=title;
  $('.nova-close').onclick=()=>modal.close();
  if(!modal.open)modal.showModal();
@@ -106,19 +113,30 @@ launch.onclick=()=>{
  legacy('Abrir configuración local anterior',()=>localLaunch.call(launch));
 };
 const join=document.getElementById('fxJoinOpen');
-const oldJoin=join.onclick;
 join.onclick=()=>{
- show('Unirse','<form><label>Enlace de NOVA<input required placeholder="Pega el enlace de la sala"></label><button type="submit">Ver portada</button></form>');
- $('form').onsubmit=e=>{
- e.preventDefault();
- try{
- const url=new URL($('input').value.trim(),location.origin);
- const parts=url.pathname.split('/');
- if(url.origin!==location.origin||parts[1]!=='room'||!(/^[a-f0-9]{40}$/).test(parts[2]))throw Error();
- visit(parts[2]);
- }catch{error(Error('Usa un enlace de NOVA de este sitio.'))}
+ show('Unirse a una sala','<form><label>Enlace de invitación<input autofocus required inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Pega el enlace de FX-ROOMCALL" aria-describedby="room-error"></label><button type="submit">Ver sala</button></form>');
+ const input=$('input');
+ input.focus();
+ input.oninput=()=>{
+   input.removeAttribute('aria-invalid');
+   $('[role=alert]').textContent='';
  };
- legacy('Usar invitación local anterior',()=>oldJoin.call(join));
+ $('form').onsubmit=e=>{
+   e.preventDefault();
+   let id;
+   try{
+     const url=new URL(input.value.trim(),location.origin);
+     const parts=url.pathname.split('/');
+     if(url.origin!==location.origin||url.username||url.password||parts[1]!=='room'||!(/^[a-f0-9]{40}$/).test(parts[2])||parts.length>4||(parts.length===4&&parts[3]!==''))throw Error();
+     id=parts[2];
+   }catch{
+     input.setAttribute('aria-invalid','true');
+     error(Error('Pega un enlace de invitación válido de '+location.host+'.'));
+     input.focus();
+     return;
+   }
+   visit(id);
+ };
 };
 panel.querySelector('[onclick="openHost()"]').onclick=async()=>{
  show('Mis salas','<div id="nova-list">Consultando salas…</div>');
