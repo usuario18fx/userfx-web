@@ -168,6 +168,12 @@ export const NOVA_ROOM_CONTROLS = `
     #screen-studio .camera-top .camera-bottom-caption {font-size:10px;max-width:48%;padding:5px 7px;}
     #screen-studio .camera-bottom-caption .dot {flex:none;}
   }
+  #app#app #screen-studio .camera-view :is(.control-rail,.control-rail .rail-btn),
+  #app#app #screen-studio .camera-view :is(.control-rail,.control-rail .rail-btn)::before,
+  #app#app #screen-studio .camera-view :is(.control-rail,.control-rail .rail-btn)::after {border-radius:5px!important}
+  #app#app #screen-studio .camera-view .control-rail {max-width:calc(100% - 12px);gap:clamp(3px,1vw,8px);box-sizing:border-box}
+  #app#app #screen-studio .camera-view .control-rail .rail-btn {min-width:0!important;flex-shrink:1;padding:0!important}
+  #app#app #screen-studio .camera-view .control-rail [data-p="flash"].on {color:#ffe49a!important;background:#ffce481a!important;border-color:#ffdb79!important}
 </style>
 <script>
 (() => {
@@ -190,6 +196,27 @@ export const NOVA_ROOM_CONTROLS = `
     tools.append(button);
   }
   studio.querySelector('.control-rail [data-action="settings"]').remove();
+  const flash = document.querySelector('.prem-dock [data-p="flash"]');
+  if (flash) {
+    flash.classList.add('rail-btn');
+    flash.setAttribute('aria-label','Flash');
+    flash.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg>';
+    const syncFlash = () => {
+      const active = flash.classList.contains('on');
+      flash.setAttribute('aria-pressed',String(active));
+      flash.title = active ? 'Apagar flash' : 'Encender flash';
+    };
+    syncFlash();
+    new MutationObserver(syncFlash).observe(flash,{attributes:true,attributeFilter:['class']});
+    studio.querySelector('.control-rail [data-action="fx"]').before(flash);
+    function stopFlash(){
+      if(flash.classList.contains('on')) flash.click();
+    }
+    studio.querySelectorAll('.control-rail [data-action="cam"],.control-rail [data-action="flip"]').forEach(b=>b.addEventListener('click',stopFlash,true));
+    new MutationObserver(()=>{if(!studio.classList.contains('active'))stopFlash()}).observe(studio,{attributes:true,attributeFilter:['class']});
+    window.addEventListener('pagehide',stopFlash);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stopFlash()});
+  }
   const icon = name => '<svg aria-hidden="true" class="ico"><use href="#i-'+name+'"></use></svg>';
   studio.querySelector('.camera-state').remove();
   const view = studio.querySelector('.camera-view');
