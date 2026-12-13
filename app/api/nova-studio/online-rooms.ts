@@ -33,6 +33,9 @@ export const ONLINE_ROOMS = `
 #nova-online .fx-join .actions button:disabled{opacity:.42;cursor:not-allowed}
 #nova-online .fx-join .actions button:enabled:hover{filter:brightness(1.22);border-color:#81baff}
 @media(max-width:420px){#nova-online:has(.fx-join){padding:22px 16px}}
+#nova-online #inviteLink{cursor:copy;text-overflow:ellipsis}
+#nova-online #inviteLink:hover{border-color:#84caff}
+#nova-online #copyStatus{color:#94cfff;font-size:13px}
 </style>
 <script>
 (()=>{
@@ -116,10 +119,29 @@ launch.onclick=()=>{
  try{
  const {id,meetingId}=await request('create',{...data,name:ownerName(),mode,cover});
  if(revision!==version)return;
- show('Sala creada','<p>ID de reunión · <strong id="meetingNumber"></strong></p><label>Enlace de invitación<input readonly></label><button id="copyLink">Copiar enlace</button><button type="submit">Entrar como anfitrión</button>');
+ show('Sala creada','<p>ID de reunión · <strong id="meetingNumber"></strong></p><label for="inviteLink">Enlace de invitación <span id="copyStatus" role="status"></span></label><input id="inviteLink" readonly title="Toca para copiar" aria-description="Pulsa Enter o toca para copiar"><button type="submit">Entrar como anfitrión</button>');
  $('#meetingNumber').textContent=meetingId;
- $('input').value=location.origin+path(id);
- $('#copyLink').onclick=()=>navigator.clipboard.writeText($('input').value).then(()=>$('#copyLink').textContent='Copiado').catch(()=>{$('input').select()});
+ const link=$('#inviteLink'),status=$('#copyStatus');
+ link.value=location.origin+path(id);
+ let timer;
+ async function copyInvite(){
+   clearTimeout(timer);
+   link.select();
+   try{
+     await navigator.clipboard.writeText(link.value);
+     status.textContent='✓ Copiado';
+     timer=setTimeout(()=>{status.textContent=''},1800);
+   }catch{
+     status.textContent='Seleccionado · Copia manualmente';
+   }
+ }
+ link.onclick=copyInvite;
+ link.onkeydown=event=>{
+   if(event.key==='Enter'||event.key===' '){
+     event.preventDefault();
+     copyInvite();
+   }
+ };
  $('[type=submit]').onclick=()=>visit(id);
  }catch(e){if(version===revision)error(e)}finally{save.disabled=false}
  };
