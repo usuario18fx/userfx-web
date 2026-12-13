@@ -322,6 +322,10 @@ export const COMMAND_CENTER_LAYOUT = `
   #app#app #screen-studio #screen-command .command-head .command-title {flex:1}
   #app#app #screen-studio #screen-command .nova-out {margin-left:auto}
   #app#app #screen-studio #screen-command:not(.index-open) .command-title .nova-out {display:none!important}
+  #app#app #screen-studio .nova-tools [data-action="settings"] {align-self:end;grid-column:1/-1}
+  #app#app #screen-studio .nova-tools .nova-signout {grid-column:1/-1;margin:0;gap:10px}
+  #app#app #screen-studio .nova-tools .nova-signout::after {display:none}
+  #app#app #authUserPane .fx-logout {display:none}
   /* END NOVA OUT */
 </style>
 <script>
@@ -352,7 +356,23 @@ export const COMMAND_CENTER_LAYOUT = `
       if(typeof stopMedia==='function') stopMedia();
       window.top.location.replace('/#/');
     };
-    screen.querySelector('.command-title').append(out);
+    function mountSignOut(){
+      const settings = document.querySelector('#screen-studio .nova-tools [data-action="settings"]');
+      if (!settings || document.querySelector('.nova-signout')) return;
+      const exit = out.cloneNode(true);
+      exit.className = 'nova-signout';
+      exit.firstElementChild.classList.add('ico');
+      exit.lastChild.textContent = 'Cerrar sesión';
+      exit.title = 'Cerrar sesión de NOVA y volver a My Room';
+      exit.setAttribute('aria-label',exit.title);
+      exit.onclick = () => {
+        if (currentUser()) logoutUser(false);
+        out.onclick();
+      };
+      settings.after(exit);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',mountSignOut,{once:true});
+    else mountSignOut();
     const authOut = out.cloneNode(true);
     authOut.onclick = out.onclick;
     document.getElementById('authTabs')?.append(authOut);
