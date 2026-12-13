@@ -251,6 +251,14 @@ export const COMMAND_CENTER_LAYOUT = `
   #app#app #screen-studio #screen-command .command-main {border:none!important;box-shadow:none!important;background:transparent!important}
   #app#app #screen-studio #screen-command .command-main-head {padding:0!important;margin:0!important;min-height:0!important;border:0!important}
   #app#app #screen-studio #screen-command .command-main-head #catTitle {display:none!important}
+  #app#app #screen-studio #screen-command .nova-index button[data-full] {
+    grid-template-columns:19px minmax(0,1fr) 16px;
+  }
+  #app#app #screen-studio #screen-command .nova-index button[data-full]::after {
+    content:'↗';font:500 18px/1 system-ui;color:var(--accent);
+    width:auto;height:auto;transform:none;border:none;
+  }
+  #app #screen-command .fxz-status:empty {display:none}
 </style>
 <script>
   (function () {
@@ -400,6 +408,7 @@ export const COMMAND_CENTER_LAYOUT = `
       back.setAttribute('aria-label','Volver al estudio');
       screen.scrollTop = scroll;
     }
+    const detailed = new Set(['fxz-video','fxz-audio','fxz-meet','fxz-chat','fxz-security','fxz-stats']);
     function populate() {
       list.replaceChildren();
       for(const [label,items] of groups) {
@@ -413,7 +422,21 @@ export const COMMAND_CENTER_LAYOUT = `
           row.type = 'button';
           row.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-'+icons[id]+'"></use></svg>';
           row.append(name);
+          if (detailed.has(id)) {
+            row.dataset.full = '';
+            row.title = 'Abrir en Ajustes completos';
+            row.setAttribute('aria-label',name+' · '+row.title);
+          }
           row.onclick = ()=>{
+            if (detailed.has(id)) {
+              restorePanel();
+              currentCategory = id;
+              search.value = '';
+              openCommand();
+              rail.querySelector('[aria-current="page"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+              back.focus({preventScroll:true});
+              return;
+            }
             lastButton = row;
             scroll = screen.scrollTop;
             screen.classList.remove('index-open');
