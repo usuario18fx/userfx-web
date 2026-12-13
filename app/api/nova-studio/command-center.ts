@@ -150,6 +150,47 @@ export const COMMAND_CENTER_LAYOUT = `
     #screen-command .fxz-rail-label { display:none; }
     #app #screen-command .command-rail .rail-cat { flex:none; }
   }
+  #app #screen-studio .nova-panel.editing {padding:10px;overflow:hidden}
+  #app #screen-studio .nova-panel.editing > :not(#screen-command) {display:none!important}
+  #app #screen-studio #screen-command.active {
+    position:static!important;display:flex!important;flex-direction:column;gap:8px;
+    width:100%!important;height:100%!important;min-height:0;overflow:auto;
+    background:transparent!important;padding:0!important;scrollbar-width:thin;
+  }
+  #app #screen-studio #screen-command .command-head {
+    position:static;display:grid!important;grid-template-columns:auto 1fr!important;
+    gap:8px;height:auto!important;padding:0!important;flex:none;
+  }
+  #app #screen-studio #screen-command :is(.command-rail,.micro,#catKicker){display:none!important}
+  #app #screen-studio #screen-command .command-title {display:block!important}
+  #app #screen-studio #screen-command .command-title h2 {font-size:17px}
+  #app #screen-studio #screen-command .search-box {grid-column:1/-1;display:flex!important;height:36px}
+  #app #screen-studio #screen-command .nova-category {
+    flex:none;width:100%;padding:9px;border:1px solid var(--accent);border-radius:9px;
+    background:#202127;color:white;font:600 14px system-ui;color-scheme:dark;
+  }
+  #app #screen-studio #screen-command :is(.command-body,.command-main) {
+    display:block!important;position:static;flex:none;width:100%;height:auto!important;max-height:none;
+    overflow:visible!important;padding:0!important;
+  }
+  #app #screen-studio #screen-command :is(.param-grid,.fxz-panel,.fxz-search,.fxz-group) {
+    grid-template-columns:minmax(0,1fr)!important;gap:7px;min-width:0;
+  }
+  #app #screen-studio #screen-command :is(.param,.fxz-row,.command-main-head) {
+    display:flex!important;flex-wrap:wrap;align-items:center;gap:7px;padding:8px!important;
+    min-height:0;height:auto;overflow-wrap:anywhere;
+  }
+  #app #screen-studio #screen-command :is(.param,.fxz-row,.command-main-head) > * {min-width:0;max-width:100%;white-space:normal}
+  #app #screen-studio #screen-command :is(select,video,input,button) {max-width:100%!important;min-width:0}
+  #app #screen-studio #screen-command #catTitle {font-size:15px}
+  @media(max-width:700px) and (orientation:portrait) {
+    #app #screen-studio .nova-panel.editing {height:45dvh}
+  }
+  @media(max-height:540px) and (orientation:landscape) {
+    #app #screen-studio .nova-panel.editing {padding:5px}
+    #app #screen-studio #screen-command .command-head {gap:4px}
+    #app #screen-studio #screen-command .command-title h2 {font-size:14px}
+  }
 </style>
 <script>
   (function () {
@@ -277,6 +318,60 @@ export const COMMAND_CENTER_LAYOUT = `
       if (currentCategory === 'fxz-security') panel.querySelector('[data-fxz-action="words"]')?.closest('.fxz-group')?.remove();
       return result;
     };
+    // Reuse the same settings, listeners and device tests in the studio sidebar.
+    const picker = document.createElement('select');
+    picker.className = 'nova-category';
+    picker.setAttribute('aria-label','Categoría de ajustes');
+    for (const [label,items] of groups) {
+      const group = document.createElement('optgroup');
+      group.label = label;
+      for (const [id,name] of items) group.append(new Option(name,id));
+      picker.append(group);
+    }
+    picker.onchange = () => rail.querySelector('[data-cat="'+picker.value+'"]')?.click();
+    const marker = document.createComment('settings');
+    const back = screen.querySelector('.back-btn');
+    const originalBack = back.textContent;
+    function restorePanel() {
+      if (!marker.parentNode) return;
+      const panel = screen.parentElement;
+      marker.replaceWith(screen);
+      screen.classList.remove('active');
+      picker.remove();
+      back.textContent = originalBack;
+      panel.classList.remove('editing');
+      if (panel.closest('.screen.active')) panel.querySelector('[data-action="settings"]').focus();
+    }
+    const originalClose = closeCommand;
+    closeCommand = function () {
+      if (marker.parentNode) return restorePanel();
+      return originalClose.apply(this,arguments);
+    };
+    document.addEventListener('click',event=>{
+      const trigger = event.target.closest('#screen-studio .nova-tools [data-action="settings"]');
+      if (!trigger) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const panel = trigger.closest('.nova-panel');
+      previousScreen = 'screen-studio';
+      screen.before(marker);
+      panel.append(screen);
+      panel.classList.add('editing');
+      screen.querySelector('.command-head').after(picker);
+      back.textContent = '← Volver';
+      search.value = '';
+      screen.classList.add('active');
+      renderCommand();
+      screen.scrollTop = 0;
+      back.focus({preventScroll:true});
+    },true);
+    new MutationObserver(()=>{
+      if (!screen.classList.contains('active')) restorePanel();
+    }).observe(screen,{attributes:true,attributeFilter:['class']});
+    new MutationObserver(()=>{
+      picker.value = owner();
+      if (marker.parentNode && document.activeElement !== search) screen.scrollTop = 0;
+    }).observe(rail,{childList:true});
     if (screen.classList.contains('active')) renderCommand();
   })();
 </script>
