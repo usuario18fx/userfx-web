@@ -259,6 +259,26 @@ export const COMMAND_CENTER_LAYOUT = `
     width:auto;height:auto;transform:none;border:none;
   }
   #app #screen-command .fxz-status:empty {display:none}
+  #app#app #screen-command .nova-cam {display:grid!important;grid-template-columns:minmax(0,1fr) minmax(275px,1fr);gap:14px;align-items:start}
+  #app#app #screen-command .nova-cam > * {min-width:0;grid-column:1/-1}
+  #app#app #screen-command .nova-cam > .nova-preview {grid-column:1;grid-row:1/3}
+  #app#app #screen-command .nova-cam > .nova-devices {grid-column:2;grid-row:1}
+  #app#app #screen-command .nova-cam > .nova-effects {grid-column:2;grid-row:2}
+  #app#app #screen-command .nova-cam .fxz-video {aspect-ratio:16/10;width:100%;height:auto;max-height:45vh}
+  #app#app #screen-command .nova-presets {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,94px),1fr));gap:9px;max-height:240px;overflow-y:auto;padding:4px;scrollbar-width:thin}
+  #app#app #screen-command .nova-presets button {
+    padding:4px!important;display:grid!important;gap:6px;align-content:start;border:1px solid #ffffff18!important;
+    border-radius:10px!important;background:#15161b!important;color:#d8d9e2!important;font:500 12px/1.4 system-ui!important;
+    white-space:normal!important;text-transform:none!important;letter-spacing:0!important;height:auto!important;min-width:0
+  }
+  #app#app #screen-command .nova-presets button[aria-pressed=true] {border-color:var(--accent)!important;color:var(--accent)!important;background:rgba(var(--accent-rgb),.09)!important}
+  #app#app #screen-command .nova-presets button:hover {border-color:#aaa!important}
+  #app#app #screen-command .nova-presets canvas {width:100%;aspect-ratio:16/10;border-radius:6px;background:radial-gradient(circle at 68% 35%,#fff5ce 0 10%,transparent 11%),linear-gradient(148deg,transparent 58%,#324363 59% 72%,#161e34 73%),linear-gradient(#618bc7,#fcaf87 63%,#c65978)}
+  @media(max-width:980px){
+    #app#app #screen-command .nova-cam {display:flex!important;flex-direction:column;align-items:stretch}
+    #app#app #screen-command .nova-cam > * {width:100%}
+    #app#app #screen-command .nova-presets {grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
 </style>
 <script>
   (function () {
@@ -322,6 +342,67 @@ export const COMMAND_CENTER_LAYOUT = `
       button.textContent = title + '  ↗';
       panel.append(button);
     }
+    function cameraLayout(panel,preview) {
+      const camera = preview.closest('.fxz-group');
+      const select = camera.querySelector('[data-fxz-pref="filter"]');
+      if(!select) return;
+      panel.classList.add('nova-cam');
+      camera.classList.add('nova-preview');
+      camera.querySelector('h4').textContent='Cámara';
+      function section(cls,title){
+        const box=document.createElement('section');
+        box.className='fxz-group '+cls;
+        const heading=document.createElement('h4');
+        heading.textContent=title;
+        box.append(heading);
+        return box;
+      }
+      const devices=section('nova-devices','Dispositivos');
+      const effects=section('nova-effects','Efectos');
+      camera.after(devices,effects);
+      select.closest('.fxz-row').remove();
+      select.hidden=true;
+      effects.append(select);
+      devices.append(...camera.querySelectorAll(':scope > .fxz-row'),camera.querySelector('[data-fxz-action="applyVideo"]').parentElement);
+      const presets=document.createElement('div');
+      presets.className='nova-presets';
+      presets.setAttribute('role','group');
+      presets.setAttribute('aria-label','Efectos de la vista previa local');
+      effects.append(presets);
+      const video=preview.querySelector('video');
+      const buttons=[];
+      function update(){
+        buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===select.selectedIndex)));
+        video.style.filter=select.value;
+      }
+      for (const option of select.options) {
+        const button=document.createElement('button');
+        button.type='button';
+        const thumb=document.createElement('canvas');
+        thumb.width=192;thumb.height=120;
+        thumb.setAttribute('aria-hidden','true');
+        thumb.style.filter=option.value;
+        button.append(thumb,option.textContent.replace(' (visual)',''));
+        button.onclick=()=>{
+          select.value=option.value;
+          select.dispatchEvent(new Event('change',{bubbles:true}));
+          update();
+        };
+        presets.append(button);
+        buttons.push(button);
+      }
+      update();
+      function paint(){
+        if(!video.videoWidth||!video.videoHeight)return;
+        const w=video.videoWidth,h=video.videoHeight,scale=Math.max(192/w,120/h);
+        for(const canvas of presets.querySelectorAll('canvas')){
+          canvas.getContext('2d')?.drawImage(video,(192-w*scale)/2,(120-h*scale)/2,w*scale,h*scale);
+        }
+      }
+      video.addEventListener('playing',paint);
+      video.addEventListener('emptied',()=>presets.querySelectorAll('canvas').forEach(c=>c.getContext('2d')?.clearRect(0,0,192,120)));
+      if(video.readyState>=2)paint();
+    }
     const renderOriginal = renderMain;
     renderMain = function () {
       if (currentCategory === 'fxz-general') currentCategory = 'account';
@@ -371,6 +452,7 @@ export const COMMAND_CENTER_LAYOUT = `
         grid.prepend(back);
       }
       if (!panel) return result;
+      if (currentCategory === 'fxz-video' && preview) cameraLayout(panel,preview);
       if (currentCategory === 'fxz-video') link(panel,'camera','Más opciones de video');
       if (currentCategory === 'fxz-audio') link(panel,'audio','Volumen y llamadas');
       if (currentCategory === 'fxz-stats') {
