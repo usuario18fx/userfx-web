@@ -29,7 +29,6 @@ function PrivateRoomRoute({ route }) {
   };
   const space = spaces[route.split("?")[0]];
   if (space) return <RoomNetwork space={space} />;
-  if (route.split("?")[0] === "#/private-room/legacy" || route.includes("?")) return <RoomNetwork space="myroom" />;
   return <PrivateRoomMyRoom />;
 }
 export function UserFXApp() {
