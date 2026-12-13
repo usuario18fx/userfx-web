@@ -53,7 +53,7 @@ function Signal({participant}:{participant:Participant}){
   );
 }
 export default function RoomPage() {
-  const { id } = useParams<{ id: string }>();
+  const id = useParams<{ id: string }>()?.id ?? "";
   const [info, setInfo] = useState<Info>();
   const [name, setName] = useState("");
   const [error, setError] = useState("");

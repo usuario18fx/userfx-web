@@ -16,3 +16,11 @@ Use the repository owner's source-format example as the canonical style for ever
 - Keep `map` callbacks, conditionals, event handlers, and animation props semantically identical: formatting must not modify runtime behavior.
 - These rules concern **source presentation**, not rendered UI styles or DOM structure.
 - Do not run whole-repository Prettier over TSX; Prettier's default output does not preserve this owner's preferred JSX layout. For broad retroactive restyling, review the changes before merging.
+
+## FX-MEMORY
+- Read .fx-memory/*.md before editing.
+- Preserve existing designs and functionality.
+- Update memory after every completed task.
+- Verify local and remote changes.
+- Never store secrets or personal data.
+- Validate the build before publishing.
