@@ -303,6 +303,15 @@ export const COMMAND_CENTER_LAYOUT = `
     display:flex!important;align-items:center;gap:9px;flex-wrap:wrap;min-width:0
   }
   #app#app #screen-command .command-title > .micro {display:none!important}
+  #app#app #authTabs {flex-wrap:wrap;align-items:center}
+  #app#app #authTabs .nova-out {margin-left:auto}
+  @media(max-width:540px){
+    #app#app #authTabs {gap:4px}
+    #app#app #authTabs .auth-tab {flex:1;min-width:0;font-size:10px!important;letter-spacing:0!important;padding:5px!important;white-space:normal}
+    #app#app #authTabs .nova-out {padding:0 6px!important}
+    #app#app #authTabs .nova-out svg {display:none}
+  }
+  #app#app #authTabs .nova-out,
   #app#app #screen-command .command-title .nova-out {
     display:inline-flex!important;align-items:center;justify-content:center;gap:5px;
     background:#29567f!important;color:#fff!important;border:1px solid #5483ac!important;
@@ -344,6 +353,9 @@ export const COMMAND_CENTER_LAYOUT = `
       window.top.location.replace('/#/');
     };
     screen.querySelector('.command-title').append(out);
+    const authOut = out.cloneNode(true);
+    authOut.onclick = out.onclick;
+    document.getElementById('authTabs')?.append(authOut);
     // END NOVA OUT
     const groups = [
       ['Personal', [['account','Perfil'],['appearance','Apariencia'],['accessibility','Accesibilidad'],['notifications','Notificaciones']]],
