@@ -180,13 +180,22 @@ export const NOVA_ROOM_CONTROLS = `
   #app#app #screen-studio .control-rail [data-p="flash"] svg path {stroke:white!important;fill:none!important}
   #app#app #screen-studio .control-rail [data-p="flash"].on svg path {fill:white!important}
   /* NOVA shell */
+  #app#app#app #screen-live.active {
+    --coral:#ec1c24;--fx22:#ec1c24!important;--fx22-rgb:236,28,36!important;--accent-ink:white!important;
+  }
+  #app#app :is(.auth-card,.ob-card,.launch-panel,#screen-command) {
+    border-color:var(--accent)!important;
+    box-shadow:inset 0 0 0 1px var(--accent),inset 0 0 0 4px #15161a,inset 0 0 0 5px rgba(var(--accent-rgb),.65),0 18px 65px #0008!important;
+  }
+  #app#app .auth-card input {border-color:#344859}
+  #app#app .auth-card input:focus {border-color:#29567f;box-shadow:0 0 0 3px rgba(41,86,127,.4)}
   :root,body,#app#app,#app#app :is(.screen,.launch,#roomResult,#callWait,#chatDrawer,#fxBottomNav,#nova-online),#nova-online {
     --fx-room:#29567f!important;--fx-room-rgb:41,86,127!important;
     --fx22:#29567f!important;--fx22-rgb:41,86,127!important;
     --accent:#29567f!important;--accent-rgb:41,86,127!important;--accent-ink:#fff!important;
     --mt-a:#29567f;--mt-hi:#29567f;--mt-mid:#213c56;--mt-rim:#29567f;
   }
-  #app#app #screen-live.active {--fx-room:#ff5a5f!important;--fx-room-rgb:255,90,95!important}
+  #app#app #screen-live.active {--fx-room:#ec1c24!important;--fx-room-rgb:236,28,36!important}
   #app#app #screen-private.active {--fx-room:#2ed3b7!important;--fx-room-rgb:46,211,183!important}
   #app#app #screen-general.active {--fx-room:#ffb020!important;--fx-room-rgb:255,176,32!important}
   #app#app :is(#screen-live,#screen-private,#screen-general).active {
