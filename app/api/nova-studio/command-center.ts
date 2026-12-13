@@ -165,10 +165,6 @@ export const COMMAND_CENTER_LAYOUT = `
   #app #screen-studio #screen-command .command-title {display:block!important}
   #app #screen-studio #screen-command .command-title h2 {font-size:17px}
   #app #screen-studio #screen-command .search-box {grid-column:1/-1;display:flex!important;height:36px}
-  #app #screen-studio #screen-command .nova-category {
-    flex:none;width:100%;padding:9px;border:1px solid var(--accent);border-radius:9px;
-    background:#202127;color:white;font:600 14px system-ui;color-scheme:dark;
-  }
   #app #screen-studio #screen-command :is(.command-body,.command-main) {
     display:block!important;position:static;flex:none;width:100%;height:auto!important;max-height:none;
     overflow:visible!important;padding:0!important;
@@ -191,6 +187,44 @@ export const COMMAND_CENTER_LAYOUT = `
     #app #screen-studio #screen-command .command-head {gap:4px}
     #app #screen-studio #screen-command .command-title h2 {font-size:14px}
   }
+  #app#app #screen-studio #screen-command {scrollbar-width:thin;scrollbar-color:#45464e transparent}
+  #app#app #screen-studio #screen-command .command-head {
+    display:flex!important;position:sticky!important;top:0;z-index:5;background:#18191e!important;
+    border:0!important;box-shadow:none!important;gap:10px;padding:5px 0 9px!important
+  }
+  #app#app #screen-studio #screen-command .back-btn {
+    width:34px!important;min-width:34px!important;height:34px!important;padding:0!important;
+    display:grid!important;place-items:center;border:0!important;border-radius:11px!important;
+    background:#ffffff0b!important;box-shadow:none!important;color:white!important
+  }
+  #app#app #screen-studio #screen-command .command-title h2 {
+    font:650 17px/1.25 system-ui!important;text-transform:none!important;letter-spacing:0!important;color:#fafafa!important
+  }
+  #app#app #screen-studio #screen-command :is(.command-head .search-box,.nova-index),
+  #app#app #screen-studio #screen-command.index-open .command-body {display:none!important}
+  #app#app #screen-studio #screen-command.index-open .nova-index {display:block!important;padding:0 3px 12px}
+  #app#app #screen-studio #screen-command .nova-index h3 {
+    margin:16px 6px 5px;color:#a5a6b1;font:650 10px/1.4 system-ui;letter-spacing:1.4px;text-transform:uppercase
+  }
+  #app#app #screen-studio #screen-command .nova-index h3:first-child {margin-top:0}
+  #app#app #screen-studio #screen-command .nova-index button {
+    display:grid!important;grid-template-columns:19px 1fr 6px;gap:10px;align-items:center;
+    width:100%;text-align:left;padding:10px 9px!important;min-height:42px;
+    font:500 13px/1.35 system-ui!important;letter-spacing:0!important;text-transform:none!important;
+    background:transparent!important;color:#f4f4f7!important;box-shadow:none!important;border:none!important;
+    border-radius:9px!important;white-space:normal
+  }
+  #app#app #screen-studio #screen-command .nova-index button:is(:hover,:focus-visible){background:rgba(var(--accent-rgb),.12)!important}
+  #app#app #screen-studio #screen-command .nova-index button:after {content:'';width:5px;height:5px;border:solid #858691;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+  #app#app #screen-studio #screen-command .nova-index svg {color:var(--accent);width:18px;height:18px}
+  #app#app #screen-studio #screen-command .nova-filter {background:#ffffff08!important;color:white!important;border:1px solid #ffffff16!important;border-radius:9px!important;width:100%;padding:9px 10px!important;font:13px system-ui!important;margin:0 0 12px}
+  #app#app #screen-studio #screen-command .command-main-head h3 {font:600 15px/1.3 system-ui!important;text-transform:none!important;letter-spacing:0!important}
+  #app#app #screen-studio #screen-command.active {border:none!important;box-shadow:none!important;outline:0!important;border-radius:10px!important}
+  #app#app #screen-studio #screen-command .command-head {justify-content:flex-start!important;background:#191a20!important;padding:4px 6px!important;border-radius:8px}
+  #app#app #screen-studio #screen-command .command-title {margin:0!important;text-align:left!important}
+  #app#app #screen-studio #screen-command .back-btn:focus:not(:focus-visible) {outline:none!important}
+  #app#app #screen-studio #screen-command::-webkit-scrollbar {width:4px!important}
+  #app#app #screen-studio #screen-command::-webkit-scrollbar-thumb {background:#484951!important;border:none!important}
 </style>
 <script>
   (function () {
@@ -319,16 +353,53 @@ export const COMMAND_CENTER_LAYOUT = `
       return result;
     };
     // Reuse the same settings, listeners and device tests in the studio sidebar.
-    const picker = document.createElement('select');
-    picker.className = 'nova-category';
-    picker.setAttribute('aria-label','Categoría de ajustes');
-    for (const [label,items] of groups) {
-      const group = document.createElement('optgroup');
-      group.label = label;
-      for (const [id,name] of items) group.append(new Option(name,id));
-      picker.append(group);
+    const menu = document.createElement('nav');
+    menu.className = 'nova-index';
+    menu.setAttribute('aria-label','Categorías de ajustes');
+    const filter = document.createElement('input');
+    filter.type = 'search';
+    filter.className = 'nova-filter';
+    filter.placeholder = 'Buscar categoría';
+    filter.setAttribute('aria-label',filter.placeholder);
+    const list = document.createElement('div');
+    menu.append(filter,list);
+    const icons = {account:'users',appearance:'sparkle',accessibility:'screen',notifications:'volume',
+      'fxz-video':'camera','fxz-audio':'mic','fxz-meet':'users','fxz-chat':'chat','fxz-security':'lock','fxz-stats':'gear'};
+    const normalize = s => s.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+    let lastButton, scroll = 0;
+    function showIndex() {
+      screen.classList.add('index-open');
+      back.setAttribute('aria-label','Volver al estudio');
+      screen.scrollTop = scroll;
     }
-    picker.onchange = () => rail.querySelector('[data-cat="'+picker.value+'"]')?.click();
+    function populate() {
+      list.replaceChildren();
+      for(const [label,items] of groups) {
+        const matches = items.filter(([id,name])=>normalize(label+' '+name).includes(normalize(filter.value.trim())));
+        if(!matches.length) continue;
+        const heading = document.createElement('h3');
+        heading.textContent = label;
+        list.append(heading);
+        for(const [id,name] of matches) {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-'+icons[id]+'"></use></svg>';
+          row.append(name);
+          row.onclick = ()=>{
+            lastButton = row;
+            scroll = screen.scrollTop;
+            screen.classList.remove('index-open');
+            back.setAttribute('aria-label','Volver a categorías');
+            rail.querySelector('[data-cat="'+id+'"]').click();
+            screen.scrollTop = 0;
+            back.focus({preventScroll:true});
+          };
+          list.append(row);
+        }
+      }
+      if(!list.childElementCount) list.textContent='Sin resultados';
+    }
+    filter.oninput = populate;
     const marker = document.createComment('settings');
     const back = screen.querySelector('.back-btn');
     const originalBack = back.textContent;
@@ -337,14 +408,22 @@ export const COMMAND_CENTER_LAYOUT = `
       const panel = screen.parentElement;
       marker.replaceWith(screen);
       screen.classList.remove('active');
-      picker.remove();
+      menu.remove();
+      screen.classList.remove('index-open');
+      back.removeAttribute('aria-label');
       back.textContent = originalBack;
       panel.classList.remove('editing');
       if (panel.closest('.screen.active')) panel.querySelector('[data-action="settings"]').focus();
     }
     const originalClose = closeCommand;
     closeCommand = function () {
-      if (marker.parentNode) return restorePanel();
+      if (marker.parentNode) {
+        if(screen.classList.contains('index-open')) return restorePanel();
+        renderMain();
+        showIndex();
+        lastButton?.focus({preventScroll:true});
+        return;
+      }
       return originalClose.apply(this,arguments);
     };
     document.addEventListener('click',event=>{
@@ -357,8 +436,12 @@ export const COMMAND_CENTER_LAYOUT = `
       screen.before(marker);
       panel.append(screen);
       panel.classList.add('editing');
-      screen.querySelector('.command-head').after(picker);
-      back.textContent = '← Volver';
+      screen.querySelector('.command-head').after(menu);
+      back.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-back"></use></svg>';
+      filter.value = '';
+      scroll = 0;
+      populate();
+      showIndex();
       search.value = '';
       screen.classList.add('active');
       renderCommand();
@@ -369,7 +452,7 @@ export const COMMAND_CENTER_LAYOUT = `
       if (!screen.classList.contains('active')) restorePanel();
     }).observe(screen,{attributes:true,attributeFilter:['class']});
     new MutationObserver(()=>{
-      picker.value = owner();
+
       if (marker.parentNode && document.activeElement !== search) screen.scrollTop = 0;
     }).observe(rail,{childList:true});
     if (screen.classList.contains('active')) renderCommand();
