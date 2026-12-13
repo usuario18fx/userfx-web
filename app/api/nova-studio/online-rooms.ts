@@ -21,6 +21,16 @@ export const ONLINE_ROOMS = `
 #nova-online input[type=checkbox]{accent-color:var(--accent)}
 #nova-online [hidden]{display:none!important}
 #nova-online img{width:100%;max-height:145px;object-fit:cover;border-radius:10px}
+#nova-online:has(.fx-join){padding:26px 26px 20px;background:#191b21;border-radius:16px}
+#nova-online:has(.fx-join) h2{font-size:21px;text-align:center;margin:0 18px 25px}
+#nova-online .fx-join input:not([type=checkbox]){background:#101218;font-size:16px;padding:10px 12px;margin:8px 0 15px}
+#nova-online .fx-join .option{display:flex;align-items:center;gap:10px;font-size:14px;margin:14px 0;color:#e2e7f0}
+#nova-online .option input{width:17px;height:17px;accent-color:#2678ed;margin:0}
+#nova-online .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
+#nova-online .actions button{width:auto;min-width:98px;margin:0;min-height:38px;padding:8px 16px}
+#nova-online .actions button[type=submit]{background:#1866db!important;color:white!important;font-weight:600}
+#nova-online .actions button:disabled{opacity:.48;cursor:not-allowed}
+@media(max-width:420px){#nova-online:has(.fx-join){padding:22px 16px}#nova-online .actions button{flex:1}}
 </style>
 <script>
 (()=>{
@@ -102,9 +112,10 @@ launch.onclick=()=>{
  try{localStorage.setItem(key,JSON.stringify(data))}catch{}
  save.disabled=true;
  try{
- const {id}=await request('create',{...data,name:ownerName(),mode,cover});
+ const {id,meetingId}=await request('create',{...data,name:ownerName(),mode,cover});
  if(revision!==version)return;
- show('Sala creada','<label>Enlace de invitación<input readonly></label><button id="copyLink">Copiar enlace</button><button type="submit">Entrar como anfitrión</button>');
+ show('Sala creada','<p>ID de reunión · <strong id="meetingNumber"></strong></p><label>Enlace de invitación<input readonly></label><button id="copyLink">Copiar enlace</button><button type="submit">Entrar como anfitrión</button>');
+ $('#meetingNumber').textContent=meetingId;
  $('input').value=location.origin+path(id);
  $('#copyLink').onclick=()=>navigator.clipboard.writeText($('input').value).then(()=>$('#copyLink').textContent='Copiado').catch(()=>{$('input').select()});
  $('[type=submit]').onclick=()=>visit(id);
@@ -114,28 +125,44 @@ launch.onclick=()=>{
 };
 const join=document.getElementById('fxJoinOpen');
 join.onclick=()=>{
- show('Unirse a una sala','<form><label>Enlace de invitación<input autofocus required inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Pega el enlace de FX-ROOMCALL" aria-describedby="room-error"></label><button type="submit">Ver sala</button></form>');
- const input=$('input');
+ show('Unirse a una reunión','<form class="fx-join">'+
+ '<input aria-label="ID de reunión o enlace" autofocus required autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="ID de reunión o enlace" aria-describedby="room-error">'+
+ '<input aria-label="Tu nombre" required maxlength="32" autocomplete="name" placeholder="Tu nombre">'+
+ '<label class="option"><input type="checkbox" checked>Entrar con el micrófono apagado</label>'+
+ '<label class="option"><input type="checkbox" checked>Entrar con la cámara apagada</label>'+
+ '<div class="actions"><button type="button">Cancelar</button><button type="submit" disabled>Unirse</button></div></form>');
+ const form=$('form'),[input,name,mute,hide,cancel,submit]=form.elements,version=revision;
+ name.value=ownerName().slice(0,32);
+ cancel.onclick=()=>modal.close();
  input.focus();
- input.oninput=()=>{
-   input.removeAttribute('aria-invalid');
-   $('[role=alert]').textContent='';
- };
- $('form').onsubmit=e=>{
+ let busy=false;
+ function update(){
+   submit.disabled=busy||!input.value.trim()||!name.value.trim();
+ }
+ form.oninput=()=>{input.removeAttribute('aria-invalid');$('[role=alert]').textContent='';update()};
+ form.onsubmit=async e=>{
    e.preventDefault();
-   let id;
+   if(submit.disabled)return;
+   busy=true;update();input.readOnly=true;
    try{
-     const url=new URL(input.value.trim(),location.origin);
-     const parts=url.pathname.split('/');
-     if(url.origin!==location.origin||url.username||url.password||parts[1]!=='room'||!(/^[a-f0-9]{40}$/).test(parts[2])||parts.length>4||(parts.length===4&&parts[3]!==''))throw Error();
-     id=parts[2];
-   }catch{
-     input.setAttribute('aria-invalid','true');
-     error(Error('Pega un enlace de invitación válido de '+location.host+'.'));
-     input.focus();
-     return;
-   }
-   visit(id);
+     const value=input.value.trim(),number=value.replace(/[ -]/g,'');
+     let id;
+     if(/^[0-9]{11}$/.test(number)){
+       ({id}=await request('resolve',{meetingId:number}));
+     }else{
+       const url=new URL(value,location.origin);
+       const parts=url.pathname.split('/');
+       if(url.origin!==location.origin||url.username||url.password||parts[1]!=='room'||parts.length>4||(parts.length===4&&parts[3]!==''))throw Error('Usa un ID de 11 dígitos o un enlace de '+location.host+'.');
+       id=parts[2];
+     }
+     if(version!==revision||!modal.open)return;
+     if(!/^[a-f0-9]{40}$/.test(id))throw Error('Revisa el enlace de la reunión.');
+     sessionStorage.setItem('fx-join:'+id,JSON.stringify({expires:Date.now()+60000,name:name.value.trim(),mic:!mute.checked,cam:!hide.checked}));
+     visit(id);
+   }catch(e){
+     if(version!==revision||!modal.open)return;
+     input.setAttribute('aria-invalid','true');error(e);input.focus();
+   }finally{busy=false;input.readOnly=false;update()}
  };
 };
 panel.querySelector('[onclick="openHost()"]').onclick=async()=>{
@@ -149,7 +176,7 @@ panel.querySelector('[onclick="openHost()"]').onclick=async()=>{
  list.textContent=rooms.length?'':'Sin salas activas.';
  for(const r of rooms){
  const row=document.createElement('div');row.className='nova-entry';
- const open=document.createElement('button');open.textContent=modes[r.mode]+' · '+r.title;open.onclick=()=>visit(r.id);
+ const open=document.createElement('button');open.textContent=(r.meetingId?r.meetingId+' · ':'')+r.title;open.title=open.textContent;open.onclick=()=>visit(r.id);
  const copy=document.createElement('button');copy.textContent='Copiar';
  copy.onclick=()=>navigator.clipboard.writeText(location.origin+path(r.id)).then(()=>copy.textContent='Copiado').catch(error);
  row.append(open,copy);list.append(row);

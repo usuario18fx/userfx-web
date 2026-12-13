@@ -41,6 +41,21 @@ export default function RoomPage() {
   const [info, setInfo] = useState<Info>();
   const [name, setName] = useState("");
   const [error, setError] = useState("");
+  const [mic, setMic] = useState(false);
+  const [cam, setCam] = useState(false);
+  useEffect(() => {
+    try {
+      const key = "fx-join:" + id;
+      const raw = sessionStorage.getItem(key);
+      if (!raw) return;
+      sessionStorage.removeItem(key);
+      const prefs = JSON.parse(raw);
+      if (!(prefs.expires > Date.now())) return;
+      if (typeof prefs.name === "string") setName(prefs.name.slice(0, 32));
+      setMic(prefs.mic === true);
+      setCam(prefs.cam === true);
+    } catch {}
+  }, [id]);
   const [busy, setBusy] = useState(false);
   const [waiting, setWaiting] = useState(false);
   const [room, setRoom] = useState<Room>();
@@ -186,6 +201,8 @@ export default function RoomPage() {
       setRoom(call);
       setPublish(auth.publish);
       setChat(auth.chat);
+      if (auth.publish && mic) void call.localParticipant.setMicrophoneEnabled(true).catch(report);
+      if (auth.publish && cam) void call.localParticipant.setCameraEnabled(true).catch(report);
       refresh();
     } catch (e) {
       if (g === generation.current) {
@@ -270,7 +287,7 @@ export default function RoomPage() {
           <p>
             {mode === "live" && !info.isHost
               ? "Entrarás como espectador."
-              : "Entrarás con la cámara y el micrófono apagados."}
+              : "Micrófono " + (mic ? "encendido" : "apagado") + " · Cámara " + (cam ? "encendida" : "apagada")}
           </p>
           {!info.isHost && (
             <input

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { randomBytes, createHash } from "node:crypto";
+import { randomBytes, randomInt, createHash } from "node:crypto";
 import Redis from "ioredis";
 import { AccessToken, RoomServiceClient } from "livekit-server-sdk";
 import { readVaultSession } from "../../../../lib/vault-session.js";
@@ -36,6 +36,7 @@ type Room = {
   host: string;
   waiting: boolean;
   chat: boolean;
+  meetingId?: string;
   expires: number;
   cover: string;
 };
@@ -85,9 +86,19 @@ export async function POST(req: NextRequest) {
           .digest("hex")
       : null;
     const mine = prefix + "owner:" + owner;
-    if (action === "list" || action === "create") {
+    if (action === "list" || action === "create" || action === "resolve") {
       if (!owner || !session?.features?.oncam)
-        return fail("Abre NOVA con una sesión válida.", 401);
+        return fail("Abre FX-ROOMCALL con una sesión válida.", 401);
+      if (action === "resolve") {
+        if (typeof b.meetingId !== "string" || !/^[0-9]{11}$/.test(b.meetingId)) return fail("Revisa el ID de reunión.");
+        const limit = mine + ":lookup:" + Math.floor(Date.now() / 60000);
+        const count = await db.incr(limit);
+        if (count === 1) await db.expire(limit, 120);
+        if (count > 12) return fail("Espera un minuto antes de volver a intentarlo.", 429);
+        const resolved = await db.get(prefix + "number:" + b.meetingId);
+        if (!resolved || !(await db.exists(prefix + resolved))) return fail("Esta reunión no existe o ya terminó.", 404);
+        return reply({ id: resolved });
+      }
       await db.zremrangebyscore(mine, "-inf", Date.now());
       if (action === "list") {
         const ids = await db.zrevrange(mine, 0, 19);
@@ -97,7 +108,7 @@ export async function POST(req: NextRequest) {
             if (!raw) return null;
             const r: Room = JSON.parse(raw);
             return r.owner === owner
-              ? { id: x, title: r.title, mode: r.mode, expires: r.expires }
+              ? { id: x, meetingId: r.meetingId, title: r.title, mode: r.mode, expires: r.expires }
               : null;
           }),
         );
@@ -147,10 +158,18 @@ export async function POST(req: NextRequest) {
         chat: b.chat === true && session.features.chat === true,
         expires: Date.now() + ttl * 1000,
       };
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const number = String(randomInt(10000000000, 100000000000));
+        if (await db.set(prefix + "number:" + number, room.id, "EX", ttl, "NX")) {
+          room.meetingId = number;
+          break;
+        }
+      }
+      if (!room.meetingId) return fail("No se pudo asignar el ID. Inténtalo de nuevo.", 503);
       await db.set(prefix + room.id, JSON.stringify(room), "EX", ttl);
       await db.zadd(mine, room.expires, room.id);
       await db.expire(mine, ttl + 60);
-      return reply({ id: room.id });
+      return reply({ id: room.id, meetingId: room.meetingId });
     }
     if (!valid(id)) return fail("Enlace inválido");
     const k = prefix + id;
