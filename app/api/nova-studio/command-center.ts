@@ -298,6 +298,22 @@ export const COMMAND_CENTER_LAYOUT = `
   #app#app #screen-studio #screen-command .nova-cam :is(button,select) {white-space:normal!important;min-width:0!important;max-width:100%!important;overflow-wrap:anywhere}
   #app#app #screen-studio #screen-command .nova-cam .fxz-row select {width:100%}
   #app#app #screen-studio #screen-command .nova-cam .fxz-status {font:12px/1.4 system-ui;padding:6px}
+  /* NOVA OUT */
+  #app#app #screen-command .command-head .command-title {
+    display:flex!important;align-items:center;gap:9px;flex-wrap:wrap;min-width:0
+  }
+  #app#app #screen-command .command-title > .micro {display:none!important}
+  #app#app #screen-command .command-title .nova-out {
+    display:inline-flex!important;align-items:center;justify-content:center;gap:5px;
+    background:#29567f!important;color:#fff!important;border:1px solid #5483ac!important;
+    border-radius:5px!important;font:700 12px system-ui!important;letter-spacing:.06em;
+    padding:0 10px!important;height:36px!important;min-width:0;cursor:pointer
+  }
+  #app#app #screen-command .nova-out:hover {background:#366c9d!important}
+  #app#app #screen-studio #screen-command .command-head .command-title {flex:1}
+  #app#app #screen-studio #screen-command .nova-out {margin-left:auto}
+  #app#app #screen-studio #screen-command:not(.index-open) .command-title .nova-out {display:none!important}
+  /* END NOVA OUT */
 </style>
 <script>
   (function () {
@@ -313,6 +329,22 @@ export const COMMAND_CENTER_LAYOUT = `
     search.placeholder = 'Buscar ajustes…';
 
     // Keep the original keys: saved preferences and action handlers use item indices.
+    // NOVA OUT
+    const out = document.createElement('button');
+    out.type = 'button';
+    out.className = 'nova-out';
+    out.title = 'Salir de NOVA y volver a My Room';
+    out.setAttribute('aria-label','OUT · '+out.title);
+    out.innerHTML = '<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H4v18h6M9 12h12m-5-5 5 5-5 5"/></svg>OUT';
+    out.onclick = () => {
+      if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+      screen.querySelector('[data-fxz-action="stop"]')?.click();
+      document.querySelector('[data-p="flash"].on')?.click();
+      if(typeof stopMedia==='function') stopMedia();
+      window.top.location.replace('/#/');
+    };
+    screen.querySelector('.command-title').append(out);
+    // END NOVA OUT
     const groups = [
       ['Personal', [['account','Perfil'],['appearance','Apariencia'],['accessibility','Accesibilidad'],['notifications','Notificaciones']]],
       ['Dispositivos', [['fxz-video','Cámara y efectos'],['fxz-audio','Audio']]],
