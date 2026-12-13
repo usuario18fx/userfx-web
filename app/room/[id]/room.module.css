@@ -1,5 +1,5 @@
 .page {
-  --tone: #ffb020;
+  --tone: #29567f;
   position: fixed;
   inset: 0;
   overflow: auto;
@@ -14,10 +14,13 @@
   overflow-wrap: anywhere;
   color-scheme: dark;
 }
-.page[data-mode="live"] {
+.page[data-mode="general"]:has(.grid) {
+  --tone: #ffb020;
+}
+.page[data-mode="live"]:has(.grid) {
   --tone: #ff666f;
 }
-.page[data-mode="private"] {
+.page[data-mode="private"]:has(.grid) {
   --tone: #36ddc4;
 }
 .page :is(header, nav, form) {
@@ -157,4 +160,11 @@
     font-size: 13px;
     padding: 8px;
   }
+}
+
+.page:not(:has(.grid)) .primary {
+  color: white;
+}
+.page:not(:has(.grid)) :is(header b, small, summary) {
+  color: #deedff;
 }
