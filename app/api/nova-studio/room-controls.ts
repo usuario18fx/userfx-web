@@ -179,6 +179,33 @@ export const NOVA_ROOM_CONTROLS = `
   }
   #app#app #screen-studio .control-rail [data-p="flash"] svg path {stroke:white!important;fill:none!important}
   #app#app #screen-studio .control-rail [data-p="flash"].on svg path {fill:white!important}
+  /* NOVA shell */
+  :root,body,#app#app,#app#app :is(.screen,.launch,#roomResult,#callWait,#chatDrawer,#fxBottomNav,#nova-online),#nova-online {
+    --fx-room:#29567f!important;--fx-room-rgb:41,86,127!important;
+    --fx22:#29567f!important;--fx22-rgb:41,86,127!important;
+    --accent:#29567f!important;--accent-rgb:41,86,127!important;--accent-ink:#fff!important;
+    --mt-a:#29567f;--mt-hi:#29567f;--mt-mid:#213c56;--mt-rim:#29567f;
+  }
+  #app#app #screen-live.active {--fx-room:#ff5a5f!important;--fx-room-rgb:255,90,95!important}
+  #app#app #screen-private.active {--fx-room:#2ed3b7!important;--fx-room-rgb:46,211,183!important}
+  #app#app #screen-general.active {--fx-room:#ffb020!important;--fx-room-rgb:255,176,32!important}
+  #app#app :is(#screen-live,#screen-private,#screen-general).active {
+    --accent:var(--fx-room)!important;--accent-rgb:var(--fx-room-rgb)!important;--accent-ink:#101318!important;
+    --mt-a:var(--accent);--mt-hi:var(--accent);--mt-mid:rgba(var(--accent-rgb),.45);--mt-rim:var(--accent);
+  }
+  #app#app #screen-studio #coreLaunch,#app#app #screen-studio #coreLaunch *,
+  #app#app #screen-studio .camera-top .nova-profile .brand-mark,
+  #app#app #authSubmit,#app#app #authSubmit *,#nova-online button[type=submit] {
+    color:#fff!important
+  }
+  #app#app #screen-auth #authSubmit,#app#app #screen-studio .mode-node.selected,
+  #app#app #fxBottomNav button:is(.active,[aria-current="page"]),#app#app #screen-auth .auth-tab.active {
+    background:#29567f!important;color:white!important;border-color:#29567f!important
+  }
+  #app#app #screen-studio .mode-node.selected *,#app#app #fxBottomNav button[aria-current="page"] .ico {color:white!important}
+  #app#app #screen-studio .nova-panel .micro,#app#app #screen-command .fxz-group h4,
+  #app#app #screen-command .nova-cam-tabs button[aria-pressed=true],#app#app #screen-command .nova-presets button[aria-pressed=true] {color:#e0efff!important}
+  /* End NOVA shell */
 </style>
 <script>
 (() => {
