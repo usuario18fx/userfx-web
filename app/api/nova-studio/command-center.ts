@@ -346,7 +346,7 @@ export const COMMAND_CENTER_LAYOUT = `
     const out = document.createElement('button');
     out.type = 'button';
     out.className = 'nova-out';
-    out.title = 'Salir de NOVA y volver a My Room';
+    out.title = 'Salir de FX-ROOMCALL y volver al inicio';
     out.setAttribute('aria-label','OUT · '+out.title);
     out.innerHTML = '<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H4v18h6M9 12h12m-5-5 5 5-5 5"/></svg>OUT';
     out.onclick = () => {
@@ -363,7 +363,7 @@ export const COMMAND_CENTER_LAYOUT = `
       exit.className = 'nova-signout';
       exit.firstElementChild.classList.add('ico');
       exit.lastChild.textContent = 'Cerrar sesión';
-      exit.title = 'Cerrar sesión de NOVA y volver a My Room';
+      exit.title = 'Cerrar sesión de FX-ROOMCALL y volver al inicio';
       exit.setAttribute('aria-label',exit.title);
       exit.onclick = () => {
         if (currentUser()) logoutUser(false);
@@ -554,7 +554,7 @@ export const COMMAND_CENTER_LAYOUT = `
         return result;
       }
       screen.querySelector('.command-main').scrollTop = 0;
-      document.getElementById('catKicker').textContent = parent[currentCategory] ? titles[owner()] : 'NOVA STUDIO';
+      document.getElementById('catKicker').textContent = parent[currentCategory] ? titles[owner()] : 'FX-ROOMCALL';
       if (titles[currentCategory]) document.getElementById('catTitle').textContent = titles[currentCategory];
       if (parent[currentCategory]) {
         const back = document.createElement('button');

@@ -2,9 +2,7 @@
           import VaultHome from "../FX/Landing";
 import PrivateRoomDirectGate from "./PR-DirectGate";
 
-          import PrivateRoomMyRoom from "./PR-MyRoom";
-          import RoomNetwork from "./RoomFX/RoomNetwork";
-
+import FXRoomCall from "./FXRoomCall";
           function getRoute() {
             return typeof window !== "undefined" ? window.location.hash || "#/" : "#/";
           }
@@ -19,17 +17,6 @@ function hasVerifiedSpecialCode() {
   } catch {
     return false;
   }
-}
-function PrivateRoomRoute({ route }) {
-  const spaces = {
-    "#/private-room/stage": "stage",
-    "#/private-room/gallery": "gallery",
-    "#/private-room/buzon": "buzon",
-    "#/private-room/profiles": "profiles",
-  };
-  const space = spaces[route.split("?")[0]];
-  if (space) return <RoomNetwork space={space} />;
-  return <PrivateRoomMyRoom />;
 }
 export function UserFXApp() {
   const [route, setRoute] = useState(getRoute);
@@ -117,17 +104,10 @@ export function UserFXApp() {
       if (timer) window.clearTimeout(timer);
     };
   }, []);
-  if (route === "#/private-room-access" || route === "#/private-room-access/plans") {
-    return (
-<>
-<PrivateRoomDirectGate><PrivateRoomMyRoom /></PrivateRoomDirectGate>
-</>
-    );
-  }
   if (route.startsWith("#/private-room")) {
     return (
 <PrivateRoomDirectGate>
-<PrivateRoomRoute route={route} />
+<FXRoomCall />
 </PrivateRoomDirectGate>
     );
   }

@@ -1,5 +1,7 @@
 export const NOVA_ROOM_CONTROLS = `
 <style>
+  #screen-studio:not(:has(.nova-panel)) {visibility:hidden!important}
+  #app:has(#screen-studio.active:not(:has(.nova-panel)))::before {content:"FX-ROOMCALL · Si la sala no abre, recarga la página.";position:fixed;inset:45% 0 auto;color:white;text-align:center;z-index:9999}
   #screen-studio.active {
     display:grid;
     grid-template-columns:minmax(0,1fr) clamp(240px,21vw,320px);

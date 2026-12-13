@@ -7,10 +7,7 @@ import { EASE } from "@/lib/motion";
 const ACCENT = "#6fb8c8";
 const COLUMNS = [
   { title: "Spaces", links: [
-    { label: "MyRoom", href: "#/private-room" },
-    { label: "Stage", href: "#/private-room/stage" },
-    { label: "Gallery", href: "#/private-room/gallery" },
-    { label: "Inbox", href: "#/private-room/buzon" },
+    { label: "FX-ROOMCALL", href: "#/private-room" },
   ] },
   { title: "Access", links: [
     { label: "Get my code", href: "#/private-room-access/plans" },

@@ -509,7 +509,7 @@ function CtaPill() {
             letterSpacing: "-.02em",
             fontWeight: 600,
           }}>
-          <RollLabel>{hasAccess ? "Open MyRoom" : HERO.cta}</RollLabel>
+          <RollLabel>{hasAccess ? "Open FX-ROOMCALL" : HERO.cta}</RollLabel>
           <Glyph
             name="caret"
             className="transition-transform duration-500 group-hover:translate-x-1"
