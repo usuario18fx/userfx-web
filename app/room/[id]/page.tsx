@@ -519,8 +519,10 @@ Esperando al anfitrión…
 {canPublish&&(
 <div className={styles.tabs}>
 {["Video","Audio","Vista"].map(item=>(
-<button key={item} aria-pressed={tab===item} onClick={()=>setTab(item)}>
-{item}
+<button type="button" key={item} title={item} aria-label={item} aria-pressed={tab===item} onClick={()=>setTab(item)}>
+<span aria-hidden="true" style={{fontSize:20,lineHeight:1}}>
+{item==="Video"?"🎥":item==="Audio"?"🎙️":"👁️"}
+</span>
 </button>
 ))}
 </div>
