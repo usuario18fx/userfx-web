@@ -261,7 +261,7 @@ export const COMMAND_CENTER_LAYOUT = `
   #app #screen-command .fxz-status:empty {display:none}
   #app#app #screen-command .nova-cam {display:grid!important;grid-template-columns:minmax(0,1fr) minmax(275px,1fr);gap:14px;align-items:start}
   #app#app #screen-command .nova-cam > * {min-width:0;grid-column:1/-1}
-  #app#app #screen-command .nova-cam > .nova-preview {grid-column:1;grid-row:1/3}
+  #app#app #screen-command .nova-cam > .nova-settings-preview {grid-column:1;grid-row:1/3}
   #app#app #screen-command .nova-cam > .nova-devices {grid-column:2;grid-row:1}
   #app#app #screen-command .nova-cam > .nova-effects {grid-column:2;grid-row:2}
   #app#app #screen-command .nova-cam .fxz-video {aspect-ratio:16/10;width:100%;height:auto;max-height:45vh}
@@ -279,6 +279,25 @@ export const COMMAND_CENTER_LAYOUT = `
     #app#app #screen-command .nova-cam > * {width:100%}
     #app#app #screen-command .nova-presets {grid-template-columns:repeat(3,minmax(0,1fr))}
   }
+  #app#app #screen-studio #screen-command .nova-cam {
+    display:flex!important;flex-direction:column;align-items:stretch;gap:8px;width:100%;container-type:inline-size
+  }
+  #app#app #screen-studio #screen-command .nova-cam .fxz-group {
+    width:100%;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important
+  }
+  #app#app #screen-studio #screen-command .nova-cam :is(.fxz-group[hidden],.fxz-group h4,select[hidden]) {display:none!important}
+  #app#app #screen-studio #screen-command .nova-cam-tabs {display:flex;flex-wrap:wrap;gap:3px;padding:3px;background:#101115;border-radius:5px}
+  #app#app #screen-studio #screen-command .nova-cam-tabs button {
+    flex:1 0 auto;min-width:0;padding:8px 3px!important;font:550 12px system-ui!important;letter-spacing:0!important;
+    text-transform:none!important;border:0!important;background:transparent!important;color:#c5c6cf!important;border-radius:4px!important
+  }
+  #app#app #screen-studio #screen-command .nova-cam-tabs button[aria-pressed=true] {color:var(--accent)!important;background:rgba(var(--accent-rgb),.15)!important}
+  #app#app #screen-studio #screen-command .nova-presets {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px;max-height:55dvh}
+  #app#app #screen-studio #screen-command .nova-presets :is(canvas,button){border-radius:5px!important}
+  #app#app #screen-studio #screen-command .nova-cam :is(.fxz-actions,.prem-dock) {flex-wrap:wrap}
+  #app#app #screen-studio #screen-command .nova-cam :is(button,select) {white-space:normal!important;min-width:0!important;max-width:100%!important;overflow-wrap:anywhere}
+  #app#app #screen-studio #screen-command .nova-cam .fxz-row select {width:100%}
+  #app#app #screen-studio #screen-command .nova-cam .fxz-status {font:12px/1.4 system-ui;padding:6px}
 </style>
 <script>
   (function () {
@@ -347,7 +366,7 @@ export const COMMAND_CENTER_LAYOUT = `
       const select = camera.querySelector('[data-fxz-pref="filter"]');
       if(!select) return;
       panel.classList.add('nova-cam');
-      camera.classList.add('nova-preview');
+      camera.classList.add('nova-settings-preview');
       camera.querySelector('h4').textContent='Cámara';
       function section(cls,title){
         const box=document.createElement('section');
@@ -374,6 +393,8 @@ export const COMMAND_CENTER_LAYOUT = `
       function update(){
         buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===select.selectedIndex)));
         video.style.filter=select.value;
+        const studioVideo=document.getElementById('cameraVideo');
+        if(studioVideo)studioVideo.style.filter=select.value==='none'?'':select.value;
       }
       for (const option of select.options) {
         const button=document.createElement('button');
@@ -393,14 +414,42 @@ export const COMMAND_CENTER_LAYOUT = `
       }
       update();
       function paint(){
-        if(!video.videoWidth||!video.videoHeight)return;
-        const w=video.videoWidth,h=video.videoHeight,scale=Math.max(192/w,120/h);
+        const source=video.videoWidth?video:document.getElementById('cameraVideo');
+        if(!source?.videoWidth||!source.videoHeight)return;
+        const w=source.videoWidth,h=source.videoHeight,scale=Math.max(192/w,120/h);
         for(const canvas of presets.querySelectorAll('canvas')){
-          canvas.getContext('2d')?.drawImage(video,(192-w*scale)/2,(120-h*scale)/2,w*scale,h*scale);
+          canvas.getContext('2d')?.drawImage(source,(192-w*scale)/2,(120-h*scale)/2,w*scale,h*scale);
         }
       }
       video.addEventListener('playing',paint);
       video.addEventListener('emptied',()=>presets.querySelectorAll('canvas').forEach(c=>c.getContext('2d')?.clearRect(0,0,192,120)));
+      if(screen.closest('.nova-panel')){
+        const tabs=document.createElement('div');
+        tabs.className='nova-cam-tabs';
+        tabs.setAttribute('role','group');
+        tabs.setAttribute('aria-label','Controles de cámara');
+        const parts=[camera,devices,effects];
+        const hd=panel.querySelector('.prem-dock');
+        if(hd)camera.prepend(hd);
+        panel.querySelectorAll('.fxz-group').forEach(g=>{if(!parts.includes(g))g.hidden=true});
+        function activate(i){
+          parts.forEach((part,k)=>{
+            part.hidden=k!==i;
+            tabs.children[k].setAttribute('aria-pressed',String(k===i));
+          });
+          const more=panel.querySelector('[data-fxz-go="camera"]');
+          if(more)more.hidden=i!==0;
+        }
+        for(const [i,part] of parts.entries()){
+          const button=document.createElement('button');
+          button.type='button';
+          button.textContent=part.querySelector('h4').textContent;
+          button.onclick=()=>{activate(i);if(i===2)paint()};
+          tabs.append(button);
+        }
+        panel.prepend(tabs);
+        activate(0);
+      }
       if(video.readyState>=2)paint();
     }
     const renderOriginal = renderMain;
@@ -490,7 +539,7 @@ export const COMMAND_CENTER_LAYOUT = `
       back.setAttribute('aria-label','Volver al estudio');
       screen.scrollTop = scroll;
     }
-    const detailed = new Set(['fxz-video','fxz-audio','fxz-meet','fxz-chat','fxz-security','fxz-stats']);
+    const detailed = new Set(['fxz-audio','fxz-meet','fxz-chat','fxz-security','fxz-stats']);
     function populate() {
       list.replaceChildren();
       for(const [label,items] of groups) {
