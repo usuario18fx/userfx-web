@@ -225,6 +225,32 @@ export const COMMAND_CENTER_LAYOUT = `
   #app#app #screen-studio #screen-command .back-btn:focus:not(:focus-visible) {outline:none!important}
   #app#app #screen-studio #screen-command::-webkit-scrollbar {width:4px!important}
   #app#app #screen-studio #screen-command::-webkit-scrollbar-thumb {background:#484951!important;border:none!important}
+  #app#app #screen-studio #screen-command #paramGrid {gap:0!important;padding:0!important;display:flex!important;flex-direction:column!important}
+  #app#app #screen-studio #screen-command #paramGrid :is(.param,.fxz-row) {
+    display:flex!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:space-between!important;
+    gap:10px!important;width:100%!important;min-height:46px!important;height:auto!important;padding:10px 5px!important;
+    border:0!important;border-bottom:1px solid #ffffff12!important;border-radius:0!important;clip-path:none!important;
+    background:transparent!important;box-shadow:none!important;text-align:left!important;transform:none!important;
+  }
+  #app#app #screen-studio #screen-command #paramGrid .fxz-row {flex-wrap:wrap!important}
+  #app#app #screen-studio #screen-command #paramGrid button.param:hover {background:#ffffff08!important}
+  #app#app #screen-studio #screen-command #paramGrid :is(.param-code,.chev,.param-context),
+  #app#app #screen-studio #screen-command #paramGrid .param::before,
+  #app#app #screen-studio #screen-command #paramGrid .param::after {display:none!important}
+  #app#app #screen-studio #screen-command #paramGrid .param-copy {display:block!important;flex:1 1 auto!important;text-align:left!important;padding:0!important}
+  #app#app #screen-studio #screen-command #paramGrid :is(.param-copy,.fxz-row) strong {
+    display:block!important;font:500 13px/1.4 system-ui!important;letter-spacing:0!important;text-transform:none!important;
+    color:#f1f1f5!important;text-align:left!important;white-space:normal!important;
+  }
+  #app#app #screen-studio #screen-command #paramGrid .param-value {
+    display:block!important;flex:0 1 auto!important;width:auto!important;max-width:46%!important;
+    font:400 12px/1.4 system-ui!important;letter-spacing:0!important;text-align:right!important;
+    color:#aeb0bd!important;white-space:normal!important;overflow-wrap:anywhere!important;
+  }
+  #app#app #screen-studio #screen-command #paramGrid .switch {flex-shrink:0!important}
+  #app#app #screen-studio #screen-command .command-main {border:none!important;box-shadow:none!important;background:transparent!important}
+  #app#app #screen-studio #screen-command .command-main-head {padding:0!important;margin:0!important;min-height:0!important;border:0!important}
+  #app#app #screen-studio #screen-command .command-main-head #catTitle {display:none!important}
 </style>
 <script>
   (function () {
@@ -367,7 +393,9 @@ export const COMMAND_CENTER_LAYOUT = `
       'fxz-video':'camera','fxz-audio':'mic','fxz-meet':'users','fxz-chat':'chat','fxz-security':'lock','fxz-stats':'gear'};
     const normalize = s => s.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
     let lastButton, scroll = 0;
+    const headingText = screen.querySelector('.command-title h2');
     function showIndex() {
+      headingText.textContent = 'Ajustes';
       screen.classList.add('index-open');
       back.setAttribute('aria-label','Volver al estudio');
       screen.scrollTop = scroll;
@@ -408,6 +436,7 @@ export const COMMAND_CENTER_LAYOUT = `
       const panel = screen.parentElement;
       marker.replaceWith(screen);
       screen.classList.remove('active');
+      headingText.textContent = 'Ajustes';
       menu.remove();
       screen.classList.remove('index-open');
       back.removeAttribute('aria-label');
@@ -453,7 +482,10 @@ export const COMMAND_CENTER_LAYOUT = `
     }).observe(screen,{attributes:true,attributeFilter:['class']});
     new MutationObserver(()=>{
 
-      if (marker.parentNode && document.activeElement !== search) screen.scrollTop = 0;
+      if (marker.parentNode && !screen.classList.contains('index-open')) {
+        headingText.textContent = document.getElementById('catTitle').textContent || titles[owner()];
+        screen.scrollTop = 0;
+      }
     }).observe(rail,{childList:true});
     if (screen.classList.contains('active')) renderCommand();
   })();
