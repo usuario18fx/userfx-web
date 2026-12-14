@@ -151,6 +151,44 @@ function visibleSpecialText(value) {
 bot.telegram.webhookReply = false;
 adminBot.telegram.webhookReply = false;
 
+async function showReplyOptions(ctx) {
+  if (!isAdmin(ctx)) return ctx.answerCbQuery("Unauthorized", { show_alert: true });
+  const id = ctx.match[1];
+  logger.info("ADMIN REPLY OPTIONS", { updateId: ctx.update.update_id, botId: ctx.botInfo.id });
+  const ack = ctx.answerCbQuery().catch(() => {});
+  try {
+    const source = ctx.callbackQuery.message;
+    const markup = adminMessageKeyboard(id).reply_markup;
+    const options = { reply_markup: markup };
+    if (source?.message_id) options.reply_parameters = { message_id: source.message_id, allow_sending_without_reply: true };
+    try {
+      await ctx.reply("💬 RESPONDER · ID " + id, options);
+    } catch (error) {
+      logger.warn("ADMIN MENU SEND FAILED", { code: error?.response?.error_code });
+      const rows = source?.reply_markup?.inline_keyboard;
+      if (rows?.[0]?.[0]?.callback_data !== "admin_message_to:" + id || rows.some(row => row.some(b => b.callback_data === "admin_message_pick:talk:" + id))) throw error;
+      await ctx.editMessageReplyMarkup({ inline_keyboard: [rows[0], ...markup.inline_keyboard, ...rows.slice(1)] });
+    }
+  } catch (error) {
+    logger.error("ADMIN REPLY OPTIONS FAILED", { code: error?.response?.error_code });
+    await ctx.reply("No se pudo abrir el menú. Prueba /message " + id);
+  } finally {
+    await ack;
+  }
+}
+for (const targetBot of [bot, adminBot]) {
+  targetBot.action(/^admin_message_to:(\d{5,20})$/, showReplyOptions);
+  targetBot.use(async (ctx, next) => {
+    if (!/^admin_message_(pick|send|free):/.test(ctx.callbackQuery?.data || "") || !isAdmin(ctx)) return next();
+    try {
+      return await next();
+    } catch (error) {
+      logger.error("ADMIN REPLY ACTION FAILED", { updateId: ctx.update.update_id, code: error?.response?.error_code });
+      return ctx.reply("Acción sin confirmar. Revisa el chat antes de volver a enviar.");
+    }
+  });
+}
+
 // Lightweight delivery check: no database or media dependency.
 for (const [targetBot, role] of [[bot, "USER"], [adminBot, "ADMIN"]]) {
   targetBot.command("ping", async (ctx) => {
@@ -852,7 +890,7 @@ function secureCompare(a, b) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 function isAdmin(ctx) {
-  return String(ctx.from?.id || "") === String(ADMIN_USER_ID);
+  return Boolean(ctx.from?.id) && String(ctx.from.id) === String(ADMIN_USER_ID || "").trim();
 }
 // ======================================================
 // TELEGRAMFX ACCESS / SUPABASE
@@ -2892,9 +2930,6 @@ for (const targetBot of [bot, adminBot]) {
   targetBot.action(/^admin_message_online:(1h|24h):(\d{1,4})$/, async (ctx) => {
     return showRecentAdminContacts(ctx, ctx.match[1], Math.min(992, Number(ctx.match[2]) || 0), true);
   });
-  targetBot.action(/^admin_message_to:(\d{5,20})$/, async (ctx) => {
-    return openAdminMessageMenu(ctx, ctx.match[1], true);
-  });
   targetBot.action(/^admin_message_pick:(talk|more|wait|call|thanks|decline):(\d{5,20})$/, async (ctx) => {
     if (!isAdmin(ctx)) return ctx.answerCbQuery("Unauthorized", { show_alert: true });
     const template = ADMIN_MESSAGE_TEMPLATES[ctx.match[1]];
@@ -2934,7 +2969,7 @@ for (const targetBot of [bot, adminBot]) {
     if (!client) return ctx.answerCbQuery("Redis unavailable", { show_alert: true });
     const contact = await getAdminMessageContact(ctx.match[1], client);
     if (!contact) return ctx.answerCbQuery("User unavailable", { show_alert: true });
-    await ctx.answerCbQuery();
+    await ctx.answerCbQuery().catch(() => {});
     const prompt = await ctx.reply(
       "✍ FREE → " + formatAdminRecipient(ctx.match[1], contact) + "\n\nEscribe la respuesta a este mensaje para enviarla. /cancel para salir.",
       { reply_markup: { force_reply: true, selective: true } },
