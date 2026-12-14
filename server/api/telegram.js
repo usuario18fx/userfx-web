@@ -3753,6 +3753,37 @@ function parseTelegramBody(rawBody) {
   }
   return JSON.parse(raw);
 }
+// Keep slow media transfers alive after Telegram receives its acknowledgement.
+// Outside Vercel, wait for completion so a suspended worker cannot lose the update.
+async function dispatchUserUpdate(update) {
+  const message = update.message;
+  const media = message?.photo?.length || message?.video || message?.document;
+  const runtime = media && globalThis[Symbol.for("@vercel/request-context")]?.get?.();
+  const work = bot.handleUpdate(update);
+  if (!runtime?.waitUntil || message?.successful_payment || update.pre_checkout_query) {
+    await work;
+    return;
+  }
+  let timer;
+  const deadline = new Promise(resolve => {
+    timer = setTimeout(() => resolve(true), 2500);
+  });
+  try {
+    const pending = await Promise.race([work.then(() => false), deadline]);
+    if (pending) {
+      try {
+        runtime.waitUntil(work.catch(() => {
+          logger.error("TELEGRAM BACKGROUND MEDIA FAILED", { updateId: update.update_id });
+        }));
+      } catch {
+        await work;
+      }
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 //// WEBHOOK HANDLER //
 export default async function handler(req, res) {
   logger.info("TELEGRAM WEBHOOK REQUEST", {
@@ -3860,7 +3891,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, bot: "admin" });
     }
     if (isUserWebhookRoute) {
-      await bot.handleUpdate(update);
+      await dispatchUserUpdate(update);
       return res.status(200).json({ ok: true, bot: "ᴜꜱᴇʀ" });
     }
     return res.status(401).json({ ok: false, error: "ɪɴᴠᴀʟɪᴅ_ᴡᴇʙʜᴏᴏᴋ_ʀᴏᴜᴛᴇ" });
