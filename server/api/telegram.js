@@ -2220,66 +2220,67 @@ async function handleMedia(ctx) {
   const firstMedia = pending.status === REQUEST_STATUS.WAITING_PHOTO;
   const mediaCount = Number(pending.mediaCount || 0) + 1;
   const kind = ctx.message?.photo ? "photo" : ctx.message?.video ? "video" : "media file";
-  try {
-    await adminBot.telegram.sendMessage(
-      ADMIN_CHAT_ID,
-      `📸 <b>${firstMedia ? "NEW PRIVATE MEDIA" : "MORE MEDIA FROM USER"}</b>
-Username: ${escapeHtml(user.username)}
-ID: ${escapeHtml(userId)}
-Type: ${escapeHtml(kind)}
-Item: ${mediaCount}`,
-      { parse_mode: "HTML" },
-    );
-    const media = ctx.message.photo?.length
-      ? ctx.message.photo[ctx.message.photo.length - 1]
-      : ctx.message.video || ctx.message.document;
-
-    if (!media?.file_id) throw new Error("Media unavailable");
-
-    const caption = `<b>PRIVATE MEDIA</b>
-Name: ${escapeHtml(user.fullName)}
-Username: ${escapeHtml(user.username)}
-ID: ${escapeHtml(userId)}
-Type: ${escapeHtml(kind)}`;
-
-    let source;
-    try {
-      const link = await bot.telegram.getFileLink(media.file_id);
-      const response = await fetch(link);
-      if (!response.ok) throw new Error("Download failed");
-      source = Buffer.from(await response.arrayBuffer());
-    } catch {
-      throw new Error("Unable to transfer media to admin bot");
-    }
-
-    const options = { caption, parse_mode: "HTML" };
-
-    if (ctx.message.photo?.length) {
-      await adminBot.telegram.sendPhoto(ADMIN_CHAT_ID, { source, filename: "photo.jpg" }, options);
-    } else if (ctx.message.video) {
-      await adminBot.telegram.sendVideo(ADMIN_CHAT_ID, { source, filename: "video.mp4" }, options);
-    } else {
-      await adminBot.telegram.sendDocument(ADMIN_CHAT_ID, { source, filename: media.file_name || "media" }, options);
-    }
-    if (firstMedia) {
-      const keyboard = Markup.inlineKeyboard([
+  const keyboard = Markup.inlineKeyboard([
         [Markup.button.callback("💬 ʀᴇᴘʟʏ ᴏᴘᴛɪᴏɴꜱ", "admin_message_to:" + userId)],
         [Markup.button.callback("ᴘᴀʏ ✪𝟭𝟯𝟬 ꜱᴛᴀʀꜱ", `approve_stars_${userId}`)],
         [Markup.button.callback("ꜱᴇɴᴅ FX-CALL", `approve_call_${userId}`)],
         [Markup.button.callback("✘ ʀᴇᴊᴇᴄᴛ", `reject_video_${userId}`)],
       ]);
-      await adminBot.telegram.sendMessage(
-        ADMIN_CHAT_ID,
-        `<b>NEW PRIVATE MEDIA</b>
+  const caption = `📸 <b>${firstMedia ? "NEW PRIVATE MEDIA" : "MORE MEDIA FROM USER"}</b>
 Name: ${escapeHtml(user.fullName)}
 Username: ${escapeHtml(user.username)}
 ID: ${escapeHtml(userId)}
 Type: ${escapeHtml(kind)}
-
-ᴄʜᴏᴏꜱᴇ ᴡʜᴇɴ ʏᴏᴜ'ʀᴇ ʀᴇᴀᴅʏ:`,
-        { parse_mode: "HTML", reply_markup: keyboard.reply_markup }
-      );
+Item: ${mediaCount}`;
+  const field = ctx.message.photo?.length ? "photo" : ctx.message.video ? "video" : "document";
+  const candidates = field === "photo" ? ctx.message.photo.slice(-2).reverse() : [ctx.message[field]];
+  let stage = "getFile";
+  try {
+    let data;
+    for (const media of candidates) {
+      try {
+        stage = "getFile";
+        const file = await bot.telegram.getFile(media.file_id);
+        if (!file.file_path) throw new Error("Missing path");
+        stage = "download";
+        const response = await fetch(`https://api.telegram.org/file/bot${BOT_TOKEN}/${file.file_path}`, {
+          cache: "no-store", signal: AbortSignal.timeout(8000),
+        });
+        if (!response.ok) throw new Error("Download failed");
+        const blob = await response.blob();
+        if (!blob.size) throw new Error("Empty file");
+        data = blob;
+        break;
+      } catch (error) {
+        if (media === candidates.at(-1)) throw error;
+      }
     }
+    stage = "upload";
+    const form = new FormData();
+    form.set("chat_id", String(ADMIN_CHAT_ID));
+    form.set("caption", caption);
+    form.set("parse_mode", "HTML");
+    form.set("reply_markup", JSON.stringify(keyboard.reply_markup));
+    form.set(field, data, field === "photo" ? "photo.jpg" : field === "video" ? "video.mp4" : ctx.message.document.file_name || "media");
+    const method = { photo: "sendPhoto", video: "sendVideo", document: "sendDocument" }[field];
+    const upload = await fetch(`https://api.telegram.org/bot${ADMIN_BOT_TOKEN}/${method}`, {
+      method: "POST", body: form, signal: AbortSignal.timeout(15000),
+    });
+    const result = await upload.json();
+    if (!upload.ok || !result.ok) {
+      logger.warn("ADMIN MEDIA REJECTED", { field, code: result.error_code });
+      throw new Error("Upload failed");
+    }
+  } catch {
+    logger.error("ADMIN MEDIA TRANSFER FAILED", { userId, field, stage });
+    await adminBot.telegram.sendMessage(ADMIN_CHAT_ID, caption + "\n⚠️ Delivery unconfirmed. Ask the user to resend.", {
+      parse_mode: "HTML",
+      reply_markup: { inline_keyboard: [keyboard.reply_markup.inline_keyboard[0]] },
+    }).catch(() => logger.error("ADMIN MEDIA ALERT FAILED", { userId }));
+    await ctx.reply("⚠️ Delivery unconfirmed. Please resend a smaller photo or video.").catch(() => {});
+    return;
+  }
+  try {
     await setVideoRequest(userId, {
       ...pending,
       status: REQUEST_STATUS.AWAITING_ADMIN,
