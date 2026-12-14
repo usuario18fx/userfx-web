@@ -263,6 +263,7 @@ for (const [targetBot, botId] of [[bot, "user"], [adminBot, "admin"]]) {
     exitText: "EXIT", styledExitText: "ᴇxɪᴛ",
   });
   accessEntryModes.set(targetBot, mode);
+  if (targetBot === bot) targetBot.use(cancelPrivateExchange);
   targetBot.use(manualTextMiddleware);
   targetBot.use((ctx, next) => {
     ctx.state.accessEntryMode = mode;
@@ -2201,9 +2202,29 @@ async function sendExchangeReplyMedia(ctx) {
     }
   }
 }
+async function cancelPrivateExchange(ctx, next) {
+  const text = ctx.message?.text?.trim().replace(/[\uFE0E\uFE0F]/g, "");
+  if (ctx.chat?.type !== "private" || !ctx.from?.id || !text) return next();
+  if (text !== BTN_CANCEL && !/^(?:[✘✖❌] ?(?:cancel|ᴄᴀɴᴄᴇʟ)|\/cancel)$/i.test(text)) return next();
+  if (text === "/cancel" && ctx.message.reply_to_message) return next();
+  try {
+    const client = await ensureRedis();
+    if (!client) throw new Error("Redis unavailable");
+    await client.del("video_request:" + ctx.from.id);
+  } catch {
+    return ctx.reply("Could not confirm cancellation. Please retry /cancel.");
+  }
+  return ctx.reply("✔ Cancelled.", getMainKeyboard());
+}
+
 async function handleMedia(ctx) {
   const userId = String(ctx.from?.id || "");
   if (!userId || ctx.chat?.type !== "private") return;
+  const updateId = ctx.update?.update_id;
+  if (Number.isSafeInteger(updateId)) {
+    const client = await ensureRedis();
+    if (client && await client.set(CODE_ENGINE_NAMESPACE + ":user-media:" + userId + ":" + updateId, "1", "EX", 86400, "NX") !== "OK") return;
+  }
   let pending = await getVideoRequest(userId);
   if (pending?.status === REQUEST_STATUS.WAITING_CONSENT) {
     pending = { ...pending, status: REQUEST_STATUS.WAITING_PHOTO };
@@ -2255,6 +2276,8 @@ Item: ${mediaCount}`;
         if (media === candidates.at(-1)) throw error;
       }
     }
+    const active = await getVideoRequest(userId);
+    if (!active || active.createdAt !== pending.createdAt || ![REQUEST_STATUS.WAITING_CONSENT, REQUEST_STATUS.WAITING_PHOTO, REQUEST_STATUS.AWAITING_ADMIN].includes(active.status)) return;
     stage = "upload";
     const form = new FormData();
     form.set("chat_id", String(ADMIN_CHAT_ID));
@@ -2281,8 +2304,10 @@ Item: ${mediaCount}`;
     return;
   }
   try {
+    const current = await getVideoRequest(userId);
+    if (!current || current.createdAt !== pending.createdAt || ![REQUEST_STATUS.WAITING_CONSENT, REQUEST_STATUS.WAITING_PHOTO, REQUEST_STATUS.AWAITING_ADMIN].includes(current.status)) return;
     await setVideoRequest(userId, {
-      ...pending,
+      ...current,
       status: REQUEST_STATUS.AWAITING_ADMIN,
       mediaCount,
       lastMediaAt: Date.now(),
@@ -2290,13 +2315,13 @@ Item: ${mediaCount}`;
     });
     await ctx.reply("ɢᴏᴛ ɪᴛ. ᴍʏ ᴛᴜʀɴ ɴᴏᴡ…");
     const delivered = await sendExchangeReplyMedia(ctx);
-    await setVideoRequest(userId, {
-      ...(await getVideoRequest(userId)),
-      replySent: delivered,
-    });
+    const latest = await getVideoRequest(userId);
+    if (latest?.status === REQUEST_STATUS.AWAITING_ADMIN && latest.createdAt === pending.createdAt) {
+      await setVideoRequest(userId, { ...latest, replySent: delivered });
+    }
   } catch (error) {
     logger.error("MEDIA HANDLER ERROR", { userId, ...getTelegramError(error), stack: getErrorStack(error) });
-    await ctx.reply("✘ ꜱᴏᴍᴇᴛʜɪɴɢ ᴡᴇɴᴛ ᴡʀᴏɴɢ. ᴘʟᴇᴀꜱᴇ ᴛʀʏ ᴀɢᴀɪɴ.").catch(() => {});
+    // Telegram already confirmed the upload. Never request a duplicate.
   }
 }
 bot.on("photo", handleMedia);
@@ -2408,11 +2433,6 @@ bot.on("text", async (ctx, next) => {
     if (text === BTN_REFRESH) {
       await trackButtonClick(ctx, "ʀᴇꜰʀᴇꜱʜ");
       return await sendRefreshPanel(ctx);
-    }
-    //// CANCEL //
-    if (text === BTN_CANCEL) {
-      await deleteVideoRequest(userId);
-      return await sendMainPanel(ctx);
     }
     //// BACK //
     if (text === BTN_BACK_MENU) {
