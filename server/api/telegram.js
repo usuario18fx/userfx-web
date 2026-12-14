@@ -197,6 +197,39 @@ bot.use(async (ctx, next) => {
   return next();
 });
 
+function privateMediaCaption(from, count) {
+  const name = escapeHtml(getUserMeta(from).fullName.replace(/\s+/g, " "));
+  const handle = from.username;
+  const link = /^[a-zA-Z0-9_]+$/.test(handle || "") ? ` <a href="https://t.me/${handle}">@${handle}</a>` : "";
+  return `📸 <b>New</b> request from:
+<b>${name}</b>${link}
+ID: ${from.id}
+Items: ${count}`;
+}
+
+async function replyToPrivateMedia(ctx, next) {
+  const original = ctx.message?.reply_to_message;
+  const text = ctx.message?.text?.trim();
+  if (!original || !text || text.startsWith("/") || !isAdmin(ctx) ||
+      String(ctx.chat?.id) !== String(ADMIN_CHAT_ID) || !ctx.botInfo?.id ||
+      original.from?.id !== ctx.botInfo.id || original.forward_origin) return next();
+  const action = original.reply_markup?.inline_keyboard?.[0]?.[0]?.callback_data;
+  const recipient = /^admin_message_to:(\d{5,20})$/.exec(action || "")?.[1];
+  if (!recipient) return next();
+  if (text.length > 3000) return ctx.reply("Máximo 3000 caracteres.");
+  const client = await ensureRedis();
+  if (!client) return ctx.reply("Redis unavailable.");
+  const key = CODE_ENGINE_NAMESPACE + ":media-reply:" + ctx.chat.id + ":" + ctx.message.message_id;
+  if (await client.set(key, "1", "NX", "EX", 86400) !== "OK") return;
+  const result = await deliverAdminMessage(recipient, text);
+  if (!result.ok) {
+    await client.del(key);
+    return ctx.reply("✘ " + result.reason);
+  }
+  return ctx.reply("✔ Enviado a " + formatAdminRecipient(recipient, result.contact));
+}
+adminBot.use(replyToPrivateMedia);
+
 // A FREE reply is attached to a specific admin prompt; other chat replies keep their own routes.
 async function adminFreeReplyMiddleware(ctx, next) {
   const answer = ctx.message?.text;
@@ -1577,13 +1610,6 @@ async function openVideocallFlow(ctx) {
       createdAt: Date.now(),
     });
     await sendVideocallInvite(ctx);
-    await adminBot.telegram.sendMessage(
-      ADMIN_CHAT_ID,
-      `📞 <b>NEW PRIVATE MEDIA REQUEST</b>\nUsername: ${escapeHtml(user.username)}\nID: ${escapeHtml(userId)}\nAwaiting first photo/video.`,
-      { parse_mode: "HTML" },
-    ).catch((error) => {
-      logger.error("VIDEOCALL ADMIN NOTICE FAILED", getTelegramError(error));
-    });
   } catch (error) {
     logger.error("OPEN VIDEOCALL FLOW ERROR", { userId, ...getTelegramError(error), stack: getErrorStack(error) });
   }
@@ -2237,22 +2263,14 @@ async function handleMedia(ctx) {
     await ctx.reply("📸 ᴘʜᴏᴛᴏꜱ ᴏʀ ᴠɪᴅᴇᴏꜱ ᴏɴʟʏ.");
     return;
   }
-  const user = getUserMeta(ctx.from);
-  const firstMedia = pending.status === REQUEST_STATUS.WAITING_PHOTO;
   const mediaCount = Number(pending.mediaCount || 0) + 1;
-  const kind = ctx.message?.photo ? "photo" : ctx.message?.video ? "video" : "media file";
   const keyboard = Markup.inlineKeyboard([
         [Markup.button.callback("💬 ʀᴇᴘʟʏ ᴏᴘᴛɪᴏɴꜱ", "admin_message_to:" + userId)],
         [Markup.button.callback("ᴘᴀʏ ✪𝟭𝟯𝟬 ꜱᴛᴀʀꜱ", `approve_stars_${userId}`)],
         [Markup.button.callback("ꜱᴇɴᴅ FX-CALL", `approve_call_${userId}`)],
         [Markup.button.callback("✘ ʀᴇᴊᴇᴄᴛ", `reject_video_${userId}`)],
       ]);
-  const caption = `📸 <b>${firstMedia ? "NEW PRIVATE MEDIA" : "MORE MEDIA FROM USER"}</b>
-Name: ${escapeHtml(user.fullName)}
-Username: ${escapeHtml(user.username)}
-ID: ${escapeHtml(userId)}
-Type: ${escapeHtml(kind)}
-Item: ${mediaCount}`;
+  const caption = privateMediaCaption(ctx.from, mediaCount);
   const field = ctx.message.photo?.length ? "photo" : ctx.message.video ? "video" : "document";
   const candidates = field === "photo" ? ctx.message.photo.slice(-2).reverse() : [ctx.message[field]];
   let stage = "getFile";
@@ -2804,7 +2822,7 @@ async function openAdminMessageMenu(ctx, userId, answerCallback = false) {
     if (answerCallback) await ctx.answerCbQuery("User not available", { show_alert: true });
     return ctx.reply("No se puede enviar a ese usuario. Debe iniciar el bot y permitir mensajes.");
   }
-  if (answerCallback) await ctx.answerCbQuery();
+  if (answerCallback) await ctx.answerCbQuery().catch(() => {});
   return ctx.reply(
     "💬 RESPONDER A " + formatAdminRecipient(userId, contact) + "\n\nSelecciona una respuesta o usa FREE para escribirla ahora.",
     { reply_markup: adminMessageKeyboard(userId).reply_markup },
@@ -2844,7 +2862,7 @@ async function showRecentAdminContacts(ctx, period = "1h", offset = 0, callback 
     Markup.button.callback(period === "24h" ? "✔ LAST 24H" : "LAST 24H", "admin_message_online:24h:0"),
   ]);
   if (hasMore && offset < 992) buttons.push([Markup.button.callback("NEXT ›", "admin_message_online:" + period + ":" + (offset + 8))]);
-  if (callback) await ctx.answerCbQuery();
+  if (callback) await ctx.answerCbQuery().catch(() => {});
   return ctx.reply(
     "👥 /online · ACTIVIDAD RECIENTE (" + hours + "h)\n\n" +
     (rows.length ? rows.join("\n") : "No hay usuarios recientes registrados en este periodo.") +
@@ -2885,7 +2903,7 @@ for (const targetBot of [bot, adminBot]) {
     if (!client) return ctx.answerCbQuery("Redis unavailable", { show_alert: true });
     const contact = await getAdminMessageContact(userId, client);
     if (!contact) return ctx.answerCbQuery("User unavailable", { show_alert: true });
-    await ctx.answerCbQuery();
+    await ctx.answerCbQuery().catch(() => {});
     const preview = Markup.inlineKeyboard([
       [Markup.button.callback("✔ SEND", "admin_message_send:" + ctx.match[1] + ":" + userId)],
     ]);
@@ -2895,17 +2913,18 @@ for (const targetBot of [bot, adminBot]) {
     if (!isAdmin(ctx)) return ctx.answerCbQuery("Unauthorized", { show_alert: true });
     const client = await ensureRedis();
     if (!client) return ctx.answerCbQuery("Redis unavailable", { show_alert: true });
-    const key = CODE_ENGINE_NAMESPACE + ":admin-message-confirm:" + ctx.chat.id + ":" + ctx.callbackQuery.message.message_id;
+    const key = CODE_ENGINE_NAMESPACE + ":admin-message-confirm:" + ctx.botInfo.id + ":" + ctx.chat.id + ":" + ctx.callbackQuery.message.message_id;
     if (await client.set(key, "1", "NX", "EX", 86400) !== "OK") {
       return ctx.answerCbQuery("Already processed");
     }
     const template = ADMIN_MESSAGE_TEMPLATES[ctx.match[1]];
     const result = await deliverAdminMessage(ctx.match[2], template.text);
     if (!result.ok) {
-      await ctx.answerCbQuery(result.reason, { show_alert: true });
+      await client.del(key);
+      await ctx.answerCbQuery(result.reason.slice(0, 180), { show_alert: true }).catch(() => {});
       return ctx.reply(result.reason);
     }
-    await ctx.answerCbQuery("Message sent");
+    await ctx.answerCbQuery("Message sent").catch(() => {});
     await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {});
     return ctx.reply("✔ Enviado a " + formatAdminRecipient(ctx.match[2], result.contact) + ".");
   });
