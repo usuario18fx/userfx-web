@@ -186,7 +186,7 @@ bot.use(async (ctx, next) => {
             .exec();
         }
         const incoming = String(ctx.message?.text || "");
-        if (!/^\/(?:stop|cancel)(?:@\w+)?(?:\s|$)/i.test(incoming)) {
+        if (started) {
           await processWaitingNotice(client, CODE_ENGINE_NAMESPACE, userId, bot.telegram, USERFX_SITE_URL).catch((error) => logger.warn("SPCL NOTICE WAIT ERROR", { message: error?.message }));
         }
       }
@@ -2807,7 +2807,7 @@ function adminMessageKeyboard(userId) {
       Markup.button.callback(ADMIN_MESSAGE_TEMPLATES.thanks.label, "admin_message_pick:thanks:" + userId),
       Markup.button.callback(ADMIN_MESSAGE_TEMPLATES.decline.label, "admin_message_pick:decline:" + userId),
     ],
-    [Markup.button.callback("✍ FREE · WRITE NOW", "admin_message_free:" + userId)],
+    [Markup.button.callback("【✏️ᴡʀɪᴛᴇ ɴᴏᴡ】", "admin_message_free:" + userId)],
   ]);
 }
 async function openAdminMessageMenu(ctx, userId, answerCallback = false) {
@@ -3115,16 +3115,16 @@ bot.action(/^notify_me_(\d+)$/, async (ctx) => {
 function manualAccessKeyboard(selectedPlan = "", username = "", issuedCode = "") {
   const button = (label, plan) => Markup.button.callback(label, `manual_access:${plan}${username ? ":" + username : ""}`);
   if (issuedCode) return Markup.inlineKeyboard([
-    [Markup.button.callback(`${PLAN_CONFIG[selectedPlan]?.prefix || "SPCL"} ✔️`, `manual_manage:view:${issuedCode}`), Markup.button.callback("EDITAR ✏️", `manual_manage:edit:${issuedCode}`)],
+    [Markup.button.callback(`${selectedPlan === "special" ? "SPCL 🜲" : (PLAN_CONFIG[selectedPlan]?.prefix || "SPCL") + " ✔️"}`, `manual_manage:view:${issuedCode}`), Markup.button.callback("✏️ EDITAR", `manual_manage:edit:${issuedCode}`)],
     ...(username && selectedPlan === "special" ? [
       [Markup.button.callback("✉ SEND NOTICE", `manual_notify:${issuedCode}`), Markup.button.callback("↻ RESEND", `manual_notice:askresend:${issuedCode}`)],
       [Markup.button.callback("⏰ SCHEDULE", `manual_notice:choose:${issuedCode}`), Markup.button.callback("✖ CANCEL NOTICE", `manual_notice:cancel:${issuedCode}`)],
-      [Markup.button.callback("💬 MESSAGE", `manual_manage:messages:${issuedCode}`), Markup.button.callback("◉ WHEN ACTIVE", `manual_notice:when:${issuedCode}`)],
-      [Markup.button.callback("📋 STATUS", `manual_notice:status:${issuedCode}`)],
+      [Markup.button.callback("💬 MESSAGE", `manual_manage:messages:${issuedCode}`), Markup.button.callback("◉ SEND TEXT", `manual_notice:when:${issuedCode}`)],
+      [Markup.button.callback("📋 STATUS", `manual_notice:status:${issuedCode}`), Markup.button.callback("DELETE ❌", `manual_manage:delete:${issuedCode}`)],
     ] : username ? [[Markup.button.callback("✉ Enviar aviso", `manual_notify:${issuedCode}`), Markup.button.callback("💬 MESSAGE", `manual_manage:messages:${issuedCode}`)]] : []),
-    [Markup.button.callback("DELETE ❌", `manual_manage:delete:${issuedCode}`)],
+    ...(!(username && selectedPlan === "special") ? [[Markup.button.callback("DELETE ❌", `manual_manage:delete:${issuedCode}`)]] : []),
   ]);
-  return Markup.inlineKeyboard([[button("SPCL", "special"), button("BSIC", "basic")], [button("PRX0", "pro"), button("VIPX", "vip")]]);
+  return Markup.inlineKeyboard([[button("SPCL 🜲", "special"), button("BSIC", "basic")], [button("PRX0", "pro"), button("VIPX", "vip")]]);
 }
 function manualAccessText(record) {
   const f = record.features || {};
@@ -3314,7 +3314,7 @@ async function controlSpclNotice(ctx) {
     return ctx.reply("SCHEDULE SPCL · @" + username + "\nDaily processing after the selected interval, at 12:00 UTC. Exact delivery time is not guaranteed.", Markup.inlineKeyboard([
       [Markup.button.callback("1 DAY", "manual_notice:plan1:" + code), Markup.button.callback("3 DAYS", "manual_notice:plan3:" + code)],
       [Markup.button.callback("7 DAYS", "manual_notice:plan7:" + code)],
-      [Markup.button.callback("◉ WHEN ACTIVE", "manual_notice:when:" + code)],
+      [Markup.button.callback("◉ SEND TEXT", "manual_notice:when:" + code)],
       [Markup.button.callback("← BACK", "manual_notice:back:" + code)],
     ]));
   }
@@ -3338,7 +3338,7 @@ async function controlSpclNotice(ctx) {
     });
     await ctx.answerCbQuery(queued === "busy" ? "Delivery already started" : "Notice queued");
     return ctx.reply(queued === "busy" ? "A send is in progress." :
-      "✔ @" + username + " · " + (action === "when" ? "Code notice will send after their next bot interaction." : "Scheduled after " + delayDays + " day(s), checked daily at 12:00 UTC.") +
+      "✔ @" + username + " · " + (action === "when" ? "Code notice will send after their next /start." : "Scheduled after " + delayDays + " day(s), checked daily at 12:00 UTC.") +
       "\nCANCEL NOTICE stops it before delivery.");
   }
   if (action === "resend") {
