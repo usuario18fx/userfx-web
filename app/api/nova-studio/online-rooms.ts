@@ -36,6 +36,19 @@ export const ONLINE_ROOMS = `
 #nova-online #inviteLink{cursor:copy;text-overflow:ellipsis}
 #nova-online #inviteLink:hover{border-color:#84caff}
 #nova-online #copyStatus{color:#94cfff;font-size:13px}
+#nova-online .fx-cover{position:relative;display:grid;place-items:center;aspect-ratio:16/9;background:#090e17;border:1px dashed #527397;border-radius:14px;overflow:hidden;touch-action:none}
+#nova-online .fx-cover canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#nova-online .fx-cover .gridlines{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,transparent 33%,#ffffff70 33%,#ffffff70 33.5%,transparent 33.5%,transparent 66%,#ffffff70 66%,#ffffff70 66.5%,transparent 66.5%),linear-gradient(to bottom,transparent 33%,#ffffff70 33%,#ffffff70 33.5%,transparent 33.5%,transparent 66%,#ffffff70 66%,#ffffff70 66.5%,transparent 66.5%)}
+#nova-online .fx-cover button{position:absolute;width:48px;height:48px;font-size:30px;padding:0;right:10px;bottom:10px;background:#18395b}
+#nova-online .fx-copy{display:grid;gap:4px;text-align:left;background:#0b111b;border-color:#334a65;padding:13px}
+#nova-online .fx-copy small{color:#91a9c5;letter-spacing:.12em;font-size:10px}
+#nova-online .fx-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+#nova-online button.fx-host{background:linear-gradient(120deg,#15365d,#236de0);color:white;border:1px solid #76b7ff;box-shadow:0 0 24px #246cde44;min-height:58px;letter-spacing:.04em;transition:transform .2s,filter .2s}
+#nova-online button.fx-host:hover{transform:translateY(-2px);filter:brightness(1.2)}
+
+#nova-online:has(.fx-create){width:min(94vw,850px);max-height:calc(100dvh - 24px);padding:24px;border-color:#49627e;box-shadow:0 24px 100px #000a}
+@media(min-width:700px){#nova-online .fx-create:has(.fx-cover){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 24px;align-items:start}#nova-online .fx-create:has(.fx-cover)>*{grid-column:1;margin:0}#nova-online .fx-create:has(.fx-cover)>label:has(+input[type=file]){grid-column:2;grid-row:1}#nova-online .fx-create .fx-cover{grid-column:2;grid-row:2 / span 3}#nova-online .fx-create #fx-crop{grid-column:2}#nova-online .fx-create button[type=submit]{grid-column:1/-1;margin-top:8px}}
+#nova-online .fx-create .fx-cover{max-height:220px}#nova-online .fx-create textarea{resize:vertical;min-height:64px}#nova-online .fx-copy{border-radius:12px}#nova-online .fx-host{min-height:48px!important}
 </style>
 <script>
 (()=>{
@@ -80,9 +93,9 @@ const localLaunch=launch.onclick;
 launch.onclick=()=>{
  const mode=studio.querySelector('.mode-node.selected').dataset.mode;
  const priv=mode==='private',live=mode==='live';
- show(modes[mode],'<form><label>Nombre de la sala<input name="title" required maxlength="70"></label>'+
+ show(modes[mode],'<form class="fx-create"><label>Nombre de la sala<input name="title" required maxlength="70"></label>'+
  (priv?'<label>Tipo de llamada<select name="capacity"><option value="2">C2C · 1 a 1</option><option value="5">Grupo · hasta 5 personas</option></select></label><p>Enlace privado con aprobación. El límite incluye al anfitrión.</p>':
- '<label>Descripción<textarea maxlength="180" name="description" rows="2"></textarea></label><label>Portada pública<input type="file" accept="image/jpeg,image/png,image/webp"></label><img hidden alt="Vista previa de portada">'+
+ '<label>Descripción<textarea maxlength="180" name="description" rows="2"></textarea></label><label>Portada pública</label><input hidden type="file" accept="image/jpeg,image/png,image/webp"><div class="fx-cover"><canvas hidden width="640" height="360" aria-label="Recorte de portada"></canvas><div hidden class="gridlines"></div><button type="button" id="fx-pick" aria-label="Elegir portada">+</button></div><div id="fx-crop" hidden><label>Zoom<input type="range" min="1" max="3" step="0.01" value="1" id="fx-zoom"></label><label>Horizontal<input type="range" min="-1" max="1" step="0.01" value="0" id="fx-x"></label><label>Vertical<input type="range" min="-1" max="1" step="0.01" value="0" id="fx-y"></label><button type="button" id="fx-fix">Fijar portada</button></div>'+
  (live?'<p>Solo tú transmites. Los demás entran como espectadores.</p>':'<label>Capacidad<select name="capacity"><option>5</option><option selected>10</option><option>25</option><option>50</option></select></label><p>Quien tenga el enlace puede ver la portada sin entrar.</p>')+
  '<label><input type="checkbox" name="waiting"> Aprobar cada solicitud</label>')+
  '<label><input type="checkbox" name="chat"> Chat y reacciones según el plan</label><p>El enlace dura 24 horas. La cámara y el micro empiezan apagados.</p><button type="submit">Crear sala y ver enlace</button></form>');
@@ -95,22 +108,20 @@ launch.onclick=()=>{
  fields.chat.checked=prefs.chat!==false;
  if(fields.description)fields.description.value=prefs.description||'';
  const picker=$('[type=file]');
- if(picker)picker.onchange=async()=>{
- const file=picker.files[0];cover='';$('img').hidden=true;if(!file)return;
- save.disabled=true;picker.disabled=true;
- try{
- if(file.size>8000000)throw Error('Usa una imagen menor de 8 MB.');
- const image=await createImageBitmap(file);
- const canvas=document.createElement('canvas');
- const ratio=Math.min(1,680/image.width,480/image.height);
- canvas.width=Math.max(1,Math.round(image.width*ratio));canvas.height=Math.max(1,Math.round(image.height*ratio));
- canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);image.close();
- if(version!==revision)return;
- const jpeg=canvas.toDataURL('image/jpeg',.72);
- if(jpeg.length>200000)throw Error('Prueba una portada más pequeña.');
- cover=jpeg;$('img').src=jpeg;$('img').hidden=false;
- }catch(e){if(version===revision){picker.value='';error(e)}}finally{save.disabled=false;picker.disabled=false}
- };
+ if(picker){
+ const canvas=$('canvas'),ctx=canvas.getContext('2d'),grid=$('.gridlines'),tools=$('#fx-crop'),zoom=$('#fx-zoom'),x=$('#fx-x'),y=$('#fx-y');
+ let image=null,drag=null;
+ function draw(){if(!image)return;const scale=Math.max(640/image.width,360/image.height)*Number(zoom.value),w=image.width*scale,h=image.height*scale;ctx.drawImage(image,(640-w)*(1+Number(x.value))/2,(360-h)*(1+Number(y.value))/2,w,h)}
+ function edit(){if(!image)return;cover='';save.disabled=true;tools.hidden=false;grid.hidden=false;draw()}
+ $('#fx-pick').onclick=()=>picker.click();
+ for(const slider of [zoom,x,y])slider.oninput=draw;
+ canvas.onpointerdown=e=>{if(!image)return;edit();drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)};
+ canvas.onpointermove=e=>{if(!drag)return;const scale=Math.max(640/image.width,360/image.height)*Number(zoom.value);const dx=(image.width*scale-640)*canvas.clientWidth/640,dy=(image.height*scale-360)*canvas.clientHeight/360;if(dx>0)x.value=String(Math.max(-1,Math.min(1,Number(x.value)-2*(e.clientX-drag.x)/dx)));if(dy>0)y.value=String(Math.max(-1,Math.min(1,Number(y.value)-2*(e.clientY-drag.y)/dy)));drag={x:e.clientX,y:e.clientY};draw()};
+ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>{drag=null};
+ $('#fx-fix').onclick=()=>{if(!image)return;draw();let jpeg=canvas.toDataURL('image/jpeg',.72);if(jpeg.length>200000)jpeg=canvas.toDataURL('image/jpeg',.45);if(jpeg.length>200000){error(Error('Prueba otra imagen.'));return}cover=jpeg;grid.hidden=true;tools.hidden=true;save.disabled=false;$('[role=alert]').textContent=''};
+ picker.onchange=async()=>{const file=picker.files[0];if(!file)return;save.disabled=true;picker.disabled=true;try{if(file.size>8000000)throw Error('Usa una imagen menor de 8 MB.');const next=await createImageBitmap(file);if(version!==revision){next.close();return}image?.close();image=next;zoom.value='1';x.value=y.value='0';canvas.hidden=false;edit();$('[role=alert]').textContent=''}catch(e){if(version===revision){error(e);save.disabled=!!image&&!cover}}finally{picker.disabled=false;picker.value=''}};
+ modal.addEventListener('close',()=>image?.close(),{once:true});
+ }
  form.onsubmit=async e=>{
  e.preventDefault();if(save.disabled)return;
  const data={title:fields.namedItem('title').value.trim(),description:fields.description?.value||'',capacity:Number(fields.capacity?.value||0),waiting:!!fields.waiting?.checked,chat:fields.chat.checked};
@@ -119,30 +130,10 @@ launch.onclick=()=>{
  try{
  const {id,meetingId}=await request('create',{...data,name:ownerName(),mode,cover});
  if(revision!==version)return;
- show('Sala creada','<p>ID de reunión · <strong id="meetingNumber"></strong></p><label for="inviteLink">Enlace de invitación <span id="copyStatus" role="status"></span></label><input id="inviteLink" readonly title="Toca para copiar" aria-description="Pulsa Enter o toca para copiar"><button type="submit">Entrar como anfitrión</button>');
- $('#meetingNumber').textContent=meetingId;
- const link=$('#inviteLink'),status=$('#copyStatus');
- link.value=location.origin+path(id);
- let timer;
- async function copyInvite(){
-   clearTimeout(timer);
-   link.select();
-   try{
-     await navigator.clipboard.writeText(link.value);
-     status.textContent='✓ Copiado';
-     timer=setTimeout(()=>{status.textContent=''},1800);
-   }catch{
-     status.textContent='Seleccionado · Copia manualmente';
-   }
- }
- link.onclick=copyInvite;
- link.onkeydown=event=>{
-   if(event.key==='Enter'||event.key===' '){
-     event.preventDefault();
-     copyInvite();
-   }
- };
- $('[type=submit]').onclick=()=>visit(id);
+ show('Sala creada','<button type="button" class="fx-copy" id="meetingNumber"><small>ID DE REUNIÓN · COPIAR</small><strong></strong></button><button type="button" class="fx-copy" id="inviteLink"><small>ENLACE DE INVITACIÓN · COPIAR</small><strong></strong></button><p id="copyStatus" role="status"></p><button type="button" class="fx-host">Entrar como anfitrión →</button>');
+ const link=location.origin+path(id),status=$('#copyStatus');
+ for(const [button,value] of [[$('#meetingNumber'),String(meetingId)],[$('#inviteLink'),link]]){button.querySelector('strong').textContent=value;button.title=value;button.onclick=async()=>{try{await navigator.clipboard.writeText(value);status.textContent='✓ Copiado'}catch{status.textContent='No se pudo copiar. '+value}}}
+ $('.fx-host').onclick=()=>{try{sessionStorage.setItem('fx-host-entry:'+id,String(Date.now()+60000))}catch{}visit(id)};
  }catch(e){if(version===revision)error(e)}finally{save.disabled=false}
  };
  legacy('Abrir configuración local anterior',()=>localLaunch.call(launch));

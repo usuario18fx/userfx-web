@@ -9,6 +9,7 @@ import {
   ConnectionState,
 } from "livekit-client";
 import Icon from "./Icon";
+import FXModules from "./FXModules";
 import {LocalVideoTrack, LocalAudioTrack} from "livekit-client";
 import styles from "./room.module.css";
 
@@ -87,10 +88,21 @@ export default function RoomPage() {
   const current = useRef<Room | null>(null);
   const [tab,setTab]=useState("Video");
   const [panel, setPanel] = useState("");
+  // FX_SPLIT_V2
+  const [quick, setQuick] = useState("");
+  const [filterOpen,setFilterOpen]=useState(false);
+  const [look,setLook]=useState("Original");
+  const [advancedVideo,setAdvancedVideo]=useState(false);
+  const looks:Record<string,string>={"Original": "none", "Vivid": "saturate(1.65) contrast(1.12)", "Cool": "sepia(.15) hue-rotate(155deg) saturate(.85)", "Warm": "sepia(.3) saturate(1.3)", "B&W": "grayscale(1)", "Vintage": "sepia(.65) contrast(.85)"};
+  const previewGrid=useRef<HTMLDivElement>(null);
+  useEffect(()=>{if(!filterOpen||quick!=="video")return;const timer=setInterval(()=>{const grid=previewGrid.current;const source=document.querySelector<HTMLVideoElement>('video[data-local="true"], [data-local="true"] video');if(!grid)return;grid.querySelectorAll("video").forEach(v=>{const stream=source?.srcObject??null;if(v.srcObject!==stream)v.srcObject=stream;if(stream)v.play().catch(()=>{})});},250);return()=>clearInterval(timer)},[filterOpen,quick]);
+  useEffect(()=>{const close=(e:PointerEvent)=>{if(!(e.target instanceof Element)||!e.target.closest("[data-fx-quick]"))setQuick("")};const key=(e:KeyboardEvent)=>{if(e.key==="Escape")setQuick("")};document.addEventListener("pointerdown",close);document.addEventListener("keydown",key);return()=>{document.removeEventListener("pointerdown",close);document.removeEventListener("keydown",key)}},[]);
   const [devices,setDevices]=useState<MediaDeviceInfo[]>([]);
   const [camera,setCamera]=useState("");
   const [microphone,setMicrophone]=useState("");
   const [quality,setQuality]=useState(720);
+  const [fps,setFps]=useState(30);
+  const [prefsReady,setPrefsReady]=useState(false);
   const [noise,setNoise]=useState(true);
   const [echo,setEcho]=useState(true);
   const [mirror,setMirror]=useState(true);
@@ -102,7 +114,21 @@ export default function RoomPage() {
   const [reconnecting,setReconnecting]=useState(false);
   const view=useRef<HTMLVideoElement>(null);
   const feed=useRef<HTMLDivElement>(null);
-  const resolution={width:Math.round(quality*16/9),height:quality,frameRate:30};
+  useEffect(()=>{
+    try {
+      const p=JSON.parse(localStorage.getItem("fx-studio-preferences-v1")||"{}");
+      if([360,540,720,1080,1440,2160].includes(p.quality))setQuality(p.quality);
+      if([15,24,30,60].includes(p.fps))setFps(p.fps);
+      for(const [key,set] of [["noise",setNoise],["echo",setEcho],["mirror",setMirror],["crop",setCrop]] as const){
+        if(typeof p[key]==="boolean")set(p[key]);
+      }
+    }catch{}finally{setPrefsReady(true)}
+  },[]);
+  useEffect(()=>{
+    if(!prefsReady)return;
+    try{localStorage.setItem("fx-studio-preferences-v1",JSON.stringify({quality,fps,noise,echo,mirror,crop}))}catch{}
+  },[prefsReady,quality,fps,noise,echo,mirror,crop]);
+  const resolution={width:Math.round(quality*16/9),height:quality,frameRate:fps};
   const videoOptions={resolution,deviceId:camera||undefined};
   const audioOptions={deviceId:microphone||undefined,noiseSuppression:noise,echoCancellation:echo};
   useEffect(()=>{
@@ -132,7 +158,7 @@ export default function RoomPage() {
     const stop=()=>stream?.getTracks().forEach(track=>track.stop());
     async function start(){
       try{
-        stream=await navigator.mediaDevices.getUserMedia({video:{deviceId:camera||undefined,width:{ideal:resolution.width},height:{ideal:quality}}});
+        stream=await navigator.mediaDevices.getUserMedia({video:{deviceId:camera||undefined,width:{ideal:resolution.width},height:{ideal:quality},frameRate:{ideal:fps}}});
         if(!active||!view.current)return stop();
         view.current.srcObject=stream;
         setDevices(await navigator.mediaDevices.enumerateDevices());
@@ -140,20 +166,21 @@ export default function RoomPage() {
     }
     void start();
     return ()=>{active=false;stop()};
-  },[preview,room,camera,quality]);
+  },[preview,room,camera,quality,fps]);
   function toggle(section:string){
     setPanel(old=>old===section?"":section);
   }
-  async function configure(kind:"audio"|"video",value:string,height=quality,suppress=noise,cancel=echo){
+  async function configure(kind:"audio"|"video",value:string,height=quality,suppress=noise,cancel=echo,rate=fps){
     setError("");
     try{
       const participant=room?.localParticipant;
       if(kind==="video"){
         const track=participant?.getTrackPublication(Track.Source.Camera)?.track;
         if(track instanceof LocalVideoTrack && participant?.isCameraEnabled)
-          await track.restartTrack({deviceId:value||undefined,resolution:{width:Math.round(height*16/9),height,frameRate:30}});
+          await track.restartTrack({deviceId:value||undefined,resolution:{width:Math.round(height*16/9),height,frameRate:rate}});
         setCamera(value);
         setQuality(height);
+        setFps(rate);
       }else{
         const track=participant?.getTrackPublication(Track.Source.Microphone)?.track;
         if(track instanceof LocalAudioTrack && participant?.isMicrophoneEnabled)
@@ -239,6 +266,15 @@ export default function RoomPage() {
     setUnread(n=>n+1);
     setMessages((m) => [...m.slice(-79), s]);
   }
+  useEffect(() => {
+    if (!prefsReady || !info?.isHost || busy || room) return;
+    try {
+      const key = "fx-host-entry:" + id;
+      const expires = Number(sessionStorage.getItem(key));
+      sessionStorage.removeItem(key);
+      if (expires > Date.now()) void join();
+    } catch {}
+  }, [prefsReady, info, id, busy, room]);
   async function join() {
     if (busy || room) return;
     const g = ++generation.current;
@@ -252,7 +288,22 @@ export default function RoomPage() {
         return;
       }
       setWaiting(false);
-      const call = new Room({ adaptiveStream: true, dynacast: true });
+      const call = new Room({
+  adaptiveStream: true,
+  dynacast: true,
+  publishDefaults: {
+    videoCodec: "vp9",
+    backupCodec: true,
+    simulcast: true,
+    videoEncoding: {
+      maxBitrate: quality >= 2160 ? 20000000 :
+                  quality >= 1440 ? 12000000 :
+                  quality >= 1080 ? 8000000 :
+                  quality >= 720 ? 4000000 : 1500000,
+      maxFramerate: fps,
+    },
+  },
+});
       current.current = call;
       const refresh = () => {
         if (current.current !== call) return;
@@ -353,7 +404,7 @@ export default function RoomPage() {
   const pinned = tiles.find((p) => p.identity === pin);
   const mode=info?.mode;
   const canPublish=room?publish:!!info&&(mode!=="live"||info.isHost);
-  const onAir=room && mode==="live" && tiles.length>0 && !reconnecting;
+  const onAir=room?.state===ConnectionState.Connected && mode==="live" && tiles.some(p=>[...p.trackPublications.values()].some(pub=>!!pub.track&&!pub.isMuted)) && !reconnecting;
   const seconds=new Date(elapsed*1000).toISOString().slice(11,19);
   const total=Math.ceil(tiles.length/4);
   const index=Math.min(page,Math.max(0,total-1));
@@ -376,7 +427,7 @@ export default function RoomPage() {
   const status=reconnecting?"Reconectando":onAir?"En vivo":room?mode==="live"?"En espera":"En sala":waiting?"En espera":"Antesala";
   const shareLabel=local?.isScreenShareEnabled?"Dejar de compartir":"Compartir pantalla";
   return (
-<main className={styles.page} data-onair={!!onAir} data-mirror={mirror} data-crop={crop} onKeyDown={e=>{if(e.key==="Escape")setPanel("")}}>
+<main style={{"--fx-local-look":looks[look]} as React.CSSProperties} className={styles.page} data-onair={!!onAir} data-mirror={mirror} data-crop={crop} onKeyDown={e=>{if(e.key==="Escape"){setPanel("");setAdvancedVideo(false)}}}>
 <header>
 <b>
 <Icon name="wave" />
@@ -403,6 +454,54 @@ FX-ROOMCALL
 )}
 </header>
 <div className={styles.workspace}>
+{info?.isHost&&room&&(
+<section className={styles.production} aria-label="Producción">
+<small>
+ESTUDIO / PRODUCCIÓN
+</small>
+<h2>
+{info.title}
+</h2>
+<small>
+FUENTES
+</small>
+<button aria-pressed={videoOn} onClick={()=>changeMedia(true)}>
+<Icon name="cam" off={!videoOn} /> Cámara
+</button>
+<button aria-pressed={audioOn} onClick={()=>changeMedia(false)}>
+<Icon name="mic" off={!audioOn} /> Micrófono
+</button>
+{local&&typeof navigator.mediaDevices?.getDisplayMedia==="function"&&(
+<button aria-pressed={local.isScreenShareEnabled} onClick={()=>void local.setScreenShareEnabled(!local.isScreenShareEnabled).catch(report)}>
+<Icon name="share" /> Pantalla
+</button>
+)}
+<small>
+MONITOR DE AUDIO
+</small>
+{local&&<Signal participant={local} />}
+<p>
+{audioOn?"Micrófono activo":"Micrófono silenciado"}
+</p>
+<small>
+CONFIGURACIÓN
+</small>
+<button onClick={()=>{setTab("Video");setPanel("Ajustes")}}>
+{quality}p · {fps} FPS
+</button>
+<button onClick={()=>{setTab("Audio");setPanel("Ajustes")}}>
+Dispositivos de audio
+</button>
+<button onClick={()=>setPanel("Audiencia")}>
+<Icon name="people" /> Audiencia · {people.length}
+</button>
+{chat&&(
+<button onClick={()=>setPanel("Chat")}>
+<Icon name="chat" /> Chat
+</button>
+)}
+</section>
+)}
 <section className={styles.stage}>
 {!info && (
 <button onClick={()=>location.reload()} disabled={!error}>
@@ -436,7 +535,7 @@ FX-ROOMCALL
 </p>
 )}
 {!info.isHost && <input aria-label="Tu nombre" placeholder="Tu nombre" maxLength={32} disabled={waiting||busy} value={name} onChange={e=>setName(e.target.value)} />}
-<button className={styles.primary} disabled={busy||waiting} onClick={join}>
+<button className={styles.primary} disabled={!prefsReady||busy||waiting} onClick={join}>
 {waiting?"Esperando aprobación…":busy?"Conectando…":info.isHost?mode==="live"?"Iniciar directo":"Abrir sala":info.waiting?"Solicitar acceso":mode==="live"?"Ver directo":"Unirme"}
 </button>
 {waiting && (
@@ -505,12 +604,12 @@ Esperando al anfitrión…
 )}
 </section>
 {panel && (
-<aside>
+<aside data-fx-advanced={advancedVideo&&panel==="Ajustes"}>
 <header>
 <h2>
 {panel}
 </h2>
-<button aria-label="Cerrar panel" onClick={()=>setPanel("")}>
+<button aria-label="Cerrar panel" onClick={()=>{setPanel("");setAdvancedVideo(false)}}>
 <Icon name="close" />
 </button>
 </header>
@@ -546,13 +645,26 @@ Predeterminada
 <label>
 Resolución preferida
 <select value={quality} onChange={e=>configure("video",camera,Number(e.target.value))}>
-{[360,540,720,1080].map(h=>(
+{[360,540,720,1080,1440,2160].map(h=>(
 <option key={h} value={h}>
-{h}p · 30 fps
+{h}p
 </option>
 ))}
 </select>
 </label>
+<label>
+Fotogramas por segundo
+<select value={fps} onChange={e=>configure("video",camera,quality,noise,echo,Number(e.target.value))}>
+{[15,24,30,60].map(rate=>(
+<option key={rate} value={rate}>
+{rate} FPS
+</option>
+))}
+</select>
+</label>
+<small>
+La calidad efectiva depende de la cámara y de la conexión.
+</small>
 <label>
 Espejo local
 <input type="checkbox" checked={mirror} onChange={e=>setMirror(e.target.checked)} />
@@ -668,6 +780,7 @@ Participantes · {people.length}
 )}
 </div>
 <nav aria-label="Controles de sala">
+{room&&<FXModules room={room} mic={!!audioOn} openSecurity={()=>setPanel("Audiencia")} />}
 {lockedAudio&&room&&(
 <button onClick={()=>room.startAudio().catch(report)}>
 Escuchar
@@ -675,12 +788,56 @@ Escuchar
 )}
 {canPublish&&(
 <>
+<div data-fx-quick style={{position:"relative",display:"flex",alignItems:"center",gap:2}}>
 <button disabled={busy||waiting} aria-label={micLabel} title={micLabel} aria-pressed={audioOn} onClick={()=>changeMedia(false)}>
 <Icon name="mic" off={!audioOn} />
 </button>
+<button type="button" aria-label="Ajustes de Audio" aria-expanded={quick==="audio"} onClick={()=>setQuick(v=>v==="audio"?"":"audio")} style={{minWidth:24,width:24,padding:0}}>
+⌃
+</button>
+{quick==="audio"&&(<div style={{position:"absolute",bottom:"calc(100% + 12px)",left:0,zIndex:1000,width:240,maxWidth:"80vw",background:"#202327",border:"1px solid #ffffff26",borderRadius:9,padding:12,display:"grid",gap:10,color:"white"}}>
+<label>Micrófono<select value={microphone} onChange={e=>void configure("audio",e.target.value)}><option value="">Predeterminado</option>{devices.filter(d=>d.kind==="audioinput"&&d.deviceId).map((d,i)=><option key={d.deviceId} value={d.deviceId}>{d.label||"Micrófono "+(i+1)}</option>)}</select></label><label>Reducir ruido<input type="checkbox" checked={noise} onChange={e=>void configure("audio",microphone,quality,e.target.checked)} /></label><label>Cancelar eco<input type="checkbox" checked={echo} onChange={e=>void configure("audio",microphone,quality,noise,e.target.checked)} /></label>
+<button type="button" onClick={()=>{setQuick("");setTab("Audio");setPanel("Ajustes")}}>
+Audio settings
+</button>
+</div>)}
+</div>
+<div data-fx-quick style={{position:"relative",display:"flex",alignItems:"center",gap:2}}>
 <button disabled={busy||waiting} aria-label={camLabel} title={camLabel} aria-pressed={videoOn} onClick={()=>changeMedia(true)}>
 <Icon name="cam" off={!videoOn} />
 </button>
+<button type="button" aria-label="Ajustes de Video" aria-expanded={quick==="video"} onClick={()=>setQuick(v=>v==="video"?"":"video")} style={{minWidth:24,width:24,padding:0}}>
+⌃
+</button>
+{quick==="video"&&(<div style={{position:"absolute",bottom:"calc(100% + 12px)",left:0,zIndex:1000,width:240,maxWidth:"80vw",background:"#202327",border:"1px solid #ffffff26",borderRadius:9,padding:12,display:"grid",gap:10,color:"white"}}>
+<label>Cámara<select value={camera} onChange={e=>void configure("video",e.target.value)}><option value="">Predeterminada</option>{devices.filter(d=>d.kind==="videoinput"&&d.deviceId).map((d,i)=><option key={d.deviceId} value={d.deviceId}>{d.label||"Cámara "+(i+1)}</option>)}</select></label><label>Resolución<select value={quality} onChange={e=>void configure("video",camera,Number(e.target.value))}>{[360,540,720,1080,1440,2160].map(h=><option key={h} value={h}>{h}p</option>)}</select></label><label>Espejo<input type="checkbox" checked={mirror} onChange={e=>setMirror(e.target.checked)} /></label>
+<button type="button" aria-expanded={filterOpen} onClick={()=>setFilterOpen(v=>!v)}>
+Efectos y filtros {filterOpen?"⌃":"⌄"}
+</button>
+<div className={styles.filterSlide} data-open={filterOpen}>
+<div ref={previewGrid}>
+{filterOpen&&<>
+<div className={styles.filterGrid}>
+{Object.entries(looks).map(([name,filter])=>(
+<button key={name} type="button" aria-pressed={look===name} onClick={()=>setLook(name)}>
+<video muted autoPlay playsInline style={{filter}} />
+<span>
+{name}
+</span>
+</button>
+))}
+</div>
+<small>
+Vista local · no modifica la transmisión
+</small>
+</>}
+</div>
+</div>
+<button type="button" onClick={()=>{setQuick("");setTab("Video");setPanel("Ajustes");setAdvancedVideo(true)}}>
+Ajustes avanzados de video ↗
+</button>
+</div>)}
+</div>
 {local&&typeof navigator.mediaDevices?.getDisplayMedia==="function"&&(
 <button title={shareLabel} aria-label={shareLabel} aria-pressed={local.isScreenShareEnabled} onClick={()=>{setError("");void local.setScreenShareEnabled(!local.isScreenShareEnabled).catch(report)}}>
 <Icon name="share" />
