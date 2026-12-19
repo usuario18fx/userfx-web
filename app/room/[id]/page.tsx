@@ -58,6 +58,27 @@ export default function RoomPage() {
   const [info, setInfo] = useState<Info>();
   const [name, setName] = useState("");
   const [error, setError] = useState("");
+  // FX_LANGUAGE_GUIDE_V1
+  const [lang,setLang]=useState<"en"|"es"|"fr">("en");
+  const [languageGuide,setLanguageGuide]=useState(false);
+  const [sessionEnded,setSessionEnded]=useState(false);
+  const words={en:["WAITING ROOM","Connecting…","PRIVATE CALL","Waiting for the host to admit you…","Request access","Cancel","Session ended or unavailable","Return to USERFX","Language"],es:["SALA DE ESPERA","Conectando…","LLAMADA PRIVADA","Esperando aprobación del anfitrión…","Solicitar acceso","Cancelar","Sesión finalizada o no disponible","Volver a USERFX","Idioma"],fr:["SALLE D’ATTENTE","Connexion…","APPEL PRIVÉ","En attente de l’hôte…","Demander l’accès","Annuler","Session terminée ou indisponible","Retour à USERFX","Langue"]}[lang];
+  useEffect(()=>{
+    let show=true;
+    const browser=navigator.language.slice(0,2);
+    let saved:string|null=null;
+    try{saved=localStorage.getItem("fx-room-language");show=!localStorage.getItem("fx-room-language-guide");}catch{}
+    const chosen=saved||browser;
+    setLang(chosen==="es"||chosen==="fr"?chosen:"en");
+    setLanguageGuide(show);
+    try{localStorage.setItem("fx-room-language-guide","1")}catch{}
+    const timer=setTimeout(()=>setLanguageGuide(false),8000);
+    return ()=>clearTimeout(timer);
+  },[]);
+  function chooseLanguage(value:"en"|"es"|"fr"){
+    setLang(value);setLanguageGuide(false);
+    try{localStorage.setItem("fx-room-language",value)}catch{}
+  }
   const [mic, setMic] = useState(false);
   const [cam, setCam] = useState(false);
   useEffect(() => {
@@ -75,16 +96,88 @@ export default function RoomPage() {
   }, [id]);
   const [busy, setBusy] = useState(false);
   const [waiting, setWaiting] = useState(false);
+  // FX_INSTANT_CALL_V1
+  const guestAuto = useRef("");
+  const [guestGuide, setGuestGuide] = useState("");
+  const directGuest = !!info && !info.isHost && info.mode === "private" && info.capacity === 2 && info.waiting;
   const [room, setRoom] = useState<Room>();
+  // FX_SECURITY_MAX_V1
+  const [securityEvents,setSecurityEvents]=useState<string[]>([]);
+  useEffect(()=>{
+    const root=document.querySelector<HTMLElement>('[data-fx-security]');
+    if(!root)return;
+    let captureUntil=0, timer:ReturnType<typeof setTimeout>|undefined;
+    const recent=new Map<string,number>();
+    const sync=()=>{root.dataset.fxHidden=String(document.hidden||!document.hasFocus()||Date.now()<captureUntil)};
+    const reportEvent=(event:string)=>{
+      if(!room||room.state!==ConnectionState.Connected)return;
+      const now=Date.now();if(now-(recent.get(event)||0)<2000)return;recent.set(event,now);
+      void room.localParticipant.publishData(new TextEncoder().encode(event),{reliable:true,topic:'fx-security-v1',destinationIdentities:['host']}).catch(()=>{});
+    };
+    const visibility=()=>{sync();if(document.hidden)reportEvent('Tab hidden')};
+    const blur=()=>{sync();reportEvent('Window lost focus')};
+    const leave=(e:MouseEvent)=>{if(!e.relatedTarget)reportEvent('Cursor left window')};
+    const key=(e:KeyboardEvent)=>{
+      if(e.key==='PrintScreen'||e.code==='PrintScreen'||(e.metaKey&&e.shiftKey&&['Digit3','Digit4','Digit5','KeyS'].includes(e.code))){
+        e.preventDefault();e.stopPropagation();captureUntil=Date.now()+1800;sync();reportEvent('Capture shortcut observed');clearTimeout(timer);timer=setTimeout(sync,1850);
+      }
+    };
+    const block=(e:Event)=>{if(e.target instanceof Element&&e.target.closest('video,canvas,[data-fx-watermark]'))e.preventDefault()};
+    const receive=(payload:Uint8Array,participant?:Participant,_kind?:unknown,topic?:string)=>{
+      if(!info?.isHost||topic!=='fx-security-v1'||!participant||payload.length>100)return;
+      const senderKey="receive:"+participant.identity;const now=Date.now();
+      if(now-(recent.get(senderKey)||0)<1000)return;recent.set(senderKey,now);
+      const event=new TextDecoder().decode(payload);if(!['Tab hidden','Window lost focus','Cursor left window','Capture shortcut observed'].includes(event))return;
+      setSecurityEvents(old=>[new Date().toLocaleTimeString()+' · '+(participant.name||participant.identity)+' · '+event,...old].slice(0,50));
+    };
+    sync();document.addEventListener('visibilitychange',visibility);window.addEventListener('blur',blur);window.addEventListener('focus',sync);document.addEventListener('mouseout',leave);window.addEventListener('keydown',key,true);window.addEventListener('keyup',key,true);root.addEventListener('contextmenu',block);root.addEventListener('dragstart',block);room?.on(RoomEvent.DataReceived,receive);
+    return()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('blur',blur);window.removeEventListener('focus',sync);document.removeEventListener('mouseout',leave);window.removeEventListener('keydown',key,true);window.removeEventListener('keyup',key,true);root.removeEventListener('contextmenu',block);root.removeEventListener('dragstart',block);room?.off(RoomEvent.DataReceived,receive);delete root.dataset.fxHidden};
+  },[room,info?.isHost]);
   const [people, setPeople] = useState<Participant[]>([]);
   const [requests, setRequests] = useState<RequestRow[]>([]);
   const [messages, setMessages] = useState<string[]>([]);
+  const [reactions,setReactions]=useState<{id:number;icon:string;name:string}[]>([]);
+  const reactionId=useRef(0);
+  function showReaction(icon:string,name:string){
+    const id=++reactionId.current;
+    setReactions(old=>[...old.slice(-7),{id,icon,name}]);
+    window.setTimeout(()=>setReactions(old=>old.filter(r=>r.id!==id)),3500);
+  }
   const [chat, setChat] = useState(false);
   const [publish, setPublish] = useState(false);
   const [text, setText] = useState("");
   const [copied, setCopied] = useState(false);
   const [lockedAudio, setLockedAudio] = useState(false);
   const [pin, setPin] = useState("");
+  // FX_VIEW_ALERT_V1
+  const [viewAlerts,setViewAlerts]=useState<{id:number;text:string}[]>([]);
+  const viewSequence=useRef(0);
+  const viewRecent=useRef(new Map<string,number>());
+  useEffect(()=>{
+    setViewAlerts([]);viewRecent.current.clear();
+    if(!room)return;
+    const recent=new Map<string,number>();
+    const receive=(payload:Uint8Array,sender?:Participant,_kind?:unknown,topic?:string)=>{
+      if(topic!=="fx-view-alert-v1"||!sender||payload.length>32)return;
+      const action=new TextDecoder().decode(payload);
+      if(!["pin","unpin","fullscreen"].includes(action))return;
+      const key=sender.identity+":"+action;const now=Date.now();
+      if(now-(recent.get(key)||0)<3000)return;recent.set(key,now);
+      const label=action==="pin"?"Pinned your video":action==="unpin"?"Unpinned your video":"Opened your video in fullscreen";
+      const entry={id:++viewSequence.current,text:(sender.name||sender.identity)+" · "+label};
+      setViewAlerts(old=>[entry,...old].slice(0,5));
+    };
+    room.on(RoomEvent.DataReceived,receive);
+    return()=>{room.off(RoomEvent.DataReceived,receive)};
+  },[room]);
+  function sendViewAlert(target:string,action:"pin"|"unpin"|"fullscreen"){
+    if(!room||room.state!==ConnectionState.Connected||!target||target===room.localParticipant.identity||!room.remoteParticipants.has(target))return;
+    const key=target+":"+action;const now=Date.now();
+    if(now-(viewRecent.current.get(key)||0)<3000)return;
+    viewRecent.current.set(key,now);
+    void room.localParticipant.publishData(new TextEncoder().encode(action),{reliable:true,topic:"fx-view-alert-v1",destinationIdentities:[target]}).catch(()=>{});
+  }
+
   const current = useRef<Room | null>(null);
   const [tab,setTab]=useState("Video");
   const [panel, setPanel] = useState("");
@@ -191,6 +284,11 @@ export default function RoomPage() {
       }
     }catch(e){report(e)}
   }
+  // FX_CONNECTION_LOG_V1
+  const [connectionLog,setConnectionLog]=useState<{identity:string;name:string;ip:string|null;at:string}[]>([]);
+  const [blockedIPs,setBlockedIPs]=useState<string[]>([]);
+  async function refreshConnections(){try{const data=await api("connection-log");setConnectionLog(data.entries);setBlockedIPs(data.blocked)}catch(e){report(e)}}
+  async function changeIP(ip:string,blocked:boolean){try{await api(blocked?"unblock-ip":"block-ip",ip);await refreshConnections()}catch(e){report(e)}}
   const generation = useRef(0);
   async function api(action: string, target?: string) {
     const res = await fetch("/api/nova-studio/rooms", {
@@ -200,10 +298,11 @@ export default function RoomPage() {
       signal: AbortSignal.timeout(15000),
     });
     const data = await res.json();
-    if (!res.ok) throw Error(data.error || "Error de conexión");
+    if (!res.ok) throw Object.assign(Error(data.error || "Error de conexión"),{status:res.status});
     return data;
   }
   function report(e: unknown) {
+    if(e instanceof Error && "status" in e && e.status===404 && !info?.isHost){leave();setSessionEnded(true);return;}
     const msg=e instanceof Error?e.message:"No se pudo completar la acción.";
     setError(e instanceof Error && (e.name==="NotAllowedError"||/permission denied/i.test(msg))?"Permiso denegado. Revisa los permisos del sitio en la barra de direcciones y vuelve a intentarlo.":msg);
   }
@@ -216,6 +315,7 @@ export default function RoomPage() {
     setRoom(undefined);
     setPeople([]);
     setMessages([]);
+    setReactions([]);
     setRequests([]);
     setWaiting(false);
     setBusy(false);
@@ -224,6 +324,7 @@ export default function RoomPage() {
   useEffect(() => {
     let active = true;
     setInfo(undefined);
+    setSessionEnded(false);
     api("preview")
       .then((data) => {
         if (active) setInfo(data);
@@ -240,7 +341,7 @@ export default function RoomPage() {
     };
   }, [id]);
   useEffect(() => {
-    if (!room || !info?.isHost || !info.waiting) return;
+    if (!room || !info?.isHost) return;
     let active = true;
     const check = () =>
       api("queue")
@@ -275,8 +376,20 @@ export default function RoomPage() {
       if (expires > Date.now()) void join();
     } catch {}
   }, [prefsReady, info, id, busy, room]);
+  useEffect(() => {
+    if (!directGuest || !prefsReady || busy || room || waiting || guestAuto.current === id) return;
+    guestAuto.current = id;
+    setMic(false); setCam(false);
+    void join();
+  }, [directGuest, prefsReady, busy, room, waiting, id]);
+  useEffect(() => {
+    if (!directGuest || !room) { setGuestGuide(""); return; }
+    setGuestGuide("Use the camera and microphone buttons when you're ready.");
+    const timeout = setTimeout(() => setGuestGuide(""), 6500);
+    return () => clearTimeout(timeout);
+  }, [directGuest, room]);
   async function join() {
-    if (busy || room) return;
+    if (busy || room || sessionEnded) return;
     const g = ++generation.current;
     setBusy(true);setPreview(false);setPanel("");
     setError("");
@@ -330,10 +443,19 @@ export default function RoomPage() {
       call.on(RoomEvent.Disconnected, () => {
         if (current.current === call) {
           leave();
-          setError("Se cerró la conexión.");
+          if (!auth.isHost) void api("guest-control").then(data => {
+            if (data.waiting) { setError(""); setWaiting(true); }
+            else setError(data.blocked ? "Access denied." : "Se cerró la conexión.");
+          }).catch(report);
+          else setError("Se cerró la conexión.");
         }
       });
       call.on(RoomEvent.DataReceived, (payload, p, kind, topic) => {
+        if (auth.chat && topic === "fx-reaction" && p && payload.length<=32){
+          const icon=new TextDecoder().decode(payload);
+          if (["👏","❤️","🔥"].includes(icon)) showReaction(icon,p.name||p.identity);
+          return;
+        }
         if (auth.chat && topic === "nova" && p && payload.length <= 1600)
           message(
             (p.identity === "host" ? "★ " : "") +
@@ -350,8 +472,8 @@ export default function RoomPage() {
       setRoom(call);
       setPublish(auth.publish);
       setChat(auth.chat);
-      if (auth.publish && mic) void call.localParticipant.setMicrophoneEnabled(true,audioOptions).catch(report);
-      if (auth.publish && cam) void call.localParticipant.setCameraEnabled(true,videoOptions).catch(report);
+      if (auth.publish && mic && !directGuest) void call.localParticipant.setMicrophoneEnabled(true,audioOptions).catch(report);
+      if (auth.publish && cam && !directGuest) void call.localParticipant.setCameraEnabled(true,videoOptions).catch(report);
       refresh();
     } catch (e) {
       if (g === generation.current) {
@@ -362,6 +484,29 @@ export default function RoomPage() {
       if (g === generation.current) setBusy(false);
     }
   }
+  // FX_HOST_CONTROL_V1
+  useEffect(() => {
+    if (!room || info?.isHost) return;
+    let active = true, checking = false;
+    const check = async () => {
+      if (checking) return;
+      checking = true;
+      try {
+        const data = await api("guest-control");
+        if (!active || current.current !== room) return;
+        if (data.waiting || data.blocked) {
+          leave(); setWaiting(!!data.waiting); return;
+        }
+        if (data.request === "request-camera" && confirm("Host requests your camera. Turn it on?"))
+          await room.localParticipant.setCameraEnabled(true, videoOptions);
+        if (data.request === "request-mic" && confirm("Host requests your microphone. Unmute?"))
+          await room.localParticipant.setMicrophoneEnabled(true, audioOptions);
+      } catch (e) { if (active) report(e); }
+      finally { checking = false; }
+    };
+    const timer = setInterval(() => void check(), 3000);
+    return () => { active = false; clearInterval(timer); };
+  }, [room, info?.isHost, camera, microphone, quality, fps, noise, echo]);
   async function control(action: string, target?: string) {
     setError("");
     try {
@@ -384,8 +529,15 @@ export default function RoomPage() {
     }
   }
   const local = room?.localParticipant;
+  async function react(icon:string){
+    if(!chat||!local||room?.state!==ConnectionState.Connected)return;
+    try{
+      await local.publishData(new TextEncoder().encode(icon),{reliable:true,topic:"fx-reaction"});
+      showReaction(icon,"Yo");
+    }catch(e){report(e)}
+  }
   async function send(value: string, clear = false) {
-    if (!value.trim() || !local || room?.state !== ConnectionState.Connected)
+    if (!chat || !value.trim() || !local || room?.state !== ConnectionState.Connected)
       return;
     try {
       await local.publishData(new TextEncoder().encode(value), {
@@ -426,8 +578,65 @@ export default function RoomPage() {
   const section=canPublish?tab:"Vista";
   const status=reconnecting?"Reconectando":onAir?"En vivo":room?mode==="live"?"En espera":"En sala":waiting?"En espera":"Antesala";
   const shareLabel=local?.isScreenShareEnabled?"Dejar de compartir":"Compartir pantalla";
+  if(sessionEnded) return (
+<main className={styles.page} style={{display:"grid",placeItems:"center",minHeight:"100dvh"}}>
+<section style={{display:"grid",gap:18,textAlign:"center",padding:24}}>
+<strong>
+FX-ROOMCALL
+</strong>
+<h1>
+{words[6]}
+</h1>
+<a className={styles.primary} href="https://www.user18fx.com/">
+{words[7]}
+</a>
+</section>
+</main>
+  );
   return (
-<main style={{"--fx-local-look":looks[look]} as React.CSSProperties} className={styles.page} data-onair={!!onAir} data-mirror={mirror} data-crop={crop} onKeyDown={e=>{if(e.key==="Escape"){setPanel("");setAdvancedVideo(false)}}}>
+<main data-fx-security="true" style={{"--fx-local-look":looks[look]} as React.CSSProperties} className={styles.page} data-onair={!!onAir} data-mirror={mirror} data-crop={crop} onKeyDown={e=>{if(e.key==="Escape"){setPanel("");setAdvancedVideo(false)}}}>
+<style>{`[data-fx-security][data-fx-hidden="true"] video,[data-fx-security][data-fx-hidden="true"] canvas{visibility:hidden!important}[data-fx-security][data-fx-hidden="true"] [data-fx-watermark]{visibility:hidden!important}`}</style>
+{room && (
+<details style={{position:"absolute",top:8,right:8,zIndex:40,maxWidth:"min(320px,80vw)",background:"#181b20",borderRadius:5,padding:6,fontSize:11}}>
+<summary aria-label="Security and privacy information">
+Privacy & security
+</summary>
+Focus and capture-shortcut alerts may be sent to the host. Browser recording protection is limited. Pinning and fullscreen of a pinned video notify that participant.
+</details>
+)}
+{guestGuide && room && (
+<div role="status" onClick={()=>setGuestGuide("")} style={{position:"fixed",bottom:90,left:"50%",transform:"translateX(-50%)",zIndex:80,maxWidth:"85vw",background:"#20262d",color:"white",padding:"10px 14px",borderRadius:8,fontSize:13}}>
+{guestGuide}
+</div>
+)}
+{room&&viewAlerts.length>0&&<section aria-label="FX VIEW ALERT" aria-live="polite" style={{position:"fixed",left:12,top:70,zIndex:90,width:"min(320px,calc(100vw - 24px))",background:"#171717",color:"white",border:"1px solid #b99a65",padding:12,borderRadius:6}}>
+<strong>
+FX VIEW ALERT
+</strong>
+{viewAlerts.map(entry=><div key={entry.id} style={{display:"flex",alignItems:"center",gap:8,fontSize:12,paddingTop:8}}>
+<span style={{flex:1}}>
+{entry.text}
+</span>
+<button type="button" aria-label="Dismiss alert" onClick={()=>setViewAlerts(old=>old.filter(item=>item.id!==entry.id))}>
+×
+</button>
+</div>)}
+</section>}
+{room&&<div data-fx-watermark="true" aria-hidden="true" style={{position:"fixed",inset:0,zIndex:30,pointerEvents:"none",display:"grid",gridTemplateColumns:"repeat(3,1fr)",alignItems:"center",textAlign:"center",opacity:.22,color:"white",fontSize:13}}>
+{Array.from({length:9},(_,i)=><span key={i} style={{transform:"rotate(-25deg)"}}>
+{room.localParticipant.identity} · FX ROOM
+</span>)}
+</div>}
+{info?.isHost&&securityEvents.length>0&&<details open style={{position:"fixed",right:12,top:70,zIndex:80,background:"#171717",color:"white",padding:10,maxWidth:340,maxHeight:180,overflow:"auto"}}>
+<summary>
+FX SECURITY · {securityEvents.length} events
+</summary>
+<div role="log">
+{securityEvents.map((event,i)=><div key={i} style={{fontSize:12}}>
+{event}
+</div>)}
+</div>
+</details>}
 <header>
 <b>
 <Icon name="wave" />
@@ -442,10 +651,40 @@ FX-ROOMCALL
 </time>
 )}
 <div className={styles.spacer} />
+{!info?.isHost && (
+<div style={{position:"relative",zIndex:45,flexShrink:0}}>
+<style>{`@keyframes fxLanguageArrow{0%,100%{transform:translate(-5px,7px) rotate(-4deg)}50%{transform:translate(2px,-3px) rotate(2deg)}}.fx-language-arrow{animation:fxLanguageArrow 1.5s ease-in-out infinite;filter:drop-shadow(0 3px 4px #0009)}@media(prefers-reduced-motion:reduce){.fx-language-arrow{animation:none}}`}</style>
+<select aria-label={words[8]} value={lang} onPointerDown={()=>setLanguageGuide(false)} onChange={e=>chooseLanguage(e.target.value as "en"|"es"|"fr")} style={{background:"linear-gradient(#385775,#14283b)",color:"#e8f1ff",border:"1px solid #779bbd",borderRadius:6,padding:8}}>
+<option value="en">EN · English</option>
+<option value="es">ES · Español</option>
+<option value="fr">FR · Français</option>
+</select>
+{languageGuide && !room && (
+<svg aria-hidden="true" className="fx-language-arrow" viewBox="0 0 132 94" width="112" height="80" style={{position:"absolute",right:12,top:"100%",pointerEvents:"none"}}>
+<defs>
+<linearGradient id="fxLanguageMetal" x1="0" y1="0" x2=".7" y2="1">
+<stop offset="0" stopColor="#e3f3ff" />
+<stop offset=".24" stopColor="#91c6ef" />
+<stop offset=".43" stopColor="#315f91" />
+<stop offset=".57" stopColor="#729dc8" />
+<stop offset=".8" stopColor="#173b63" />
+<stop offset="1" stopColor="#467fb2" />
+</linearGradient>
+</defs>
+<path d="M7 79 C62 90 109 66 97 28 L79 37 L91 4 L120 25 L106 27 C121 77 66 100 7 79Z" fill="url(#fxLanguageMetal)" stroke="#a2c7e8" strokeWidth="1.1" />
+</svg>
+)}
+</div>
+)}
 {info && (
 <button title="Copiar invitación" aria-label="Copiar invitación" onClick={()=>control("copy")}>
 <Icon name="link" />
 </button>
+)}
+{info?.isHost && info.mode === "private" && info.capacity === 2 && (
+<a href={"https://t.me/share/url?url="+encodeURIComponent(location.origin+"/room/"+id)+"&text="+encodeURIComponent("FX · PRIVATE VIDEO CALL — Join my 1-on-1 call.")} target="_blank" rel="noopener noreferrer">
+SEND TO TELEGRAM
+</a>
 )}
 {info?.isHost && (
 <button className={styles.end} title="Cerrar sala para todos" onClick={()=>control("close")}>
@@ -454,61 +693,44 @@ FX-ROOMCALL
 )}
 </header>
 <div className={styles.workspace}>
-{info?.isHost&&room&&(
-<section className={styles.production} aria-label="Producción">
-<small>
-ESTUDIO / PRODUCCIÓN
-</small>
-<h2>
-{info.title}
-</h2>
-<small>
-FUENTES
-</small>
-<button aria-pressed={videoOn} onClick={()=>changeMedia(true)}>
-<Icon name="cam" off={!videoOn} /> Cámara
-</button>
-<button aria-pressed={audioOn} onClick={()=>changeMedia(false)}>
-<Icon name="mic" off={!audioOn} /> Micrófono
-</button>
-{local&&typeof navigator.mediaDevices?.getDisplayMedia==="function"&&(
-<button aria-pressed={local.isScreenShareEnabled} onClick={()=>void local.setScreenShareEnabled(!local.isScreenShareEnabled).catch(report)}>
-<Icon name="share" /> Pantalla
-</button>
-)}
-<small>
-MONITOR DE AUDIO
-</small>
-{local&&<Signal participant={local} />}
-<p>
-{audioOn?"Micrófono activo":"Micrófono silenciado"}
-</p>
-<small>
-CONFIGURACIÓN
-</small>
-<button onClick={()=>{setTab("Video");setPanel("Ajustes")}}>
-{quality}p · {fps} FPS
-</button>
-<button onClick={()=>{setTab("Audio");setPanel("Ajustes")}}>
-Dispositivos de audio
-</button>
-<button onClick={()=>setPanel("Audiencia")}>
-<Icon name="people" /> Audiencia · {people.length}
-</button>
-{chat&&(
-<button onClick={()=>setPanel("Chat")}>
-<Icon name="chat" /> Chat
-</button>
-)}
-</section>
-)}
 <section className={styles.stage}>
+<div className={styles.reactions} aria-live="polite">
+{reactions.map(r=>(
+<span key={r.id}>
+{r.icon} <small>{r.name}</small>
+</span>
+))}
+</div>
 {!info && (
 <button onClick={()=>location.reload()} disabled={!error}>
 {error?"Reintentar":"Preparando sala…"}
 </button>
 )}
-{info && !room && (
+{directGuest && !room && (
+<div className={styles.lobby}>
+<div className={styles.intro}>
+<h1>
+{waiting ? words[0] : busy || guestAuto.current !== id ? words[1] : words[2]}
+</h1>
+{waiting && <p>{words[3]}</p>}
+{!waiting && !busy && guestAuto.current === id && (
+<button className={styles.primary} onClick={join}>
+{words[4]}
+</button>
+)}
+{waiting && (
+<button onClick={leave}>
+{words[5]}
+</button>
+)}
+<details style={{fontSize:11}}>
+<summary>Privacy & security</summary>
+Connection IP and access time may be logged and reviewed by the host for up to 24 hours. Camera and microphone start off. Focus and capture-shortcut alerts may be sent to the host during the call. Browser recording protection is limited. Pinning and fullscreen of a pinned video notify that participant.
+</details>
+</div>
+</div>
+)}
+{info && !room && !directGuest && (
 <div className={styles.lobby}>
 <div className={styles.art}>
 {preview?(
@@ -534,6 +756,9 @@ Dispositivos de audio
 {info.description}
 </p>
 )}
+<small>
+For room security, connection IP and access time may be logged and reviewed by the host for up to 24 hours.
+</small>
 {!info.isHost && <input aria-label="Tu nombre" placeholder="Tu nombre" maxLength={32} disabled={waiting||busy} value={name} onChange={e=>setName(e.target.value)} />}
 <button className={styles.primary} disabled={!prefsReady||busy||waiting} onClick={join}>
 {waiting?"Esperando aprobación…":busy?"Conectando…":info.isHost?mode==="live"?"Iniciar directo":"Abrir sala":info.waiting?"Solicitar acceso":mode==="live"?"Ver directo":"Unirme"}
@@ -582,7 +807,7 @@ Esperando al anfitrión…
 <Media track={t} local={p===local} />
 </div>
 ))}
-<button className={styles.tag} title={pinned?"Ver mosaico":"Fijar video"} onClick={()=>setPin(pinned?"":p.identity)}>
+<button className={styles.tag} title={pinned?"Ver mosaico":"Fijar video"} aria-pressed={pin===p.identity} onClick={()=>{sendViewAlert(p.identity,pinned?"unpin":"pin");setPin(pinned?"":p.identity)}}>
 <Icon name="mic" off={!p.isMicrophoneEnabled} />
 {p.identity==="host"?"★ ":""}{p.name}
 {p.isMicrophoneEnabled&&<Signal participant={p} />}
@@ -719,6 +944,29 @@ Invitación válida hasta {new Date(info.expires).toLocaleString("es")}
 )}
 {panel==="Audiencia"&&(
 <div className={styles.options}>
+{info?.isHost&&room&&(
+<details>
+<summary>
+FX SECURITY · CONNECTION LOG
+</summary>
+<button onClick={()=>void refreshConnections()}>
+Refresh
+</button>
+<small>
+IP blocks apply to new access requests only. Shared networks may be affected.
+</small>
+{connectionLog.map((entry,i)=>(
+<div key={entry.identity+entry.at+i}>
+{entry.name} · {entry.ip||"IP unavailable"} · {new Date(entry.at).toLocaleString()}
+{entry.ip&&entry.identity!=="host"&&(
+<button onClick={()=>{if(confirm("Change access for this IP?"))void changeIP(entry.ip!,blockedIPs.includes(entry.ip!))}}>
+{blockedIPs.includes(entry.ip)?"Unblock IP":"Block IP"}
+</button>
+)}
+</div>
+))}
+</details>
+)}
 {requests.map(q=>(
 <div key={q.target}>
 {q.name}
@@ -743,6 +991,24 @@ Participantes · {people.length}
 <Icon name="mic" off />
 </button>
 )}
+{mode!=="live"&&(
+<>
+<button onClick={()=>control(p.isCameraEnabled?"stop-camera":"request-camera",p.identity)}>
+{p.isCameraEnabled?"Stop camera":"Request camera on"}
+</button>
+{!p.isMicrophoneEnabled&&(
+<button onClick={()=>control("request-mic",p.identity)}>
+Request unmute
+</button>
+)}
+</>
+)}
+<button onClick={()=>control("stop-share",p.identity)}>
+Stop sharing
+</button>
+<button onClick={()=>control("wait",p.identity)}>
+Move to waiting room
+</button>
 <button title="Expulsar" aria-label="Expulsar" onClick={()=>{if(confirm("¿Expulsar a "+p.name+"?"))void control("remove",p.identity)}}>
 <Icon name="exit" />
 </button>
@@ -763,7 +1029,7 @@ Participantes · {people.length}
 </div>
 <div>
 {["👏","❤️","🔥"].map(icon=>(
-<button key={icon} onClick={()=>send(icon)}>
+<button key={icon} onClick={()=>void react(icon)}>
 {icon}
 </button>
 ))}
@@ -779,6 +1045,7 @@ Participantes · {people.length}
 </aside>
 )}
 </div>
+{(!directGuest || !!room) && (
 <nav aria-label="Controles de sala">
 {room&&<FXModules room={room} mic={!!audioOn} openSecurity={()=>setPanel("Audiencia")} />}
 {lockedAudio&&room&&(
@@ -811,6 +1078,7 @@ Audio settings
 </button>
 {quick==="video"&&(<div style={{position:"absolute",bottom:"calc(100% + 12px)",left:0,zIndex:1000,width:240,maxWidth:"80vw",background:"#202327",border:"1px solid #ffffff26",borderRadius:9,padding:12,display:"grid",gap:10,color:"white"}}>
 <label>Cámara<select value={camera} onChange={e=>void configure("video",e.target.value)}><option value="">Predeterminada</option>{devices.filter(d=>d.kind==="videoinput"&&d.deviceId).map((d,i)=><option key={d.deviceId} value={d.deviceId}>{d.label||"Cámara "+(i+1)}</option>)}</select></label><label>Resolución<select value={quality} onChange={e=>void configure("video",camera,Number(e.target.value))}>{[360,540,720,1080,1440,2160].map(h=><option key={h} value={h}>{h}p</option>)}</select></label><label>Espejo<input type="checkbox" checked={mirror} onChange={e=>setMirror(e.target.checked)} /></label>
+<label>FPS<select value={fps} onChange={e=>void configure("video",camera,quality,noise,echo,Number(e.target.value))}>{[15,24,30,60].map(rate=><option key={rate} value={rate}>{rate} FPS</option>)}</select></label>
 <button type="button" aria-expanded={filterOpen} onClick={()=>setFilterOpen(v=>!v)}>
 Efectos y filtros {filterOpen?"⌃":"⌄"}
 </button>
@@ -828,7 +1096,7 @@ Efectos y filtros {filterOpen?"⌃":"⌄"}
 ))}
 </div>
 <small>
-Vista local · no modifica la transmisión
+Solo vista local · no modifica el video transmitido.
 </small>
 </>}
 </div>
@@ -870,7 +1138,7 @@ Ajustes avanzados de video ↗
 <Icon name="settings" />
 </button>
 {info&&document.fullscreenEnabled&&(
-<button className={styles.full} title="Pantalla completa" aria-label="Pantalla completa" onClick={()=>{void (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(report)}}>
+<button className={styles.full} title="Pantalla completa" aria-label="Pantalla completa" onClick={()=>{if(document.fullscreenElement){void document.exitFullscreen().catch(report)}else{void document.documentElement.requestFullscreen().then(()=>{if(pinned)sendViewAlert(pinned.identity,"fullscreen")}).catch(report)}}}>
 <Icon name="full" />
 </button>
 )}
@@ -880,6 +1148,7 @@ Ajustes avanzados de video ↗
 </button>
 )}
 </nav>
+)}
 {(error||copied)&&(
 <button className={styles.notice} role="alert" onClick={()=>{setError("");setCopied(false)}}>
 {error||"Enlace copiado"} ×
