@@ -28,47 +28,39 @@
   background-repeat: no-repeat;
   pointer-events: none;
 }
-
-/* Pared */
-.fx-access-wall {
+.fx-access-wall { /* Pared */
   background-image: url('/assets/my-room/wallPanelProfile.png');
   background-position: center;
   background-size: cover;
   opacity: 1;
 }
-
-/* Rosa */
-.fx-access-rose {
+.fx-access-rose { /* Rosa */
   background-image: url('/assets/my-room/wallPanelProfile2.png');
   background-position: center 58%;
   background-size: 91% auto;
   opacity: 1;
+  transform: translateX(-50px) translateY(174px) scale(1); 
 }
-
-/* Corona */
-.fx-access-crown {
+.fx-access-crown { /* Corona */
   background-image: url('/assets/my-room/wallPanelProfile1.png');
   background-position: right 2% top 3%;
   background-size: 32% auto;
-  opacity: 1;
+  opacity: .8;
+  transform: translateX(-35px) translateY(15px) scale(1.15);
 }
-
 /* Sombra sobre las tres capas */
 .fx-access-shade {
-  background-image: linear-gradient(100deg, rgba(3,10,17,.48), rgba(3,10,17,.18));
+  background-image: linear-gradient(190deg, rgba(3, 10, 17, 0.511));
 }
-
 @media (max-width: 600px) {
   .fx-access-wall {
     background-position: center;
     background-size: cover;
   }
-
   .fx-access-rose {
     background-position: center 85%;
     background-size: 96% auto;
   }
-
   .fx-access-crown {
     background-position: right 2% top 2%;
     background-size: 32% auto;
