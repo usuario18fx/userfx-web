@@ -42,7 +42,10 @@ export default function AccessHubBackground() {
         zIndex: -1,
       }}
     >
-      <div className="fx-access-image-bg" />
+      <div className="fx-access-layer fx-access-wall" />
+      <div className="fx-access-layer fx-access-rose" />
+      <div className="fx-access-layer fx-access-crown" />
+      <div className="fx-access-layer fx-access-shade" />
     </div>
   );
 }
