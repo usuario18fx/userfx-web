@@ -267,17 +267,10 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
                 variants={row}
                 href={`#${item.id}`}
                 onClick={(event) => navigateToSection(event, item.id)}
-                className="group relative flex items-center justify-between overflow-hidden border-b border-white/15 py-[20px] md:py-[24px]">
-                {/* línea dorada que barre la fila en hover / foco */}
-        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-gold transition-transform duration-500 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100" />
-        <span className="font-display text-[13vw] font-semibold uppercase leading-[.9] tracking-[-.03em] text-white/60 transition-all duration-300 group-hover:translate-x-3 group-hover:text-gold group-focus-visible:text-gold md:text-[7vw]">
-                  {item.label}
-        </span>
-{/* número grande: contorno dorado, se rellena en hover */}
-        <span aria-hidden="true" className="select-none text-[72px] font-light leading-none tracking-[-.08em] text-transparent transition-all duration-300 [-webkit-text-stroke:1px_rgba(206,182,123,.55)] group-hover:-translate-y-1 group-hover:text-gold/90 group-focus-visible:text-gold/90 md:text-[140px]">
-                  0{i + 1}
-        </span>
-        </motion.a>
+                className="fx-question-nav-link">
+                <span aria-hidden="true">0{i + 1}</span>
+                {item.label}
+              </motion.a>
             ))}
         </nav>
   {children ? <div className="fx-menu-unified-access">{children}</div> : null}
