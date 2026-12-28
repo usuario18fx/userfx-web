@@ -3,6 +3,7 @@
 "use client";
 // FX_ACCESS_HUB_FULLSCREEN_V1: full viewport, real backend checks only.
 // FX_ACCESS_MANIFESTO_V5: ghost numerals, hairline dividers, image reveals from right on hover.
+import { CrownRoseIcon, VideoCallIcon } from "./AccessIcons";
 import RobotGuide from "./RobotInput";
 import AccessHubVideo from "./AccessHubVideo";
 import {
@@ -455,7 +456,7 @@ USER FX
             <h1 id="fx-ah-title">
               YOUR PRIVATE 
             <em>
-             ACCESS.
+             ACCESS.<CrownRoseIcon className="fx-ah-crown-rose" />
             </em>
             </h1>
             <p>
@@ -535,7 +536,7 @@ SPCL —
               href="https://t.me/User18Fx_bot?start=identity"
               target="_blank"
               rel="noopener noreferrer">
-              NEED ACCESS? OPEN THE TELEGRAM BOT
+              Questions
               <span aria-hidden="true">
 ↗
 </span>
@@ -872,7 +873,7 @@ TELEGRAM STARS
 </p>
                 <div className="fx-ah-tier-bottom">
                   <span className="fx-ah-tier-meta">
-                    {plan.days} DAYS · {plan.session.toUpperCase()}
+                    {plan.days} DAYS · <VideoCallIcon className="fx-ah-call-icon" /> {plan.session.toUpperCase()}
                   </span>
                   <a
                     className="fx-ah-tier-cta"
