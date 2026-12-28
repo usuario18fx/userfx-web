@@ -287,14 +287,7 @@ PAID ACCESS
               <div className="fx-code-access-telegram">
                 <div className="fx-code-access-zone-header">
                   <img src="/assets/iconos/telegram.png" alt="" />
-                  <div>
-                    <strong>
-TELEGRAM IDENTITY
-</strong>
-                    <small>
-USERNAME + SPCL CODE
-</small>
-                  </div>
+                  <strong>TELEGRAM IDENTITY</strong>
                 </div>
 
                 <form onSubmit={verifyTelegram} className="fx-code-access-form">
