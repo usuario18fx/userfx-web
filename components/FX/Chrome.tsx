@@ -13,7 +13,7 @@ import {
 } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FX } from "@/lib/assets";
-import { NAV, ENTER_URL } from "@/lib/content";
+import { FAQS, NAV, ENTER_URL } from "@/lib/content";
 import { EASE } from "@/lib/motion";
 import { AdminModeSwitch, useAdminMode } from "@/components/PrivateRoom/PR-AdminMode";
 import { jumpToPosition, setSmoothScroll, travelToPosition } from "./Motion";
@@ -26,6 +26,16 @@ export function useMenu() {
 }
 export function MenuProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const showQuestions = () => {
+      if (window.location.hash !== "#faq") return;
+      setOpen(true);
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    };
+    showQuestions();
+    window.addEventListener("hashchange", showQuestions);
+    return () => window.removeEventListener("hashchange", showQuestions);
+  }, []);
   // FX_PROFILE_HEADER_V16: landing navigation from the standalone AccessHub.
   useEffect(() => {
     if (window.location.pathname !== "/") return;
@@ -93,11 +103,8 @@ export function Brand({ style }: { style?: CSSProperties }) {
 export function MenuButton({ className = "" }: { className?: string; width?: string; gap?: string }) {
   const { open, toggle } = useMenu();
   return (
-    <button type="button" onClick={toggle} className={`fx-telegram-launch fx-menu-button shrink-0 ${className}`} data-open={open ? "true" : "false"} aria-label={open ? "Close menu" : "Open menu"} title={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="site-menu" style={{ display: "inline-grid", placeItems: "center", width: 46, height: 32, minWidth: 46, flex: "0 0 46px", padding: 0, border: "1px solid rgba(45,190,255,.65)", borderRadius: 8, background: "linear-gradient(145deg, #007bd5 0%, #073a83 42%, #061b42 70%, #087eae 100%)", boxShadow: "inset 0 1px 0 rgba(145,233,255,.36), inset 0 -2px 0 rgba(0,6,40,.7), 0 0 0 1px rgba(0,52,108,.55)" }}>
-      <span className="fx-menu-glyph" aria-hidden="true" style={{ position: "relative", display: "block", width: 24, height: 24 }}>
-        <motion.span className="fx-menu-line fx-menu-line--top" style={{ position: "absolute", left: 2, top: 7, width: 20, height: 2, borderRadius: 2, background: "#e6f8ff" }} initial={false} animate={open ? { rotate: 45, y: 4 } : { rotate: 0, y: 0 }} transition={{ duration: 0.28, ease: EASE }} />
-        <motion.span className="fx-menu-line fx-menu-line--bottom" style={{ position: "absolute", left: 2, top: 15, width: 20, height: 2, borderRadius: 2, background: "#e6f8ff" }} initial={false} animate={open ? { rotate: -45, y: -4 } : { rotate: 0, y: 0 }} transition={{ duration: 0.28, ease: EASE }} />
-      </span>
+    <button type="button" onClick={toggle} className={`fx-telegram-launch fx-menu-button shrink-0 ${className}`} data-open={open ? "true" : "false"} aria-label={open ? "Close questions" : "Questions"} title={open ? "Close questions" : "Questions"} aria-expanded={open} aria-controls="site-menu" style={{ display: "inline-grid", placeItems: "center", width: 46, height: 32, minWidth: 46, flex: "0 0 46px", padding: 0, border: "1px solid rgba(45,190,255,.65)", borderRadius: 8, background: "linear-gradient(145deg, #007bd5 0%, #073a83 42%, #061b42 70%, #087eae 100%)", boxShadow: "inset 0 1px 0 rgba(145,233,255,.36), inset 0 -2px 0 rgba(0,6,40,.7), 0 0 0 1px rgba(0,52,108,.55)" }}>
+      <span className="fx-question-mark" aria-hidden="true">?</span>
     </button>
   );
 }
@@ -185,6 +192,26 @@ const row = {
   show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
   exit: { opacity: 0, y: 12, transition: { duration: 0.2, ease: EASE } },
 };
+function MenuQuestions() {
+  const [active, setActive] = useState<number | null>(null);
+  return (
+    <section className="fx-menu-questions" aria-labelledby="fx-question-title">
+      <p><span>05</span> Before you get in</p>
+      <h2 id="fx-question-title">Questions.</h2>
+      {FAQS.map(({ q, a }, i) => (
+        <div key={q}>
+          <button type="button" aria-expanded={active === i} aria-controls={`menu-answer-${i}`}
+            onClick={() => setActive(active === i ? null : i)}>
+            <span aria-hidden="true">0{i + 1}</span>{q}
+            <span aria-hidden="true">{active === i ? "−" : "+"}</span>
+          </button>
+          <p id={`menu-answer-${i}`} hidden={active !== i}>{a}</p>
+        </div>
+      ))}
+    </section>
+  );
+}
+
 export function MenuOverlay({ children }: { children?: ReactNode }) {
   const { open, close } = useMenu();
   const ref = useRef<HTMLDivElement>(null);
@@ -211,7 +238,7 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
     const frame = requestAnimationFrame(() =>
-      ref.current?.querySelector<HTMLAnchorElement>("nav a")?.focus(),
+      ref.current?.querySelector<HTMLButtonElement>(".fx-menu-questions button")?.focus({ preventScroll: true }),
     );
     return () => {
       cancelAnimationFrame(frame);
@@ -221,7 +248,7 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
   return (
     <AnimatePresence>
       {open && (
-        <motion.div ref={ref} role="dialog" aria-modal="true" aria-label="Site menu" id="site-menu" data-lenis-prevent className="fx-menu-scroll fixed inset-0 z-[90] flex h-[100dvh] flex-col overflow-y-auto overscroll-y-contain bg-sky/98 px-6 backdrop-blur-2xl md:px-10" variants={panel} initial="hidden" animate="show" exit="exit" onKeyDown={(e) => { if (e.key !== "Tab") return; const nodes = Array.from( ref.current?.querySelectorAll<HTMLElement>("a[href],button:not([disabled]),input:not([disabled]),input:not([disabled])") ?? [], ); const first = nodes[0], last = nodes.at(-1); if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); } }}>
+        <motion.div ref={ref} role="dialog" aria-modal="true" aria-label="Questions and site menu" id="site-menu" data-lenis-prevent className="fx-menu-scroll fixed inset-0 z-[90] flex h-[100dvh] flex-col overflow-y-auto overscroll-y-contain bg-sky/98 px-6 backdrop-blur-2xl md:px-10" variants={panel} initial="hidden" animate="show" exit="exit" onKeyDown={(e) => { if (e.key !== "Tab") return; const nodes = Array.from( ref.current?.querySelectorAll<HTMLElement>("a[href],button:not([disabled]),input:not([disabled]),input:not([disabled])") ?? [], ); const first = nodes[0], last = nodes.at(-1); if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); } }}>
           <div className="mx-auto flex h-16 min-h-16 w-full max-w-[1440px] items-center justify-between gap-3">
             <Brand />
             <div className="fx-header-right-controls flex shrink-0 items-center">
@@ -232,6 +259,7 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
               <MenuButton />
             </div>
           </div>
+        <MenuQuestions />
         <section className="fx-menu-unified" aria-label="Private club menu">
 <nav className="mx-auto flex w-full max-w-[1200px] flex-none flex-col justify-center pt-[28px] pb-[18px]" aria-label="Site menu navigation">
             {NAV.map((item, i) => (

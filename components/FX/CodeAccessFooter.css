@@ -745,3 +745,33 @@
  .fx-code-access-section .fx-code-access-cinema-copy { left:56px!important; }
 }
 /* END FX_ALL_FIXES_V12 */
+
+/* Compact Telegram identity card. Keep the extra verification steps reachable. */
+.fx-code-access-section .fx-code-access-mode > .fx-code-access-telegram {
+  padding: 4px 7px !important;
+}
+.fx-code-access-section .fx-code-access-telegram > .fx-code-access-zone-header {
+  gap: 6px;
+  margin: 0 0 3px !important;
+}
+.fx-code-access-telegram > .fx-code-access-zone-header > img {
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  flex-basis: 22px;
+  padding: 2px;
+}
+.fx-code-access-telegram label[for="fx-ca-username"] {
+  line-height: 1.2;
+  margin-bottom: 3px;
+}
+.fx-code-access-section .fx-code-access-telegram > .fx-code-access-support {
+  display: block;
+  width: fit-content;
+  margin-top: 4px;
+  line-height: 1.2;
+}
+.fx-code-access-section .fx-code-access-content:has(.fx-code-access-telegram) {
+  padding-top: 5px !important;
+  row-gap: 3px !important;
+}

@@ -21,7 +21,6 @@ const STOPS = [
   { label: "Photo 4", id: "fx-photo-4" },
   { label: "Room previews", id: "rooms" },
   { label: "Your Access Level", id: "access" },
-  { label: "Questions", id: "faq" },
   { label: "Private Access", id: "fx-access-modal" },
   { label: "Footer", id: "fx-footer" },
 ] as const;
@@ -54,9 +53,8 @@ export default function ScrollStops() {
       const optionsVisible = inRoom && (inScreenMenu || inLockStep);
       const protocol = document.getElementById("protocol");
       const access = document.getElementById("access");
-      const faq = document.getElementById("faq");
       const cutoff = window.innerHeight * 0.35;
-      const inContent = [protocol, access, faq].some((el) => el && el.getBoundingClientRect().top <= cutoff && el.getBoundingClientRect().bottom > 0);
+      const inContent = [protocol, access].some((el) => el && el.getBoundingClientRect().top <= cutoff && el.getBoundingClientRect().bottom > 0);
       setCompact(optionsVisible || inContent);
 
 

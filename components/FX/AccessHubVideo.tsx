@@ -42,20 +42,10 @@ export default function AccessHubBackground() {
         zIndex: -1,
       }}
     >
-      <div
-        className="fx-access-image-bg"
-        style={{
-          width: "100%",
-          height: "100%",
-          backgroundImage: "url('/assets/my-room/crownCyan.png')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-          opacity: 0.32,
-          transform: "translateX(0px) translateY(0px) scale(1)",
-          transformOrigin: "center center",
-        }}
-      />
+      <div className="fx-access-layer fx-access-wall" />
+      <div className="fx-access-layer fx-access-rose" />
+      <div className="fx-access-layer fx-access-crown" />
+      <div className="fx-access-layer fx-access-shade" />
     </div>
   );
 }
