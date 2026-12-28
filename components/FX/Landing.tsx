@@ -13,7 +13,7 @@ import CodeAccessFooter from "./CodeAccessFooter";
 import "./TelegramModalRestore.css";
 import RoomIntro from "./RoomIntro";
 import FxSceneLoader from "./FxSceneLoader";
-import { SectionFaq, SectionMethod, SectionPricing } from "./Sections";
+import { SectionMethod, SectionPricing } from "./Sections";
 
 import { ENTER_URL } from "@/lib/content";
 
@@ -1058,7 +1058,7 @@ function CrownIcon({ className = "" }: { className?: string }) {
 const FOOTER_EXPERIMENTS = [
   { id: 1, title: "PROYECT 01", poster: "/assets/footer/footer1.png", video: "/assets/footer/footer01.mp4" },
   { id: 3, title: "PROYECT 02", poster: "/assets/footer/footer3-3.png", backgroundVideo: "/assets/footer/footer3-1.mp4",video: "/assets/footer/footer3.mp4" },
-   { id: 2, title: "PROYECT 03", poster: "/assets/iconCorona.png", video: "/assets/my-room/room2.mp4" },
+   { id: 2, title: "PROYECT 03", poster: "/assets/my-room/wallPanelProfile1.png", video: "/assets/my-room/room2.mp4" },
   { id: 4, title: "PROYECT 04", poster: "/assets/my-room/fx-ia.png", video: "/assets/my-room/footer04.mp4" },
 ] as const;
 function FooterExperiment({ item }: { item: (typeof FOOTER_EXPERIMENTS)[number] }) {
@@ -1561,7 +1561,6 @@ export default function Landing() {
         ) },
         { id: "rooms", hold: 2.4, content: <JourneyRoomPreviews /> },
         { id: "access", hold: .45, content: <SectionPricing /> },
-        { id: "faq", hold: 1.0, content: <SectionFaq /> }
       ]} />
       <div id="fx-access-modal" className="fx-vertical-access">
         <CodeAccessFooter onEnterCode={openCodeEntry} onGetCode={openPlanList} />
