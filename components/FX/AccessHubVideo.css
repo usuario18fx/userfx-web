@@ -39,7 +39,7 @@
   background-position: center 58%;
   background-size: 91% auto;
   opacity: 1;
-  transform: translateX(-50px) translateY(174px) scale(1); 
+  transform: translateX(-50px) translateY(174px) scale(1);
 }
 .fx-access-crown { /* Corona */
   background-image: url('/assets/my-room/wallPanelProfile1.png');
