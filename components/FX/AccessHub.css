@@ -539,7 +539,8 @@
   border-radius: 10px;
   border: 1px solid rgba(220, 179, 98, 0.55);
   color: #f9db80;
-  font-size: 34px;
+  flex: none;
+  line-height: 0;
 }
 .fx-ah-paid-form .fx-ah-input-row select {
   width: 130px;
@@ -1441,13 +1442,22 @@
   .fx-ah-input-row:has(#fx-ah-username, #fx-ah-special, #fx-ah-paid-code) > button[type="submit"]::before { forced-color-adjust: none; background: ButtonText; }
 }
 
-/* FX_PAID_ARROW_GOLD */
-@media (forced-colors: none) {
-  .fx-ah-input-row.fx-ah-paid-inputs > button.fx-ah-paid-submit[type="submit"]::before {
-    background-color: #f6da86;
-  }
-  .fx-ah-input-row.fx-ah-paid-inputs > button.fx-ah-paid-submit[type="submit"]:enabled:hover::before {
-    background-color: #ffe9aa;
+/* Match the ID specificity of the shared arrow and center independently of the label. */
+.fx-ah-root .fx-ah-paid-inputs:has(#fx-ah-paid-code) > button.fx-ah-paid-submit[type="submit"]::before {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 34px;
+  height: 34px;
+  transform: none;
+  background-color: #ffda49;
+}
+.fx-ah-root .fx-ah-paid-inputs:has(#fx-ah-paid-code) > button.fx-ah-paid-submit[type="submit"]:enabled:hover::before {
+  background-color: #ffea83;
+}
+@media (forced-colors: active) {
+  .fx-ah-root .fx-ah-paid-inputs:has(#fx-ah-paid-code) > button.fx-ah-paid-submit[type="submit"]::before {
+    background-color: ButtonText;
   }
 }
 

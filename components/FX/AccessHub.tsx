@@ -653,7 +653,9 @@ PAYMENT CONFIRMED · YOUR PRIVATE ACCESS CODE IS READY.
           <div className="fx-ah-paid-zone">
             <div className="fx-ah-zone-heading">
               <span className="fx-ah-paid-symbol" aria-hidden="true">
-                ✪
+                <svg width="38" height="38" viewBox="0 0 40 40" fill="currentColor" focusable="false">
+                  <path fillRule="evenodd" d="M20 1a19 19 0 1 0 0 38 19 19 0 1 0 0-38ZM20 5l4.1 10.2 11 .7-8.5 7 2.7 10.6L20 27.6l-9.3 5.9 2.7-10.6-8.5-7 11-.7Z" />
+                </svg>
               </span>
               <div>
                 <strong>
