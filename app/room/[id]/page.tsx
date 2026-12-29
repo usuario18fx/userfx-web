@@ -1,4 +1,5 @@
 "use client";
+import RoomComposer, { sensitive } from "./RoomComposer";
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import {
@@ -135,6 +136,7 @@ export default function RoomPage() {
   },[room,info?.isHost]);
   const [people, setPeople] = useState<Participant[]>([]);
   const [requests, setRequests] = useState<RequestRow[]>([]);
+  const [showSensitive,setShowSensitive]=useState(false);
   const [messages, setMessages] = useState<string[]>([]);
   const [reactions,setReactions]=useState<{id:number;icon:string;name:string}[]>([]);
   const reactionId=useRef(0);
@@ -314,7 +316,7 @@ export default function RoomPage() {
     setMic(false);setCam(false);setPanel("");setPreview(false);setElapsed(0);setPage(0);setUnread(0);setReconnecting(false);
     setRoom(undefined);
     setPeople([]);
-    setMessages([]);
+    setMessages([]);setShowSensitive(false);setText("");
     setReactions([]);
     setRequests([]);
     setWaiting(false);
@@ -1023,7 +1025,7 @@ Move to waiting room
 <div className={styles.options} ref={feed} aria-live="polite">
 {messages.length===0?"Aún no hay mensajes":messages.map((s,i)=>(
 <p key={i}>
-{s}
+{!showSensitive && sensitive(s) ? "Contenido +18 oculto" : s}
 </p>
 ))}
 </div>
@@ -1034,12 +1036,7 @@ Move to waiting room
 </button>
 ))}
 </div>
-<form onSubmit={e=>{e.preventDefault();void send(text,true)}}>
-<input aria-label="Mensaje" placeholder="Mensaje" maxLength={350} value={text} onChange={e=>setText(e.target.value)} />
-<button aria-label="Enviar">
-<Icon name="send" />
-</button>
-</form>
+<RoomComposer text={text} change={setText} show={showSensitive} toggle={()=>setShowSensitive(v=>!v)} send={()=>send(text,true)} />
 </>
 )}
 </aside>
