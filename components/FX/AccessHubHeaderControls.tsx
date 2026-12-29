@@ -1,4 +1,5 @@
 "use client";
+import VideoAccess from "./VideoAccess";
 import dynamic from "next/dynamic";
 import { MenuButton, MenuOverlay, useMenu } from "./Chrome";
 import FxChat from "./FxChat";
@@ -17,10 +18,7 @@ export function AccessHubHeaderControls() {
   if (open) return null;
   return <div className="fx-header-right-controls fx-ah-header-controls">
     <FxChat />
-    <button type="button" className="fx-telegram-launch fx-ah-profile-button"
-      aria-label="Telegram identity" title="Telegram identity" onClick={focusAccessIdentity}>
-      <img src="/assets/room-priv-user-lock.webp" alt="" aria-hidden="true" />
-    </button>
+    <VideoAccess onEnter={focusAccessIdentity} />
     <MenuButton />
   </div>;
 }

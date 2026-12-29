@@ -1,4 +1,5 @@
 "use client";
+import VideoAccess from "./VideoAccess";
 
 import { useEffect, useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
@@ -60,9 +61,7 @@ export default function ScrollStory(_props: { onOpenTelegram: () => void }) {
               <button type="button" className="fx-scroll-nav-icon" aria-label="Open chat" title="Open chat" onClick={() => document.querySelector<HTMLButtonElement>("#fx-chat-dock .fx-web-chat-launcher")?.click()}>
                 <img src="/assets/my-room/chat.png" alt="" />
               </button>
-              <button type="button" className="fx-scroll-nav-icon" aria-label="Verify identity" title="Profile and identity" onClick={() => document.querySelector<HTMLButtonElement>(".fx-telegram-launch--hero")?.click()}>
-                <img src="/assets/room-priv-user-lock.webp" alt="" />
-              </button>
+              <VideoAccess />
               <MenuButton />
             </span>
           </nav>

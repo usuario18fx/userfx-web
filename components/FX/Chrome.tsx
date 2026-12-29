@@ -1,4 +1,5 @@
 "use client";
+import VideoAccess from "./VideoAccess";
 import "./MenuUnified.css";
 
 import {
@@ -170,9 +171,7 @@ export function StickyHeader({ active, onOpenTelegram }: { active: string; onOpe
             </nav>
             <div className="fx-header-right-controls flex items-center">
               <FxChat />
-              <button type="button" className="fx-telegram-launch" aria-label="Verify Telegram username" title="Telegram identity" onClick={onOpenTelegram}>
-                <img src="/assets/room-priv-user-lock.webp" alt="" aria-hidden="true" />
-              </button>
+              <VideoAccess onEnter={onOpenTelegram} />
               <MenuButton />
             </div>
           </div>
@@ -287,9 +286,7 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
             <Brand />
             <div className="fx-header-right-controls flex shrink-0 items-center">
               <FxChat />
-              <a href="/access" onClick={close} aria-label="Enter ROOM PRIV" title="ROOM PRIV" className="fx-telegram-launch shrink-0">
-                <img src="/assets/room-priv-user-lock.webp" alt="" aria-hidden="true" />
-              </a>
+              <VideoAccess />
               <MenuButton />
             </div>
           </div>
