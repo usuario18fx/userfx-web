@@ -24,7 +24,7 @@ type Props = {
 };
 
 export default function FxGlbIcon({
-  src,
+  src: requestedSrc,
   className,
   style,
   aspectRatio = "1 / 1",
@@ -33,6 +33,8 @@ export default function FxGlbIcon({
   paused = false,
   interactive = false,
 }: Props) {
+  const isCrown = requestedSrc === "/assets/logos.glb/iconCorona.glb";
+  const src = isCrown ? "/assets/logos.glb/fx-midnight.glb" : requestedSrc;
   const mountRef = useRef<HTMLDivElement>(null);
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
@@ -134,6 +136,13 @@ export default function FxGlbIcon({
     const fill = new THREE.DirectionalLight("#9ac8ff", 1.2);
     fill.position.set(-4, 2, 3);
     scene.add(fill);
+    if (isCrown) {
+      const rim = new THREE.DirectionalLight("#90cfff", 5);
+      rim.position.set(-2, 3, -3);
+      const accent = new THREE.PointLight("#635aff", 2.15);
+      accent.position.set(0.08, -0.25, 1.55);
+      scene.add(rim, accent);
+    }
 
     const FOV = 35;
     const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 50);
@@ -168,13 +177,26 @@ export default function FxGlbIcon({
       (gltf) => {
         if (disposed) return;
         const object = gltf.scene;
+        if (isCrown) {
+          object.rotation.set(0.19, -0.77, 0.805, "ZXY");
+          object.traverse(node => {
+            if (!(node instanceof THREE.Mesh)) return;
+            const materials = Array.isArray(node.material) ? node.material : [node.material];
+            for (const mat of materials) {
+              if (!(mat instanceof THREE.MeshStandardMaterial)) continue;
+              mat.color.set("#444767");
+              mat.metalness = 0.44;
+              mat.roughness = 0.39;
+            }
+          });
+        }
         const bounds = new THREE.Box3().setFromObject(object);
         const size = bounds.getSize(new THREE.Vector3());
         const center = bounds.getCenter(new THREE.Vector3());
         object.position.sub(center);
         const pivot = new THREE.Group();
         pivot.add(object);
-        pivot.scale.setScalar(2 / Math.max(size.x, size.y, size.z, 0.001));
+        pivot.scale.setScalar((isCrown ? 2.48 : 2) / Math.max(size.x, size.y, size.z, 0.001));
         scene.add(pivot);
         model = pivot;
       },
@@ -226,7 +248,7 @@ export default function FxGlbIcon({
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [src, sway, swayAmount, interactive]);
+  }, [src, isCrown, sway, swayAmount, interactive]);
 
   return (
     <div
