@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { useMenu } from "./Chrome";
+import { MenuButton } from "./Chrome";
 import { jumpToPosition } from "./Motion";
 import { AdminModeSwitch, useAdminMode } from "@/components/PrivateRoom/PR-AdminMode";
 import "./ScrollStory.css";
@@ -12,7 +12,7 @@ import { journeyTop } from "./journeyNavigation";
 export default function ScrollStory(_props: { onOpenTelegram: () => void }) {
   const reduced = useReducedMotion();
   const journey = useJourneyScene();
-  const menu = useMenu();
+  
   const admin = useAdminMode();
   const hero = useRef<HTMLElement>(null);
   // FX_PRIVATE_ROOM_DEEP_LINK_V1: /access -> /#landing, after React mounts the hero.
@@ -63,9 +63,7 @@ export default function ScrollStory(_props: { onOpenTelegram: () => void }) {
               <button type="button" className="fx-scroll-nav-icon" aria-label="Verify identity" title="Profile and identity" onClick={() => document.querySelector<HTMLButtonElement>(".fx-telegram-launch--hero")?.click()}>
                 <img src="/assets/room-priv-user-lock.webp" alt="" />
               </button>
-              <button type="button" className="fx-scroll-nav-icon fx-scroll-nav-menu" aria-label="Open full navigation" aria-expanded={menu.open} onClick={menu.toggle}>
-                <span /><span /><span />
-              </button>
+              <MenuButton />
             </span>
           </nav>
         </header>

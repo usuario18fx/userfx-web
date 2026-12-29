@@ -533,9 +533,7 @@ SPCL —
 
             <a
               className="fx-ah-telegram-link"
-              href="https://t.me/User18Fx_bot?start=identity"
-              target="_blank"
-              rel="noopener noreferrer">
+              href="#faq">
               Questions
               <span aria-hidden="true">
 ↗

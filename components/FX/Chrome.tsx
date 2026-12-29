@@ -13,7 +13,7 @@ import {
 } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FX } from "@/lib/assets";
-import { FAQS, NAV, ENTER_URL } from "@/lib/content";
+import { FAQS, NAV, BOT_URL } from "@/lib/content";
 import { EASE } from "@/lib/motion";
 import { AdminModeSwitch, useAdminMode } from "@/components/PrivateRoom/PR-AdminMode";
 import { jumpToPosition, setSmoothScroll, travelToPosition } from "./Motion";
@@ -104,7 +104,9 @@ export function MenuButton({ className = "" }: { className?: string; width?: str
   const { open, toggle } = useMenu();
   return (
     <button type="button" onClick={toggle} className={`fx-telegram-launch fx-menu-button shrink-0 ${className}`} data-open={open ? "true" : "false"} aria-label={open ? "Close questions" : "Questions"} title={open ? "Close questions" : "Questions"} aria-expanded={open} aria-controls="site-menu" style={{ display: "inline-grid", placeItems: "center", width: 46, height: 32, minWidth: 46, flex: "0 0 46px", padding: 0, border: "1px solid rgba(45,190,255,.65)", borderRadius: 8, background: "linear-gradient(145deg, #007bd5 0%, #073a83 42%, #061b42 70%, #087eae 100%)", boxShadow: "inset 0 1px 0 rgba(145,233,255,.36), inset 0 -2px 0 rgba(0,6,40,.7), 0 0 0 1px rgba(0,52,108,.55)" }}>
-      <span className="fx-question-mark" aria-hidden="true">?</span>
+      <svg className="fx-q-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {open ? <path d="M6 6l12 12M18 6 6 18" /> : <><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.8 2.4C12.5 12.3 12 12.5 12 14m0 3h.01"/></>}
+      </svg>
     </button>
   );
 }
@@ -192,24 +194,56 @@ const row = {
   show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
   exit: { opacity: 0, y: 12, transition: { duration: 0.2, ease: EASE } },
 };
-function MenuQuestions() {
-  const [active, setActive] = useState<number | null>(null);
-  return (
-    <section className="fx-menu-questions" aria-labelledby="fx-question-title">
-      <p><span>05</span> Before you get in</p>
-      <h2 id="fx-question-title">Questions.</h2>
-      {FAQS.map(({ q, a }, i) => (
-        <div key={q}>
-          <button type="button" aria-expanded={active === i} aria-controls={`menu-answer-${i}`}
-            onClick={() => setActive(active === i ? null : i)}>
-            <span aria-hidden="true">0{i + 1}</span>{q}
-            <span aria-hidden="true">{active === i ? "−" : "+"}</span>
+const topics = [
+  ["Get a code", "Code", "M14 10a5 5 0 1 0-3 4.6L18 22h4v-4h-3v-3h-3l-2.8-2.8M7 8h.1"],
+  ["Album access", "Albums", "M3 5h18v15H3z M3 16l5-5 4 4 3-3 6 6 M15 9h.1"],
+  ["Access period", "Time", "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2"],
+  ["Code privacy", "Privacy", "M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M9 12l2 2 4-5"],
+  ["Missing code", "Help", "M3 5h18v14H3z M3 6l9 7 9-7"],
+] as const;
+function MenuQuestions({ children }: { children: ReactNode }) {
+  const [active, setActive] = useState(0);
+  const [explore, setExplore] = useState(false);
+  const item = FAQS[active];
+  const actions = [
+    [BOT_URL, "Get my code"],
+    ["/access", "View access options"],
+    ["/access", "Compare plans"],
+    ["/privacy", "Privacy policy"],
+    ["https://t.me/User18fx", "Contact support"],
+  ];
+  const [href, label] = actions[active];
+  return <div className="qx">
+    <div className="qx-switch" role="group" aria-label="Choose a view">
+      <button type="button" aria-pressed={!explore} onClick={() => setExplore(false)}>Questions</button>
+      <button type="button" aria-pressed={explore} onClick={() => setExplore(true)}>Explore &amp; access</button>
+    </div>
+    {explore ? children : <section className="qx-desk" aria-label="Questions">
+      <div className="qx-topics" role="group" aria-label="Topics">
+        {topics.map(([name, short, path], i) => (
+          <button key={name} type="button" aria-label={name} aria-pressed={i===active}
+            aria-controls="qx-answer" onClick={()=>setActive(i)}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path}/></svg>
+            <span>{name}</span><small>{short}</small>
           </button>
-          <p id={`menu-answer-${i}`} hidden={active !== i}>{a}</p>
+        ))}
+      </div>
+      <div className="qx-card">
+        <div className="qx-art" aria-hidden="true"><img src="/assets/fx-midnight.webp" alt="" draggable={false}/></div>
+        <div id="qx-answer" aria-live="polite" aria-atomic="true">
+          <div key={active}>
+            <div className="qx-count">0{active+1} <i/> {topics[active][0]}</div>
+            <h2>{item.q}</h2>
+            <p>{item.a}</p>
+          </div>
         </div>
-      ))}
-    </section>
-  );
+        <div className="qx-actions">
+          <a href={href} {...(href.startsWith("https:") ? {target:"_blank",rel:"noopener noreferrer"} : {})}>{label} <span aria-hidden="true">↗</span></a>
+          <button type="button" onClick={()=>setActive((active+1)%FAQS.length)} aria-label="Next question">Next <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </section>}
+  </div>;
 }
 
 export function MenuOverlay({ children }: { children?: ReactNode }) {
@@ -238,7 +272,7 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
     const frame = requestAnimationFrame(() =>
-      ref.current?.querySelector<HTMLButtonElement>(".fx-menu-questions button")?.focus({ preventScroll: true }),
+      ref.current?.querySelector<HTMLButtonElement>(".qx-switch button")?.focus({ preventScroll: true }),
     );
     return () => {
       cancelAnimationFrame(frame);
@@ -248,7 +282,7 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
   return (
     <AnimatePresence>
       {open && (
-        <motion.div ref={ref} role="dialog" aria-modal="true" aria-label="Questions and site menu" id="site-menu" data-lenis-prevent className="fx-menu-scroll fixed inset-0 z-[90] flex h-[100dvh] flex-col overflow-y-auto overscroll-y-contain bg-sky/98 px-6 backdrop-blur-2xl md:px-10" variants={panel} initial="hidden" animate="show" exit="exit" onKeyDown={(e) => { if (e.key !== "Tab") return; const nodes = Array.from( ref.current?.querySelectorAll<HTMLElement>("a[href],button:not([disabled]),input:not([disabled]),input:not([disabled])") ?? [], ); const first = nodes[0], last = nodes.at(-1); if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); } }}>
+        <motion.div ref={ref} role="dialog" aria-modal="true" aria-label="Questions and site menu" id="site-menu" data-lenis-prevent className="fx-menu-scroll fixed inset-0 z-[90] flex h-[100dvh] flex-col overflow-y-auto overscroll-y-contain bg-sky/98 px-6 backdrop-blur-2xl md:px-10" variants={panel} initial="hidden" animate="show" exit="exit" onKeyDown={(e) => { if (e.key !== "Tab") return; const nodes = Array.from( ref.current?.querySelectorAll<HTMLElement>("a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex='0']") ?? [], ).filter(node => node.getClientRects().length); const first = nodes[0], last = nodes.at(-1); if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); } }}>
           <div className="mx-auto flex h-16 min-h-16 w-full max-w-[1440px] items-center justify-between gap-3">
             <Brand />
             <div className="fx-header-right-controls flex shrink-0 items-center">
@@ -259,7 +293,7 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
               <MenuButton />
             </div>
           </div>
-        <MenuQuestions />
+        <MenuQuestions>
         <section className="fx-menu-unified" aria-label="Private club menu">
 <nav className="mx-auto flex w-full max-w-[1200px] flex-none flex-col justify-center pt-[28px] pb-[18px]" aria-label="Site menu navigation">
             {NAV.map((item, i) => (
@@ -275,6 +309,7 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
         </nav>
   {children ? <div className="fx-menu-unified-access">{children}</div> : null}
 </section>
+        </MenuQuestions>
         </motion.div>
         )}
         </AnimatePresence>

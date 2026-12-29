@@ -7,7 +7,7 @@ import {
   BOT_URL,
   COURSES,
   ENTER_URL,
-  FAQS,
+
   FOOTER,
   HERO,
   METHOD,
@@ -398,114 +398,6 @@ export function SectionPricing() {
          </Shell>
          );
          }
-export function SectionFaq() {
-  const [expanded, setExpanded] = useState<number | null>(null);
-  // FX_FAQ_UNLOCK_V12: invisible lock, then the next forward scroll unlocks.
-  const [faqReady, setFaqReady] = useState(false);
-  const [faqFlash, setFaqFlash] = useState(false);
-  useEffect(() => {
-    let frame = 0;
-    let arrivedAt: number | null = null;
-    let unlocked = false;
-    let lastY = window.scrollY;
-    const update = () => {
-      frame = 0;
-      const panel = document.querySelector<HTMLElement>(".fx-journey-panel--faq");
-      const stage = panel?.closest<HTMLElement>(".fx-journey-stage");
-      if (!panel || !stage) return;
-      const r = panel.getBoundingClientRect(), b = stage.getBoundingClientRect();
-      const content = panel.querySelector<HTMLElement>("#faq")?.getBoundingClientRect();
-      const y = window.scrollY;
-      const full = Math.abs(r.left - b.left) <= 2 && r.right >= b.right - 2
-        && b.top >= -2 && b.bottom <= window.innerHeight + 2
-        && (unlocked || !content || (content.top >= b.top - 3 && content.bottom <= b.bottom + 3));
-      if (!full) {
-        if (arrivedAt !== null || unlocked) {
-          arrivedAt = null; unlocked = false;
-          setFaqReady(false); setFaqFlash(false); setExpanded(null);
-        }
-      } else if (arrivedAt === null) {
-        arrivedAt = y;
-      } else if (!unlocked && y > arrivedAt + 12 && y > lastY) {
-        unlocked = true; setFaqReady(true); setFaqFlash(true);
-      }
-      lastY = y;
-    };
-    const queue = () => { if (!frame) frame = requestAnimationFrame(update); };
-    window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("fx:journey-change", queue);
-    window.addEventListener("resize", queue);
-    queue();
-    return () => {
-      if (frame) cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", queue);
-      window.removeEventListener("fx:journey-change", queue);
-      window.removeEventListener("resize", queue);
-    };
-  }, []);
-  return (
-        <Shell id="faq">
-        <Drift className="-right-[4%] top-[20%] h-[22rem] w-[22rem]" distance={80} />
-        <RevealGroup className="grid gap-12 lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] lg:gap-20">
-        <div className="spacqe-y-7 lg:sticky lg:top-28 lg:self-start">
-        <SectionIndex index="05" label="Before you get in" />
-        <Title>
-         Questions.
-        </Title>
-        </div>
-        <Reveal>
-        <ul className="fx-faq relative" data-faq-ready={faqReady ? "true" : "false"}>
-            {FAQS.map((item, i) => (
-              <li key={item.q} className="group border-b border-ink/12 first:border-t">
-                <button
-                  id={`faq-trigger-${i}`}
-                  type="button"
-                  aria-expanded={expanded === i}
-                  aria-controls={`faq-panel-${i}`}
-                  className="flex w-full items-start justify-between gap-8 py-6 text-left"
-                  onClick={() => { if (faqReady) { setExpanded((current) => current === i ? null : i); setFaqFlash(false); } }}
-                >
-                  <span className="mt-1.5 text-xs tabular-nums text-gold/50">
-                    0{i + 1}
-                  </span>
-
-                  <span className="flex-1 font-display text-lg font-semibold uppercase leading-tight tracking-[-.02em] transition-transform duration-500 group-hover:translate-x-2 sm:text-xl">
-                    {item.q}
-                  </span>
-
-                  <span aria-hidden className={`relative mt-2 block h-3 w-3 shrink-0${faqFlash && i === 0 ? " fx-faq-flash-v12" : ""}`}>
-                    <span className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-gold" />
-                    <motion.span className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-gold" animate={{ scaleY: expanded === i ? 0 : 1 }} transition={{ duration: 0.35, ease: EASE }} />
-                  </span>
-                </button>
-
-                <AnimatePresence initial={false}>
-                  {expanded === i && (
-                    <motion.div
-                      id={`faq-panel-${i}`}
-                      role="region"
-                      aria-labelledby={`faq-trigger-${i}`}
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.4, ease: EASE }}
-                      className="overflow-hidden"
-                    >
-                      <p className="max-w-[62ch] pb-7 pl-10 text-base leading-[1.65] text-ink/60">
-                        {item.a}
-                      </p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </li>
-            ))}
-          </ul>
-        </Reveal>
-      </RevealGroup>
-    </Shell>
-  );
-}
-
 export function SiteFooter() {
   const reduced = useReducedMotion();
   const [email, setEmail] = useState("");
