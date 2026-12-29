@@ -1828,7 +1828,7 @@ export default function CinematicTour({
       crownTexture.needsUpdate = true;
       wakeRender.current?.();
     };
-    crownImage.src = "/assets/my-room/crownCyan.png";
+    crownImage.src = "/assets/fx-midnight.webp";
     pic(4.87, 2.65, -3.22, -Math.PI / 2, crownPoster, 1.6, 2.4);
     const neonPink = new THREE.PointLight("#2b66a8", 7, 3.9);
     neonPink.position.set(4.14, 2.85, -3.2); scene.add(neonPink);
@@ -2224,7 +2224,7 @@ export default function CinematicTour({
         </h1>
         {/* Corona en 3D (.glb). Su tamaño depende del ancho Y del alto de la ventana para que todo el bloque quepa. */}
         <FxGlbIcon
-          src="/assets/logos.glb/iconCorona.glb"
+          src="/assets/logos.glb/fx-midnight.glb"
           className="fx-welcome-rose-icon"
           interactive
           paused={progress >= 0.18}

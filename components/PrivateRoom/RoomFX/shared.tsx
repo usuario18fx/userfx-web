@@ -46,7 +46,7 @@ CHOOSE YOUR ATMOSPHERE
 <div role="group" aria-label="Room atmosphere">
 {(["cine", "arcade", "vintage"] as const).map((value) => (
 <button key={value} type="button" className={mood === value ? "is-active" : ""} aria-pressed={mood === value} onClick={() => onChange(value)}>
-{`${value === "cine" ? "🜲" : value === "arcade" ? "✦" : "𖠜"} ${value}`}
+{value === "cine" ? <img src="/assets/fx-midnight-icon.webp" alt="" aria-hidden="true" draggable={false} style={{display:"inline-block",width:"1.26em",height:"1.04em",verticalAlign:"-.14em",objectFit:"contain"}} /> : value === "arcade" ? "✦" : "𖠜"} {value}
 </button>
     ))}
 </div>

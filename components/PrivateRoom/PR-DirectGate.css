@@ -3650,7 +3650,7 @@
   --pvr-prefix-color:#d85b32;
 }
 .pvr-plan-prefix-art[data-plan-prefix="VIPX"] {
-  --pvr-prefix-art:url("/assets/iconCorona.png");
+  --pvr-prefix-art:url("/assets/fx-midnight-icon.webp");
   --pvr-prefix-color:#c800ff9c;
 }
 .pvr-direct-inputs .pvr-plan-prefix-art:is([data-plan-prefix="BSIC"],[data-plan-prefix="PRX0"],[data-plan-prefix="VIPX"]) {
@@ -3780,7 +3780,7 @@
     width:88px;
     height:36px;
     transform:translateX(-50%);
-    background:url('/assets/fx-call-metal/blue-crown.png') center/contain no-repeat;
+    background:url('/assets/fx-midnight-icon.webp') center/contain no-repeat;
     filter:grayscale(1) sepia(1) saturate(1.8);
     z-index:5;
     pointer-events:none;
@@ -4164,7 +4164,7 @@
 /* The V11 shared gate, with the same gold shell in all three states. */
 .pvr-direct-card.is-paid-chooser:not(.pvr-inline-code) { --fx-gate-fixed-height:340px; width:min(490px,calc(100vw - 28px))!important; height:min(var(--fx-gate-fixed-height),calc(100dvh - 20px))!important; min-height:0!important; max-height:none!important; padding:39px 24px 26px!important; }
 .pvr-direct-gate--embedded .pvr-direct-card.is-paid-chooser:not(.pvr-inline-code) { width:min(490px,100%)!important; height:var(--fx-gate-fixed-height)!important; }
-.pvr-direct-card.is-paid-chooser:not(.pvr-inline-code)::before { content:""!important; display:block!important; position:absolute!important; inset:3px auto auto 50%!important; width:60px!important; height:32px!important; transform:translateX(-50%)!important; z-index:5!important; background:url('/assets/fx-call-metal/blue-crown.png') center/contain no-repeat!important; filter:grayscale(1) sepia(1) saturate(1.65)!important; pointer-events:none; }
+.pvr-direct-card.is-paid-chooser:not(.pvr-inline-code)::before { content:""!important; display:block!important; position:absolute!important; inset:3px auto auto 50%!important; width:60px!important; height:32px!important; transform:translateX(-50%)!important; z-index:5!important; background:url('/assets/fx-midnight-icon.webp') center/contain no-repeat!important; filter:brightness(1.25)!important; pointer-events:none; }
 .pvr-direct-card.is-paid-chooser:not(.pvr-inline-code)::after { content:""!important; display:block!important; position:absolute!important; inset:0!important; pointer-events:none; z-index:1!important; background:url('/assets/fx-call-metal/blue-top.png') center top/100% 34px no-repeat,url('/assets/fx-call-metal/blue-bottom.png') center bottom/100% 25px no-repeat,url('/assets/fx-call-metal/blue-middle.png') center/100% 100% no-repeat!important; filter:grayscale(1) sepia(1) saturate(1.65)!important; }
 .pvr-direct-card.is-paid-chooser:not(.pvr-inline-code) > .fx-gate-content { display:grid!important; grid-template-rows:auto 47px minmax(0,1fr) 30px!important; gap:8px!important; height:100%!important; min-height:0!important; max-height:none!important; position:relative!important; z-index:3!important; padding:0!important; background:transparent!important; }
 .pvr-direct-card.is-paid-chooser:not(.pvr-inline-code) .pvr-direct-secondary-actions { height:47px!important; min-height:47px!important; margin:0!important; }

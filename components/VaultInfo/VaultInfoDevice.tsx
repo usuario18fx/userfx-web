@@ -46,7 +46,7 @@ export default function VaultInfoDevice() {
       <div className="vinfo__screen">
       <video ref={videoRef} key={current.id} src={current.src} poster={current.poster} controls playsInline preload="metadata"/>
       <div className="vinfo__overlay">
-      <small>USER 🜲 FX</small>
+      <small>USER <img src="/assets/fx-midnight-icon.webp" alt="" aria-hidden="true" draggable={false} style={{display:"inline-block",width:"1.26em",height:"1.04em",verticalAlign:"-.14em",objectFit:"contain"}} /> FX</small>
       <strong>{current.title}</strong>
       </div>
       </div>

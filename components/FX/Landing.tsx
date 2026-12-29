@@ -449,9 +449,11 @@ font-weight:650;
   color: #e8f400;
 }
 .fx-footer-rating-crown.is-selected {
+  filter: brightness(1.55) drop-shadow(0 0 4px #309dff);
   color: #0ba1ff;
 }
 .fx-footer-rating-crown.is-unselected {
+  filter: grayscale(1) opacity(.5);
   color: #85888b;
 }
 .fx-footer-rating-crown:hover,
@@ -1049,16 +1051,14 @@ const RATING_STORAGE_KEY = "userfx_landing_crown_rating";
 function CrownIcon({ className = "" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 46 44" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M5 33 2 15l12 9L23 6l9 18 12-9-3 18H5Z" />
-    <path d="M7 38h32M6 42h34" />
-    <path d="M23 2v1M2 12v1M44 12v1" />
+      <image href="/assets/fx-midnight-icon.webp" width="46" height="44" />
     </svg>
   );
   }
 const FOOTER_EXPERIMENTS = [
   { id: 1, title: "PROYECT 01", poster: "/assets/footer/footer1.png", video: "/assets/footer/footer01.mp4" },
   { id: 3, title: "PROYECT 02", poster: "/assets/footer/footer3-3.png", backgroundVideo: "/assets/footer/footer3-1.mp4",video: "/assets/footer/footer3.mp4" },
-   { id: 2, title: "PROYECT 03", poster: "/assets/my-room/wallPanelProfile1.png", video: "/assets/my-room/room2.mp4" },
+   { id: 2, title: "PROYECT 03", poster: "/assets/fx-midnight.webp", video: "/assets/my-room/room2.mp4" },
   { id: 4, title: "PROYECT 04", poster: "/assets/my-room/fx-ia.png", video: "/assets/my-room/footer04.mp4" },
 ] as const;
 function FooterExperiment({ item }: { item: (typeof FOOTER_EXPERIMENTS)[number] }) {

@@ -162,7 +162,7 @@
   width: 16.4% !important;
   height: var(--fx-frame-top) !important;
   aspect-ratio: auto;
-  background: url("/assets/fx-call-metal/blue-crown.png") center / contain no-repeat !important;
+  background: url("/assets/fx-midnight-icon.webp") center / contain no-repeat !important;
   pointer-events: none;
   z-index: 3;
 }
@@ -327,7 +327,7 @@
   inset:5px auto auto 41.83%;
   width:16.43%;
   height:calc(var(--fx-panel-top) * .807);
-  background:url("/assets/fx-call-metal/blue-crown.png") center / 100% 100% no-repeat;
+  background:url("/assets/fx-midnight-icon.webp") center / contain no-repeat;
   pointer-events:none;
 }
 .fx-code-access-panel::after { content:none; }
@@ -438,7 +438,7 @@
 }
 .fx-code-access-panel .pvr-inline-code [data-plan-prefix="BSIC"] { --fx-plan-art:url("/assets/iconRosa.png"); }
 .fx-code-access-panel .pvr-inline-code [data-plan-prefix="PRX0"] { --fx-plan-art:url("/icon7.png"); }
-.fx-code-access-panel .pvr-inline-code [data-plan-prefix="VIPX"] { --fx-plan-art:url("/assets/iconCorona.png"); }
+.fx-code-access-panel .pvr-inline-code [data-plan-prefix="VIPX"] { --fx-plan-art:url("/assets/fx-midnight-icon.webp"); }
 .fx-code-access-panel .pvr-inline-code .pvr-plan-prefix-art:is([data-plan-prefix="BSIC"],[data-plan-prefix="PRX0"],[data-plan-prefix="VIPX"]) {
   background:linear-gradient(90deg,#02070be6,#02070b80 50%,#02070b24),var(--fx-plan-art) right center / cover no-repeat,#04131c!important;
 }

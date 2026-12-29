@@ -19,7 +19,7 @@ const BASIC_INSIDE = [privatePhoto("userfx-album/BSIC/BSIC-01.jpg"), privatePhot
 const PRO_INSIDE = [privatePhoto("userfx-album/PRX0/PRX0-01.jpg"), privatePhoto("userfx-album/PRX0/PRX0-02.jpg"), privatePhoto("userfx-album/PRX0/PRX0-03.jpg")];
 const VIP_INSIDE = [privatePhoto("userfx-album/VIPX/VIPX-01.jpg"), privatePhoto("userfx-album/VIPX/VIPX-02.jpg"), privatePhoto("userfx-album/VIPX/VIPX-03.jpg"), privatePhoto("userfx-album/VIPX/VIPX-04.jpg")];
 const ICONS = {
-  corona: "/assets/iconos/corona.png",
+  corona: "/assets/fx-midnight-icon.webp",
   candado: "/assets/iconos/candado.png",
   rosa: "/assets/iconos/rosa.png",
   rosa1: "/assets/iconos/rosa1.png",
@@ -102,15 +102,15 @@ function Reveal({ children, delay = 0, className = "" }: { children: React.React
   );
 }
 function Ticker({ items, reverse = false }: { items: string[]; reverse?: boolean }) {
-  const line = items.join("   🜲   ") + "   🜲   ";
+  const line = Array.from({length:4}, () => items).flat().map((item,i) => <span key={i}>{item}   <img src="/assets/fx-midnight-icon.webp" alt="" aria-hidden="true" draggable={false} style={{display:"inline-block",width:"1.26em",height:"1.04em",verticalAlign:"-.14em",objectFit:"contain"}} />   </span>);
   return (
     <div className={`vx-ticker ${reverse ? "is-rev" : ""}`}>
       <div className="vx-tickerTrack">
         <span>
-{line.repeat(4)}
+{line}
 </span>
         <span>
-{line.repeat(4)}
+{line}
 </span>
       </div>
     </div>
@@ -126,7 +126,7 @@ function HoldShot({ src }: { src: string }) {
      }
       <div className="vx-shotMask" aria-hidden>
         <span>
-        🜲
+        <img src="/assets/fx-midnight-icon.webp" alt="" aria-hidden="true" draggable={false} style={{display:"inline-block",width:"1.26em",height:"1.04em",verticalAlign:"-.14em",objectFit:"contain"}} />
         </span>
         <span>
         HOLD TO REVEAL
@@ -338,7 +338,7 @@ export default function VaultHome() {
 </span>
               </>
             ) : (
-              "🜲 LOCKED"
+              <><img src="/assets/fx-midnight-icon.webp" alt="" aria-hidden="true" draggable={false} style={{display:"inline-block",width:"1.26em",height:"1.04em",verticalAlign:"-.14em",objectFit:"contain"}} /> LOCKED</>
             )}
           </b>
         </div>
@@ -388,7 +388,7 @@ export default function VaultHome() {
             <p className="vx-p vx-pNormal">
               <Scramble text="There are images that were never meant to be seen.." />{" "}
               <strong>
-                <Scramble text="USER🜲 FX" delay={180} />
+                <Scramble text="USER" delay={180} /><img src="/assets/fx-midnight-icon.webp" alt="" aria-hidden="true" draggable={false} style={{display:"inline-block",width:"1.26em",height:"1.04em",verticalAlign:"-.14em",objectFit:"contain"}} /><Scramble text=" FX" delay={180} />
               </strong>
               <br />
               <strong className="vx-privateVaultLine">
@@ -449,7 +449,7 @@ export default function VaultHome() {
               <img src={src} alt={`PRIV-ROOM image ${index + 1}`} draggable={false} loading={index === 0 ? "eager" : "lazy"} />
               <figcaption>
               <span>
-                USER 🜲 FX
+                USER <img src="/assets/fx-midnight-icon.webp" alt="" aria-hidden="true" draggable={false} style={{display:"inline-block",width:"1.26em",height:"1.04em",verticalAlign:"-.14em",objectFit:"contain"}} /> FX
               </span>
               <small>
                PRIVATE FILE {String(index + 1).padStart(2, "0")}
@@ -520,7 +520,7 @@ export default function VaultHome() {
               <div className="vx-chooseZone">
         <Reveal>
               <p className="vx-goldk">
-               🜲 ACCESS CODE
+               <img src="/assets/fx-midnight-icon.webp" alt="" aria-hidden="true" draggable={false} style={{display:"inline-block",width:"1.26em",height:"1.04em",verticalAlign:"-.14em",objectFit:"contain"}} /> ACCESS CODE
               </p>
               <h2>
               CHOOSE YOUR
@@ -538,7 +538,7 @@ export default function VaultHome() {
         <Reveal>
               <div className="vx-insideBlock">
               <p className="vx-goldk">
-              🜲 INSIDE THE VAULT
+              <img src="/assets/fx-midnight-icon.webp" alt="" aria-hidden="true" draggable={false} style={{display:"inline-block",width:"1.26em",height:"1.04em",verticalAlign:"-.14em",objectFit:"contain"}} /> INSIDE THE VAULT
               </p>
               <h2 className="vx-insideTitle">
         <Scramble text="WHAT'S" />
@@ -629,7 +629,7 @@ export default function VaultHome() {
               <p>
                     USER
               <span>
-                    🜲
+                    <img src="/assets/fx-midnight-icon.webp" alt="" aria-hidden="true" draggable={false} style={{display:"inline-block",width:"1.26em",height:"1.04em",verticalAlign:"-.14em",objectFit:"contain"}} />
               </span>
                     FX
               </p>
@@ -684,7 +684,7 @@ export default function VaultHome() {
             </button>
             <div className="vx-modalIcon" />
             <p className="vx-modalKicker">
-            𝐔𝐒𝐄𝐑🜲𝓕𝐗 · PRIVATE ROOM
+            𝐔𝐒𝐄𝐑<img src="/assets/fx-midnight-icon.webp" alt="" aria-hidden="true" draggable={false} style={{display:"inline-block",width:"1.26em",height:"1.04em",verticalAlign:"-.14em",objectFit:"contain"}} />𝓕𝐗 · PRIVATE ROOM
             </p>
             <h3 className="vx-modalTitle vx-modalTitleWithCrown">
               <span className="vx-modalTitleShimmer">
@@ -719,7 +719,7 @@ export default function VaultHome() {
               <img src={ICONS.candado} alt="" className="vx-modalCrown" draggable={false} />
             </div>
             <p className="vx-modalKicker">
-            𝐔𝐒𝐄𝐑🜲𝓕𝐗 · ENTER CODE
+            𝐔𝐒𝐄𝐑<img src="/assets/fx-midnight-icon.webp" alt="" aria-hidden="true" draggable={false} style={{display:"inline-block",width:"1.26em",height:"1.04em",verticalAlign:"-.14em",objectFit:"contain"}} />𝓕𝐗 · ENTER CODE
             </p>
             <h3 className="vx-modalTitle">
               <span className="vx-modalTitleShimmer">

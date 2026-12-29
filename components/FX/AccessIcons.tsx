@@ -7,7 +7,7 @@ export function CrownRoseIcon(props: IconProps) {
     <svg aria-hidden="true" width="32" height="32" viewBox="0 0 36 36"
       fill="none" stroke="currentColor" strokeWidth="1.8"
       strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <path d="M6 19 3 6l9 6 6-10 6 10 9-6-3 13M7 23h4m14 0h4" />
+      <image href="/assets/fx-midnight-icon.webp" x="4" y="-2" width="28" height="21" />
       <path stroke="#46d7ac" d="M18 26v8m0-2q-8 0-11-6 7 0 11 6Zm0 0q8 0 11-6-7 0-11 6Z" />
       <g stroke="#ff6686" fill="#510f30" strokeWidth="1.5">
         <path d="M12 18c0-7 12-7 12 0l-6 6Z" />

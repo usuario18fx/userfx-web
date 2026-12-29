@@ -105,7 +105,7 @@ export default function RoomFeed({ client, roomId, profile, approved, isOwner, o
 <header className="ufx-room-profile" aria-label="Host profile">
 <div className="ufx-room-cover">
 {approved && ownerProfile?.coverUrl && <img key={ownerProfile.coverUrl} src={ownerProfile.coverUrl} alt={`Cover of ${hostName}`} referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.hidden = true; }} />}
-<span className="ufx-room-cover-mark" aria-hidden="true">USER🜲FX</span>
+<span className="ufx-room-cover-mark" aria-hidden="true">USER<img src="/assets/fx-midnight-icon.webp" alt="" aria-hidden="true" draggable={false} style={{display:"inline-block",width:"1.26em",height:"1.04em",verticalAlign:"-.14em",objectFit:"contain"}} />FX</span>
 </div>
 <div className="ufx-room-profile-main">
 <Avatar name={hostName} large src={approved ? ownerProfile?.avatarUrl : undefined} />

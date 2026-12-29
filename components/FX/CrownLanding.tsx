@@ -86,7 +86,8 @@ MOMENTS
 </span></a>
 </header>
 <div className="fx-crown-crown" style={{opacity:crownOpacity,transform:`translate3d(-50%,calc(-50% - ${rise*27}vh),0) scale(${1+launch*3.7})`}}>
-<CrownModel progress={progressValue} tl={CROWN_TL} active={progress<.6} />
+<img src="/assets/fx-midnight.webp" alt="" draggable={false} style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"contain",opacity:1-ease((progress-.37)/.12)}} />
+        <CrownModel progress={progressValue} tl={CROWN_TL} active={progress<.6} />
 <div className="fx-crown-halo" />
 </div>
 <section className="fx-crown-wordmark" id="experience" style={{opacity:reveal*(1-gallery*.9),transform:`translate3d(0,${(1-reveal)*45-gallery*12}px,0) scale(${.87+reveal*.13})`}}>

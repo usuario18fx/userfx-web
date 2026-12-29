@@ -185,8 +185,8 @@ return (
 <div ref={crownRef} className={styles.scene} role="button" tabIndex={0} aria-label="Interactive crown. Drag to spin and throw, double-click or press Enter to flip." onDragStart={(event) => event.preventDefault()} onPointerDown={handleDown} onPointerMove={handleMove} onPointerUp={finishDrag} onPointerCancel={finishDrag} onPointerLeave={handleLeave} onDoubleClick={flipCrown} onKeyDown={handleKeyDown}>
 <div className={styles.floating}>
 <div className={styles.crown}>
-<img src="/assets/iconos/corona.png" alt="Corona azul" className={styles.depth} draggable={false} />
-<img src="/assets/iconos/corona.png" alt="" className={styles.image} draggable={false} />
+<img src="/assets/fx-midnight.webp" alt="Corona azul" className={styles.depth} draggable={false} />
+<img src="/assets/fx-midnight.webp" alt="" className={styles.image} draggable={false} />
 <span className={styles.light} />
 <span className={`${styles.spark} ${styles.spark1}`} />
 <span className={`${styles.spark} ${styles.spark2}`} />

@@ -7,7 +7,7 @@
 
             const crownSvg = `
     <svg viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-      <path d="m18 0 8 12 10-8-4 20H4L0 4l10 8 8-12z"></path>
+      <image href="/assets/fx-midnight-icon.webp" width="36" height="24" />
     </svg>`;
 
             let state = {

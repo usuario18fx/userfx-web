@@ -1111,7 +1111,7 @@ export default function PrivateRoomDirectGate({
        </div>
       </div>
       <span className="pvr-direct-code-emoji" aria-hidden="true">
-       {prefix === "BSIC" ? "🌹" : prefix === "PRX0" ? "🔥" : prefix === "VIPX" ? "👑" : "✦"}
+       {prefix === "BSIC" ? "🌹" : prefix === "PRX0" ? "🔥" : prefix === "VIPX" ? <img src="/assets/fx-midnight-icon.webp" alt="" aria-hidden="true" draggable={false} style={{display:"inline-block",width:"1.26em",height:"1.04em",verticalAlign:"-.14em",objectFit:"contain"}} /> : "✦"}
       </span>
       <input type="text" value={suffix} onChange={(event) => {
         setSuffix(event.target.value.toUpperCase());
@@ -1394,7 +1394,7 @@ export default function PrivateRoomDirectGate({
           {/* Special access button and code form */}
           <div className="pvr-direct-special-access">
            <button type="button" className="pvr-direct-special-launcher" onClick={() => openTelegramLink("https://t.me/User18Fx_bot?start=identity")}>
-            <img src="/assets/iconos/corona.png" alt="" aria-hidden="true" />
+            <img src="/assets/fx-midnight-icon.webp" alt="" aria-hidden="true" />
             <span>
              <small>STEP 02 · TELEGRAM</small>
              <strong>GET SPECIAL CODE</strong>
@@ -1477,7 +1477,7 @@ export default function PrivateRoomDirectGate({
             }
            }}>
            <span className="pvr-direct-plan-emoji" aria-hidden="true">
-            {plan.emoji}
+            {plan.prefix === "VIPX" ? <img src="/assets/fx-midnight-icon.webp" alt="" aria-hidden="true" draggable={false} style={{display:"inline-block",width:"1.26em",height:"1.04em",verticalAlign:"-.14em",objectFit:"contain"}} /> : plan.emoji}
            </span>
            <span className="pvr-direct-plan-info">
             <strong>{plan.name}</strong>

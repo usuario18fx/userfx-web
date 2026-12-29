@@ -193,7 +193,7 @@
   transform: translateX(-4px) translateY(2px) scale(1.8);
 }
 .fx-ah-root.fx-ah-manifesto .fx-ah-vip .fx-ah-tier-image {
-  background-image: url("/assets/iconCoronaFx.png");
+  background-image: url("/assets/fx-midnight-icon.webp");
   background-position: right 60% center;
   background-size: auto 120%;
 }
@@ -786,7 +786,7 @@
 }
 /* PRO: Crown texture inside the letters */
 .fx-ah-root.fx-ah-editorial .fx-ah-pro .fx-ah-tier-head h2 {
-  background-image: url("/assets/iconCorona.png") !important;
+  background-image: url("/assets/fx-midnight-icon.webp") !important;
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
@@ -825,7 +825,7 @@
 /* PRO â€” BLUE CROWN INSIDE LETTERS */
 .fx-ah-root.fx-ah-editorial .fx-ah-memberships .fx-ah-pro h2 {
   background-color: #06458f !important;
-  background-image: url("/assets/iconCorona.png") !important;
+  background-image: url("/assets/fx-midnight-icon.webp") !important;
   background-position: center 45% !important;
 }
 /* REMOVE OLD IMAGE OVERLAYS */
@@ -855,7 +855,7 @@
 }
 .fx-ah-root.fx-ah-editorial .fx-ah-pro .fx-ah-tier-head h2 > .fx-ah-letter-art--crown {
   background-color: #0574d5 !important;
-  background-image: url("/assets/iconCorona.png") !important;
+  background-image: url("/assets/fx-midnight-icon.webp") !important;
   background-size: cover !important;
   background-position: center 48% !important;
 }
@@ -896,7 +896,7 @@
 }
 .fx-ah-root.fx-ah-editorial .fx-ah-pro h2:not(:has(> span)),
 .fx-ah-root.fx-ah-editorial .fx-ah-pro h2 > span {
-  background-image: url('/assets/iconCorona.png'), linear-gradient(135deg, #b9f5ff 0%, #148fff 40%, #073b9d 77%, #80c9ff 100%)
+  background-image: url('/assets/fx-midnight-icon.webp'), linear-gradient(135deg, #b9f5ff 0%, #148fff 40%, #073b9d 77%, #80c9ff 100%)
    !important;
    transform: scale(1.9); 
   -webkit-text-stroke: 1px rgba(162, 232, 255, .88) !important;
@@ -915,7 +915,7 @@
 .fx-ah-memberships .fx-ah-vip .fx-ah-tier-head h2 {
   display: inline-block !important;
   width: max-content;
-  background-image: url("/assets/iconCorona.png"),
+  background-image: url("/assets/fx-midnight-icon.webp"),
     linear-gradient(135deg,
     #fce8a2 0%,#d8ad55 35%,
     #125ccc 70%,#e5c77e 100%) !important;

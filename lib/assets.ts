@@ -37,12 +37,12 @@ export const FX = {
   poster: fx("/assets/userfx-logo-sin.png"),
   basic: fx("/assets/iconos/rosa.png"),
   pro: fx("/assets/iconos/fuego.png"),
-  vip: fx("/assets/iconos/corona.png"),
+  vip: fx("/assets/fx-midnight-icon.webp"),
   special: fx("/assets/userfx-logo-sin.png"),
 };
 export const FX_MODELS = {
   logo: "/assets/logos.glb/logoFX.glb",
   rose: "/assets/logos.glb/rosa.glb",
-  crown: "/assets/logos.glb/crown-Blue2.glb",
+  crown: "/assets/logos.glb/fx-midnight.glb",
   roomLogo: "/assets/logos.glb/logoFX.glb",
 } as const;

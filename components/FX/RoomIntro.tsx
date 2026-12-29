@@ -33,7 +33,7 @@ const COPY: Record<BlockId, { short: string; badge: string; title: ReactNode; su
       <>
         ᴊᴜsᴛ 𝕐𝕆𝕌
         <br />
-        🜲ᴀɴᴅ 𝕄𝔼
+        <img src="/assets/fx-midnight-icon.webp" alt="" aria-hidden="true" draggable={false} style={{display:"inline-block",width:"1.26em",height:"1.04em",verticalAlign:"-.14em",objectFit:"contain"}} />ᴀɴᴅ 𝕄𝔼
       </>
     ),
     subtitle: "Get closer. Video calls and private channels are handled directly through Telegram.",

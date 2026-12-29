@@ -42,7 +42,7 @@
   transform: translateX(-50px) translateY(174px) scale(1);
 }
 .fx-access-crown { /* Corona */
-  background-image: url('/assets/my-room/wallPanelProfile1.png');
+  background-image: url('/assets/fx-midnight.webp');
   background-position: right 2% top 3%;
   background-size: 32% auto;
   opacity: .8;

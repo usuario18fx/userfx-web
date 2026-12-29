@@ -26,7 +26,7 @@
           }
           const ICONS = {
             anydevice: "/assets/iconos/anydevice.png",
-            corona: "/assets/iconos/corona.png",
+            corona: "/assets/fx-midnight-icon.webp",
             candado: "/assets/iconos/candado.png",
             candado2: "/assets/iconos/candado2.png",
             calendario: "/assets/iconos/calendario.png",

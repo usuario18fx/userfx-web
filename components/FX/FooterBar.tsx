@@ -8,9 +8,7 @@ const RATING_STORAGE_KEY = "userfx_landing_crown_rating";
 function CrownIcon({ className = "" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 46 44" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 33 2 15l12 9L23 6l9 18 12-9-3 18H5Z" />
-      <path d="M7 38h32M6 42h34" />
-      <path d="M23 2v1M2 12v1M44 12v1" />
+      <image href="/assets/fx-midnight-icon.webp" width="46" height="44" />
     </svg>
   );
 }

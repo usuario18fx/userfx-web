@@ -33,8 +33,8 @@ export default function FxGlbIcon({
   paused = false,
   interactive = false,
 }: Props) {
-  const isCrown = requestedSrc === "/assets/logos.glb/iconCorona.glb";
-  const src = isCrown ? "/assets/logos.glb/fx-midnight.glb" : requestedSrc;
+  const isCrown = requestedSrc === "/assets/logos.glb/fx-midnight.glb";
+  const src = requestedSrc;
   const mountRef = useRef<HTMLDivElement>(null);
   const pausedRef = useRef(paused);
   pausedRef.current = paused;

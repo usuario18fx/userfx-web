@@ -99,7 +99,7 @@ export default function ScrollStory(_props: { onOpenTelegram: () => void }) {
           </motion.div>
           <div className="fx-rose-stage">
             <div className="fx-rose-stage-particles">
-              <FxGlbIcon src="/assets/logos.glb/iconCorona.glb" className="fx-scroll-cover-crown" interactive swayAmount={0.14} />
+              <FxGlbIcon src="/assets/logos.glb/fx-midnight.glb" className="fx-scroll-cover-crown" interactive swayAmount={0.14} />
             </div>
           </div>
           <motion.div className="fx-scroll-parallax fx-scroll-parallax--aside" style={reduced || journey ? undefined : { y: asideY, opacity: asideOpacity }}>

@@ -406,7 +406,7 @@ VIPX
                     {plan.id === "pro" ? (
                       <video src="/assets/FX-Y24V01.mp4" autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />
                     ) : (
-                      <img src={ plan.id === "basic" ? "/assets/iconos/rosa.png" : "/assets/iconos/corona.png" } alt="" />
+                      <img src={ plan.id === "basic" ? "/assets/iconos/rosa.png" : "/assets/fx-midnight-icon.webp" } alt="" />
                     )}
                     <div className="fx-code-access-plan-shade" aria-hidden="true" />
                     <div className="fx-code-access-plan-content">

@@ -10,12 +10,7 @@ export function Glyph({
   style?: CSSProperties;
 }) {
   const paths = {
-    crown: (
-      <>
-        <path d="m3 7 4 4 5-7 5 7 4-4-2 12H5L3 7Z" />
-        <path d="M6 16h12" />
-      </>
-    ),
+    crown: <image href="/assets/fx-midnight-icon.webp" width="24" height="24" />,
     caret: <path d="m9 5 7 7-7 7" />,
     camera: (
       <>
