@@ -164,9 +164,14 @@ export function StickyHeader({ active, onOpenTelegram }: { active: string; onOpe
                 <motion.header initial={{ y: "-100%" }} animate={{ y: 0 }} exit={{ y: "-100%" }} transition={{ duration: 0.5, ease: EASE }} className="fixed inset-x-0 top-0 z-40 border-b border-ink/10 bg-sky/85 backdrop-blur-xl">
                 <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between px-6 md:px-10">
                 <Brand />
-                <nav aria-label="Main navigation" className="hidden items-center gap-10 md:flex">
+                <nav aria-label="Main navigation" className="fx-primary-links">
                   {NAV.map((item) => (
-                <a key={item.id} href={`#${item.id}`} onClick={item.id === "access" ? (event) => { if (centerPrivateAccessCard()) event.preventDefault(); } : undefined} aria-current={active === item.id ? "page" : undefined} className={`group relative py-1 font-display text-xs transition-all duration-300 hover:opacity-100 ${active === item.id ? "text-gold opacity-100" : "opacity-40"}`}>
+                <a key={item.id} href={`#${item.id}`} onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  if (item.id === "access" && centerPrivateAccessCard()) { event.preventDefault(); return; }
+                  const top = item.id === "home" ? 0 : journeyTop(item.id);
+                  if (top !== null) { event.preventDefault(); travelToPosition(top, 1.15); }
+                }} aria-current={active === item.id ? "page" : undefined} className={`group relative py-1 font-display text-xs transition-all duration-300 hover:opacity-100 ${active === item.id ? "text-gold opacity-100" : "opacity-40"}`}>
                   {item.label}
                 <span aria-hidden="true" className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-gold transition-transform duration-300 ease-out group-hover:scale-x-100 ${active === item.id ? "scale-x-100" : "scale-x-0"}`}/>
                 </a>

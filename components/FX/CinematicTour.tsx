@@ -2226,6 +2226,7 @@ export default function CinematicTour({
         <FxGlbIcon
           src="/assets/logos.glb/fx-midnight.glb"
           className="fx-welcome-rose-icon"
+          coverMotion
           interactive
           paused={progress >= 0.18}
           style={{

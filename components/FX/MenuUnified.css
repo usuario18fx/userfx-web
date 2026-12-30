@@ -199,3 +199,71 @@
 @media(max-width:450px){.qx-actions>a{font-size:10px!important;letter-spacing:0}.qx-count{font-size:10px;letter-spacing:.07em}}
 
 #site-menu .fx-menu-unified>nav>a::after{content:"";width:12px;height:12px;justify-self:center;background:linear-gradient(currentColor,currentColor) right top/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) right top/1.5px 100% no-repeat,linear-gradient(135deg,transparent 45%,currentColor 47% 53%,transparent 55%)}
+
+/* Keep all four destinations visible as the header narrows. */
+header.fixed .fx-primary-links {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(.85rem,3.1vw,2.5rem);
+}
+.fx-primary-links a {
+  font:600 clamp(.72rem,1vw,.88rem)/1.4 "Orbitron",system-ui,sans-serif;
+  letter-spacing:.055em;
+  color:#c3d6e1;
+  opacity:1;
+}
+.fx-primary-links a:is(:hover,:focus-visible,[aria-current]) {color:#60e5e9}
+@media(max-width:760px){
+  header.fixed:has(.fx-primary-links)>div {
+    display:grid;
+    grid-template-columns:1fr auto;
+    grid-template-rows:2.45rem 1.55rem;
+    padding-inline:clamp(.55rem,3vw,1.25rem);
+  }
+  header.fixed .fx-primary-links {grid-row:2;grid-column:1/-1;justify-content:space-evenly;gap:.25rem}
+  header.fixed .fx-primary-links a {font-size:.68rem;padding:.22rem .3rem}
+  header.fixed:has(.fx-primary-links) .fx-header-right-controls {grid-row:1;grid-column:2}
+}
+
+/* Size the cards to the available height. Keep overflow available at high zoom. */
+#site-menu.fx-menu-scroll > :first-child {height:clamp(48px,9dvh,64px);min-height:clamp(48px,9dvh,64px)}
+#site-menu .qx {padding-block:clamp(4px,1.2dvh,12px) max(10px,env(safe-area-inset-bottom))}
+#site-menu .qx-desk {grid-template-rows:clamp(74px,18dvh,160px) auto;row-gap:clamp(6px,1.4dvh,14px)}
+#site-menu .qx-crest {width:clamp(76px,18dvh,165px)}
+#site-menu .qx-heading {font-size:clamp(24px,min(3.5vw,6.3dvh),46px)}
+#site-menu .qx-card {min-height:0;padding:clamp(10px,3.2dvh,32px) clamp(16px,3vw,44px)}
+#site-menu .fx-menu-unified>nav>a {min-height:clamp(40px,9.8dvh,72px);padding-block:.4rem}
+#site-menu .qx-choices button {padding:clamp(7px,1.9dvh,16px) clamp(8px,1.5vw,16px)}
+#site-menu .qx-topics button {padding-block:clamp(4px,1dvh,10px);min-height:clamp(29px,5.5dvh,44px)}
+#qx-answer h2 {margin:clamp(8px,2.2dvh,24px) 0 clamp(7px,1.5dvh,14px);font-size:clamp(22px,min(3vw,5.3dvh),36px)}
+#qx-answer p {margin-bottom:clamp(10px,2.5dvh,24px);line-height:1.45}
+#site-menu .qx-actions {padding-top:clamp(6px,1.8dvh,18px)}
+@media(min-width:801px) and (max-height:600px) {
+  #site-menu .qx-choices button {font-size:14px;padding-block:7px}
+  #site-menu .qx-choices {gap:2px}
+  #site-menu .qx-topics {margin:4px 0 0 12px;gap:0}
+  #site-menu .qx-topics button {font-size:13px;min-height:28px;padding-block:4px}
+  #qx-answer p {font-size:15px}
+  #site-menu .qx-actions>* {min-height:35px}
+}
+@media(max-width:800px){
+  #site-menu .qx-desk {grid-template-rows:clamp(64px,12dvh,100px) auto auto}
+  #site-menu .qx-crest {width:min(108px,14dvh)}
+  #site-menu .qx-heading {font-size:clamp(22px,6vw,32px)}
+  #site-menu .qx-choices button {padding:8px 0}
+  #site-menu .qx-topics {margin:5px 0 0;padding:4px 0 0}
+  #site-menu .qx-topics button {padding:5px 0}
+  #site-menu .qx-card {padding:clamp(10px,2.5dvh,22px) 16px}
+  #site-menu .fx-menu-unified>nav>a {min-height:clamp(39px,7dvh,56px)}
+}
+@media(max-height:480px) and (max-width:800px){
+  #site-menu .qx-desk {grid-template-columns:1fr 68px;grid-template-rows:46px auto auto;row-gap:4px}
+  #site-menu .qx-heading span {display:inline}
+  #site-menu .qx-choices button {flex-direction:row;justify-content:center;padding:5px 0}
+  #site-menu .qx-choices svg {height:16px;width:16px}
+  #site-menu .qx-topics button {flex-direction:row}
+  #site-menu .qx-actions>* {min-height:32px}
+  #qx-answer h2 {font-size:19px}
+  #qx-answer p {font-size:14px;margin-bottom:5px}
+}

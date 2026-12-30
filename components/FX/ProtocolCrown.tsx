@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, type PointerEvent as ReactPointerEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as THREE from "three";
 import type { MotionValue } from "framer-motion";
 
@@ -104,6 +103,111 @@ function crownGeometry(count: number) {
   geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
   geometry.computeBoundingSphere();
   return { geometry, original: positions.slice(), scatter, phase };
+}
+
+// FX_CROWN_PAINTED_OUTLINE_V1 · Contorno iluminado debajo de las particulas.
+const CROWN_EDGE: ReadonlyArray<readonly [number, number]> = [
+  [-1.79, -0.94], [-1.79, 0.44], [-1.37, -0.06],
+  [-1.05, 0.79], [-0.43, 0.10], [0, 1.47],
+  [0.43, 0.10], [1.05, 0.79], [1.37, -0.06],
+  [1.79, 0.44], [1.79, -0.94], [-1.79, -0.94],
+];
+
+function makePaintedCrownOutline() {
+  const path = new THREE.CurvePath<THREE.Vector3>();
+  for (let i = 1; i < CROWN_EDGE.length; i++) {
+    const [ax, ay] = CROWN_EDGE[i - 1];
+    const [bx, by] = CROWN_EDGE[i];
+    path.add(new THREE.LineCurve3(
+      new THREE.Vector3(ax, ay, CROWN_SIDE_RADIUS + 0.02),
+      new THREE.Vector3(bx, by, CROWN_SIDE_RADIUS + 0.02),
+    ));
+  }
+  const glowGeometry = new THREE.TubeGeometry(path, 180, 0.042, 5, false);
+  const edgeGeometry = new THREE.TubeGeometry(path, 180, 0.013, 5, false);
+  const glowMaterial = new THREE.MeshBasicMaterial({
+    color: "#3fd8d0", transparent: true, opacity: 0.20,
+    depthTest: false, depthWrite: false, toneMapped: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const edgeMaterial = new THREE.MeshBasicMaterial({
+    color: "#7afff5", transparent: true, opacity: 0.94,
+    depthTest: false, depthWrite: false, toneMapped: false,
+  });
+  const glow = new THREE.Mesh(glowGeometry, glowMaterial);
+  const edge = new THREE.Mesh(edgeGeometry, edgeMaterial);
+  glow.renderOrder = 0;
+  edge.renderOrder = 1;
+  return {
+    glow, edge, glowMaterial, edgeMaterial,
+    dispose: () => {
+      glowGeometry.dispose();
+      edgeGeometry.dispose();
+      glowMaterial.dispose();
+      edgeMaterial.dispose();
+    },
+  };
+}
+
+
+
+
+// Flat, upper-only silhouette: survives after the 3D particles fall.
+function createUpperTrace() {
+  const pathPoints = CROWN_EDGE.slice(1, 10).map(([x, y]) =>
+    new THREE.Vector3(x, y, CROWN_SIDE_RADIUS + 0.045)
+  );
+  const curve = new THREE.CatmullRomCurve3(pathPoints, false, 'centripetal');
+  const geometry = new THREE.BufferGeometry().setFromPoints(curve.getPoints(160));
+  const material = new THREE.LineBasicMaterial({
+    color: '#7afff5', transparent: true, opacity: 0,
+    depthTest: false, depthWrite: false, toneMapped: false,
+  });
+  const line = new THREE.Line(geometry, material);
+  line.visible = false;
+  line.renderOrder = 8;
+  return { line, material, dispose: () => { geometry.dispose(); material.dispose(); } };
+}
+
+// FX_CROWN_RESTORE_V3: contorno 3D independiente, pintado debajo de las particulas.
+function createFxCrownContour() {
+  const outline = new THREE.Group();
+  const materials: THREE.LineBasicMaterial[] = [];
+  const geometries: THREE.BufferGeometry[] = [];
+  const add = (coordinates: number[], opacity: number, closed: boolean) => {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(coordinates, 3));
+    const material = new THREE.LineBasicMaterial({
+      color: '#49e6ee',
+      transparent: true,
+      opacity,
+      depthTest: false,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const line = closed ? new THREE.LineLoop(geometry, material) : new THREE.Line(geometry, material);
+    line.renderOrder = -1;
+    outline.add(line);
+    materials.push(material);
+    geometries.push(geometry);
+  };
+
+  const crest: number[] = [];
+  const rim: number[] = [];
+  const orbit: number[] = [];
+  for (let i = 0; i < 420; i++) {
+    const a = (i / 420) * Math.PI * 2;
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    const peak = Math.pow((Math.cos(7 * (a - Math.PI / 2)) + 1) / 2, 5);
+    crest.push(1.79 * c, 0.05 + 1.42 * peak, CROWN_SIDE_RADIUS * s);
+    rim.push(1.79 * c, -1.0, CROWN_SIDE_RADIUS * s);
+    orbit.push(2.08 * c, -1.2, (CROWN_SIDE_RADIUS + 0.23) * s);
+  }
+  add(crest, 0.46, true);
+  add(rim, 0.82, true);
+  add(orbit, 0.40, true);
+  return { outline, materials, geometries, baseOpacity: [0.46, 0.82, 0.40] };
 }
 
 type CrownInteraction = {
@@ -344,8 +448,6 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
 
     // Draw the canvas 2D only when WebGL is unavailable; never overlay both particle layers.
     // This prevents an entirely blank Protocol background on GPU-limited devices.
-    const still = new Image();
-    still.src = "/assets/fx-midnight.webp";
     const fallbackData = crownGeometry(window.innerWidth < 700 ? 1200 : 2600);
     const fOriginal = fallbackData.original;
     const fScatter = fallbackData.scatter;
@@ -384,11 +486,41 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
       const sideDrift = clickFall > 0 ? 0.12 : 1;
       const floorVisibility = 1;
       fallbackContext.save();
-      if (still.naturalWidth) {
-        fallbackContext.globalAlpha = opacity * (1 - free);
-        const width = Math.min(fallbackW * .92, 3.4 * scale) * (.7 + .3 * Math.abs(cos));
-        const height = width * still.naturalHeight / still.naturalWidth;
-        fallbackContext.drawImage(still, cx-width/2, cy-height/2, width, height);
+      // Pintar el mismo borde antes que los puntos (modo sin WebGL).
+      fallbackContext.beginPath();
+      for (let j = 0; j < CROWN_EDGE.length; j++) {
+        const [x, y] = CROWN_EDGE[j];
+        const z = CROWN_SIDE_RADIUS + 0.02;
+        const rx = x * cos - z * sin;
+        const rz = x * sin + z * cos;
+        const perspective = 5.8 / (5.8 - rz * 0.28);
+        const px = cx + rx * scale * perspective;
+        const py = cy - y * scale * perspective;
+        if (j === 0) fallbackContext.moveTo(px, py);
+        else fallbackContext.lineTo(px, py);
+      }
+      fallbackContext.strokeStyle = "#3fd8d0";
+      fallbackContext.lineWidth = 2;
+      fallbackContext.globalAlpha = clickReleaseRef.current === null ? opacity * (1 - broken) : opacity;
+      fallbackContext.shadowColor = "#39d3d0";
+      fallbackContext.shadowBlur = 8;
+            fallbackContext.stroke();
+      fallbackContext.shadowBlur = 0;
+      if (false && clickFall > 0.01) {
+        fallbackContext.beginPath();
+        CROWN_EDGE.slice(1, 10).forEach(([x, y], j) => {
+          const z = CROWN_SIDE_RADIUS + 0.045;
+          const rx = x * cos - z * sin;
+          const rz = x * sin + z * cos;
+          const px = cx + rx * scale * (5.8 / (5.8 - rz * 0.28));
+          const py = cy - y * scale * (5.8 / (5.8 - rz * 0.28));
+          if (j === 0) fallbackContext.moveTo(px, py);
+          else fallbackContext.lineTo(px, py);
+        });
+        fallbackContext.globalAlpha = opacity * ease((clickFall - 0.22) / 0.55);
+        fallbackContext.lineWidth = 2;
+        fallbackContext.strokeStyle = '#7afff5';
+        fallbackContext.stroke();
       }
       fallbackContext.globalCompositeOperation = "lighter";
       // Single 2D outline; ground-ring remains under the particles.
@@ -410,7 +542,7 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
         if (px < -2 || px > fallbackW + 2 || py < -2 || py > fallbackH + 2) continue;
         const intensity = (fColors[i] + fColors[i + 1] + fColors[i + 2]) / 3;
         const shade = intensity > 0.73 ? 5 : intensity > 0.44 ? 4 : intensity > 0.27 ? 3 : intensity > 0.17 ? 2 : intensity > 0.11 ? 1 : 0;
-        fallbackContext.globalAlpha = opacity * (still.naturalWidth ? free : 1) * (shade >= 4 ? 0.88 : 0.58) * floorVisibility;
+        fallbackContext.globalAlpha = opacity * (shade >= 4 ? 0.88 : 0.58) * floorVisibility;
         fallbackContext.fillStyle = fallbackPalette[shade];
         const size = (shade >= 4 ? 1.5 : 1.0) * perspective;
         fallbackContext.fillRect(px, py, size, size);
@@ -490,22 +622,11 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
 
     const group = new THREE.Group();
     scene.add(group);
-    scene.add(new THREE.AmbientLight("#ffffff", 2.2));
-    const key = new THREE.DirectionalLight("#ffffff", 3);
-    key.position.set(3, 5, 6);
-    scene.add(key);
-    const fill = new THREE.DirectionalLight("#9ac8ff", 1.2);
-    fill.position.set(-4, 2, 3);
-    scene.add(fill);
-    {
-      const rim = new THREE.DirectionalLight("#90cfff", 5);
-      rim.position.set(-2, 3, -3);
-      const accent = new THREE.PointLight("#635aff", 2.15);
-      accent.position.set(0.08, -0.25, 2.4);
-      scene.add(rim, accent);
-    }
-
-
+    const fxContour = createFxCrownContour();
+    fxContour.outline.visible = false; // FX_CROWN_FRONT_FLOOR_V6: hide only faint rear outline
+    group.add(fxContour.outline);
+        const crownOutline = makePaintedCrownOutline();
+    group.add(crownOutline.glow, crownOutline.edge);
     // FX_CROWN_FRONT_FLOOR_V6: subtle dark floor beneath the falling particles.
     const fxStageFloorCanvas = document.createElement("canvas");
     fxStageFloorCanvas.width = 256;
@@ -538,41 +659,10 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
     fxStageFloor.renderOrder = -2;
     scene.add(fxStageFloor); // Fixed world-space ground, outside draggable crown.
 
-
+    const upperTrace = createUpperTrace();
+    group.add(upperTrace.line);
     const isMobile = window.matchMedia("(max-width: 700px)").matches;
     const data = crownGeometry(isMobile ? 1200 : 2600);
-    const metal = new THREE.MeshStandardMaterial({
-      color: "#444767", metalness: .44, roughness: .39, transparent: true, side: THREE.FrontSide,
-    });
-    const shell = new THREE.Group();
-    group.add(shell);
-    let closed = false;
-    new GLTFLoader().load("/assets/logos.glb/fx-midnight.glb", ({ scene: model }) => {
-      model.rotation.set(.19, -.77, .805, "ZXY");
-      const bounds = new THREE.Box3().setFromObject(model);
-      model.position.sub(bounds.getCenter(new THREE.Vector3()));
-      shell.scale.setScalar(3.36 / Math.max(.001, bounds.max.x - bounds.min.x));
-      shell.add(model);
-      shell.updateMatrixWorld(true);
-      const inverse = group.matrixWorld.clone().invert();
-      const meshes: THREE.Mesh[] = [];
-      model.traverse(node => {
-        if (!(node instanceof THREE.Mesh)) return;
-        for (const mat of Array.isArray(node.material) ? node.material : [node.material]) mat.dispose();
-        if (closed) { node.geometry.dispose(); return; }
-        node.material = metal;
-        meshes.push(node);
-      });
-      if (!meshes.length) return;
-      // Start the falling grains on the actual rotated metal surface.
-      const point = new THREE.Vector3();
-      for (let i=0; i<data.original.length; i+=3) {
-        const mesh = meshes[(i/3) % meshes.length];
-        const pos = mesh.geometry.getAttribute("position");
-        point.fromBufferAttribute(pos, Math.floor(Math.random()*pos.count))
-          .applyMatrix4(mesh.matrixWorld).applyMatrix4(inverse).toArray(data.original, i);
-      }
-    });
     const material = new THREE.PointsMaterial({
       size: isMobile ? 0.022 : 0.017,
       vertexColors: true,
@@ -763,12 +853,13 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
       const floorVisibility = isOnGround && depositIndex > 0 ? 0 : 1;
       material.opacity = 0.92 * opacity * floorVisibility;
       haloMaterial.opacity = 0.075 * opacity * (1 - broken);
-      if (shell.children.length) {
-        metal.opacity = opacity * (1 - free);
-        shell.visible = metal.opacity > .01;
-        material.opacity *= .012 + .91 * Math.min(1, free * 6);
-        haloMaterial.opacity *= .05;
-      }
+     fxContour.materials.forEach((material, index) => {
+     material.opacity = clickReleaseRef.current === null ? (fxContour.baseOpacity[index] * opacity) : fxContour.baseOpacity[index] * opacity;
+    });
+      crownOutline.edgeMaterial.opacity = clickReleaseRef.current === null ? (0.94 * opacity) : 0.94 * opacity;
+      crownOutline.glowMaterial.opacity = clickReleaseRef.current === null ? (0.20 * opacity) : 0.20 * opacity;
+      upperTrace.line.visible = false;
+      upperTrace.material.opacity = 0;
       renderer.render(scene, camera);
     };
     frame = requestAnimationFrame(render);
@@ -786,13 +877,13 @@ export default function ProtocolCrown({ progress, tl, active, className, interac
       material.dispose();
       haloMaterial.dispose();
       for (const layer of groundLayers) { layer.geometry.dispose(); layer.material.dispose(); }
-      closed = true;
-      metal.dispose();
-      shell.traverse(node => { if (node instanceof THREE.Mesh) node.geometry.dispose(); });
-      fxStageFloorGeometry.dispose();
+      fxContour.geometries.forEach((geometry) => geometry.dispose());
+      fxContour.materials.forEach((material) => material.dispose());
+            fxStageFloorGeometry.dispose();
       fxStageFloorMaterial.dispose();
       fxStageFloorTexture.dispose();
-
+      crownOutline.dispose();
+      upperTrace.dispose();
       renderer.dispose();
     };
   }, [progress, timeline]);

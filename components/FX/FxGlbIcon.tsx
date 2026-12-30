@@ -21,6 +21,7 @@ type Props = {
   paused?: boolean;
   /** Allow visitors to rotate the real 3D model using mouse, touch or keyboard. */
   interactive?: boolean;
+  coverMotion?: boolean;
 };
 
 export default function FxGlbIcon({
@@ -32,6 +33,7 @@ export default function FxGlbIcon({
   swayAmount = 0.45,
   paused = false,
   interactive = false,
+  coverMotion = false,
 }: Props) {
   const isCrown = requestedSrc === "/assets/logos.glb/fx-midnight.glb";
   const src = requestedSrc;
@@ -172,13 +174,31 @@ export default function FxGlbIcon({
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    const target = new THREE.Vector2();
+    const drift = new THREE.Vector2();
+    const reset = () => { target.set(0, 0); };
+    const follow = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse" || !visible || pausedRef.current || spinRef.current.pointerId !== null) {
+        reset();
+        return;
+      }
+      target.set(1 - 2 * event.clientX / window.innerWidth, 1 - 2 * event.clientY / window.innerHeight);
+    };
+    if (coverMotion && !reduceMotion) {
+      window.addEventListener("pointermove", follow, { passive: true });
+      document.addEventListener("pointerleave", reset);
+      window.addEventListener("blur", reset);
+    }
+
     new GLTFLoader().load(
       src,
       (gltf) => {
         if (disposed) return;
         const object = gltf.scene;
         if (isCrown) {
-          object.rotation.set(0.19, -0.77, 0.805, "ZXY");
+          // Align the diamond and level the base of the exported Midnight model.
+          if (coverMotion) object.rotation.set(0.40683, 0.21431, 0.18923, "ZXY");
+          else object.rotation.set(0.19, -0.77, 0.805, "ZXY");
           object.traverse(node => {
             if (!(node instanceof THREE.Mesh)) return;
             const materials = Array.isArray(node.material) ? node.material : [node.material];
@@ -196,7 +216,7 @@ export default function FxGlbIcon({
         object.position.sub(center);
         const pivot = new THREE.Group();
         pivot.add(object);
-        pivot.scale.setScalar((isCrown ? 2.48 : 2) / Math.max(size.x, size.y, size.z, 0.001));
+        pivot.scale.setScalar((coverMotion ? 2.08 : isCrown ? 2.48 : 2) / Math.max(size.x, size.y, size.z, 0.001));
         scene.add(pivot);
         model = pivot;
       },
@@ -223,8 +243,16 @@ export default function FxGlbIcon({
           }
           // Keep the GLB intact; rotate its pivot, not an overlaid image.
           const gentleSway = sway && !reduceMotion ? Math.sin(elapsed * 0.9) * Math.min(swayAmount, 0.14) : 0;
-          model.rotation.y = spin.yaw + gentleSway;
-          model.rotation.x = spin.pitch;
+          if (coverMotion) {
+            // Soft inverse parallax, independent of frame rate and manual rotation.
+            drift.lerp(target, 1 - Math.exp(-2.1 * dt));
+            model.rotation.y = spin.yaw + drift.x * 0.24;
+            model.rotation.x = spin.pitch + drift.y * 0.13;
+            model.position.set(drift.x * 0.065, -drift.y * 0.05, 0);
+          } else {
+            model.rotation.y = spin.yaw + gentleSway;
+            model.rotation.x = spin.pitch;
+          }
         } else if (sway && !reduceMotion) {
           model.rotation.y = Math.sin(elapsed * 0.9) * swayAmount;
         }
@@ -236,6 +264,9 @@ export default function FxGlbIcon({
 
     return () => {
       disposed = true;
+      window.removeEventListener("pointermove", follow);
+      document.removeEventListener("pointerleave", reset);
+      window.removeEventListener("blur", reset);
       window.cancelAnimationFrame(raf);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
@@ -248,7 +279,7 @@ export default function FxGlbIcon({
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [src, isCrown, sway, swayAmount, interactive]);
+  }, [src, isCrown, sway, swayAmount, interactive, coverMotion]);
 
   return (
     <div
