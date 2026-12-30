@@ -106,7 +106,7 @@ export default function ExploreRoom({ faq, children, navigation }: Props) {
     }}>
       <div className="fx-hall" data-wall={wall} inert={!!panel} onTouchStart={e => { start.current = e.touches[0].clientX; }} onTouchEnd={swipe}>
         <div className="fx-interior">
-          <img className="fx-architecture" src="/assets/fx-private-gallery.webp" alt="" fetchPriority="high" draggable={false} />
+          <img className="fx-architecture" src="/assets/fx-private-gallery.webp?inside=1" alt="" fetchPriority="high" draggable={false} />
           <a className="fx-door" href="/#/private-room" aria-label="Enter My Room">
             <span className="fx-lintel">USER FX — PRIVATE ROOM</span>
             <span className="fx-door-label">

@@ -17,3 +17,4 @@
 - Explore & Access pairs the crown with the heading, keeps the three choices above the active pane, and reflows on narrow screens. Verified motion, seven viewport sizes, the five FAQ entries, production build and Astryx checks.
 - Replaced the Explore & Access menu with an interactive Private Room foyer. The office links to the existing private gate, the gallery uses the four public Inside photos, and #explore opens the scene directly. Preserved the access form, FAQ, header controls and site links.
 - Checked the production build, Astryx diagnostics, viewport fit, touch gestures, keyboard controls and both menu entry points. No authentication changes.
+- Explore & Access now uses the four public Inside photographs in the foyer background, including the small office prints. Matched the interactive frames to the background and retained the original full-size photos for viewing.
