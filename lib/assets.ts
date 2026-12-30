@@ -46,3 +46,10 @@ export const FX_MODELS = {
   crown: "/assets/logos.glb/fx-midnight.glb",
   roomLogo: "/assets/logos.glb/logoFX.glb",
 } as const;
+
+export const PHOTO_IMAGES = [
+  "/assets/album/pic00.png",
+  "/assets/album/pic01.png",
+  "/assets/album/pic02.png",
+  "/assets/album/pic03.png",
+] as const;

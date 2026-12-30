@@ -1,5 +1,5 @@
 "use client";
-import FxGlbIcon from "./FxGlbIcon";
+import ExploreRoom from "./ExploreRoom";
 import VideoAccess from "./VideoAccess";
 import "./MenuUnified.css";
 
@@ -14,8 +14,7 @@ import {
   type MouseEvent,
 } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { FX } from "@/lib/assets";
-import { FAQS, NAV, BOT_URL } from "@/lib/content";
+import { NAV } from "@/lib/content";
 import { EASE } from "@/lib/motion";
 import { AdminModeSwitch, useAdminMode } from "@/components/PrivateRoom/PR-AdminMode";
 import { jumpToPosition, setSmoothScroll, travelToPosition } from "./Motion";
@@ -30,15 +29,16 @@ export function MenuProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [faq, setFaq] = useState(false);
   useEffect(() => {
-    const showQuestions = () => {
-      if (window.location.hash !== "#faq") return;
-      setFaq(true);
+    const openSection = () => {
+      const hash = window.location.hash;
+      if (hash !== "#faq" && hash !== "#explore") return;
+      setFaq(hash === "#faq");
       setOpen(true);
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
     };
-    showQuestions();
-    window.addEventListener("hashchange", showQuestions);
-    return () => window.removeEventListener("hashchange", showQuestions);
+    openSection();
+    window.addEventListener("hashchange", openSection);
+    return () => window.removeEventListener("hashchange", openSection);
   }, []);
   // FX_PROFILE_HEADER_V16: landing navigation from the standalone AccessHub.
   useEffect(() => {
@@ -55,7 +55,7 @@ export function MenuProvider({ children }: { children: ReactNode }) {
       if (id === "access") {
         if (!centerPrivateAccessCard()) return;
       } else {
-        const top = journeyTop(id === "home" ? "landing" : id);
+        const top = id === "home" ? 0 : journeyTop(id);
         if (top === null) return;
         jumpToPosition(top);
       }
@@ -74,7 +74,7 @@ export function MenuProvider({ children }: { children: ReactNode }) {
     document.body.dataset.locked = String(open);
     setSmoothScroll(!open);
     const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape" && !e.defaultPrevented) setOpen(false);
     };
     if (open) window.addEventListener("keydown", key);
     return () => {
@@ -196,84 +196,8 @@ const panel = {
   },
   exit: { opacity: 0, transition: { duration: 0.28, ease: EASE, when: "afterChildren" as const } },
 };
-const row = {
-  hidden: { opacity: 0, y: 26 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
-  exit: { opacity: 0, y: 12, transition: { duration: 0.2, ease: EASE } },
-};
-const topics = [
-  ["Get a code", "Code", "M14 10a5 5 0 1 0-3 4.6L18 22h4v-4h-3v-3h-3l-2.8-2.8M7 8h.1"],
-  ["Album access", "Albums", "M3 5h18v15H3z M3 16l5-5 4 4 3-3 6 6 M15 9h.1"],
-  ["Access period", "Time", "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2"],
-  ["Code privacy", "Privacy", "M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M9 12l2 2 4-5"],
-  ["Missing code", "Help", "M3 5h18v14H3z M3 6l9 7 9-7"],
-] as const;
-function ExploreAccess({ navigation, children }: { navigation: ReactNode; children?: ReactNode }) {
-  const { faq } = useMenu();
-  const [view, setView] = useState<"nav"|"code"|"faq">(faq ? "faq" : "nav");
-  useEffect(() => { if (faq) setView("faq"); }, [faq]);
-  const [active, setActive] = useState(0);
-  const item = FAQS[active];
-  const actions = [
-    [BOT_URL, "Get my code"],
-    ["/access", "View access options"],
-    ["/access", "Compare plans"],
-    ["/privacy", "Privacy policy"],
-    ["https://t.me/User18fx", "Contact support"],
-  ];
-  const [href, label] = actions[active];
-  return <div className="qx">
-    <div className="qx-desk">
-      <h2 className="qx-heading" id="explore-heading">Explore <span>&amp; Access</span></h2>
-      <div className="qx-crest">
-        <FxGlbIcon src="/assets/logos.glb/fx-midnight.glb" interactive swayAmount={0.14} />
-      </div>
-      <div className="qx-side" role="group" aria-labelledby="explore-heading">
-        <div className="qx-choices">
-          <button type="button" aria-pressed={view==="nav"} aria-controls="qx-content" onClick={()=>setView("nav")}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></svg>Navigation
-          </button>
-          {children && <button type="button" aria-pressed={view==="code"} aria-controls="qx-content" onClick={()=>setView("code")}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 1 1 10 0v3m-5 4v3"/></svg>Access code
-          </button>}
-          <button type="button" aria-expanded={view==="faq"} aria-controls="qx-list" onClick={()=>setView(view==="faq"?"nav":"faq")}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.8 2.4Q12 12.6 12 14m0 3h.01"/></svg>Questions
-            <svg className="qx-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-        </div>
-        <div id="qx-list" hidden={view!=="faq"} className="qx-topics" role="group" aria-label="Topics">
-        {topics.map(([name, short, path], i) => (
-          <button key={name} type="button" aria-label={name} aria-pressed={i===active}
-            aria-controls="qx-content" onClick={()=>setActive(i)}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path}/></svg>
-            <span>{name}</span><small>{short}</small>
-          </button>
-        ))}
-        </div>
-      </div>
-      <div id="qx-content">
-        {view==="nav" ? <section className="qx-card fx-menu-unified" aria-label="Navigation">{navigation}</section>
-          : view==="code" ? <div className="fx-menu-unified-access">{children}</div>
-          : <section className="qx-card" aria-label="Questions">
-        <div id="qx-answer" aria-live="polite" aria-atomic="true">
-          <div key={active}>
-            <div className="qx-count">0{active+1} <i/> {topics[active][0]}</div>
-            <h2>{item.q}</h2>
-            <p>{item.a}</p>
-          </div>
-        </div>
-        <div className="qx-actions">
-          <a href={href} {...(href.startsWith("https:") ? {target:"_blank",rel:"noopener noreferrer"} : {})}>{label} <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path transform="rotate(-45 12 12)" d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
-          <button type="button" onClick={()=>setActive((active+1)%FAQS.length)} aria-label="Next question">Next <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path transform="rotate(0 12 12)" d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
-        </div>
-          </section>}
-      </div>
-    </div>
-  </div>;
-}
-
 export function MenuOverlay({ children }: { children?: ReactNode }) {
-  const { open, close } = useMenu();
+  const { open, close, faq } = useMenu();
   const ref = useRef<HTMLDivElement>(null);
   const navigateToSection = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
     event.preventDefault();
@@ -284,6 +208,7 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
     }
     const target = document.getElementById(id);
     close();
+    if (id === "home") { jumpToPosition(0); return; }
     if (!target && journeyTop(id) === null) return;
     window.requestAnimationFrame(() => {
       if (id === "access" && centerPrivateAccessCard()) return;
@@ -298,7 +223,7 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
     const frame = requestAnimationFrame(() =>
-      ref.current?.querySelector<HTMLButtonElement>(".qx-choices button[aria-pressed=true], .qx-choices button[aria-expanded=true]")?.focus({ preventScroll: true }),
+      ref.current?.focus({ preventScroll: true }),
     );
     return () => {
       cancelAnimationFrame(frame);
@@ -308,31 +233,29 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
   return (
     <AnimatePresence>
       {open && (
-        <motion.div ref={ref} role="dialog" aria-modal="true" aria-label="Explore & Access" id="site-menu" data-lenis-prevent className="fx-menu-scroll fixed inset-0 z-[90] flex h-[100dvh] flex-col overflow-y-auto overscroll-y-contain bg-sky/98 px-6 backdrop-blur-2xl md:px-10" variants={panel} initial="hidden" animate="show" exit="exit" onKeyDown={(e) => { if (e.key !== "Tab") return; const nodes = Array.from( ref.current?.querySelectorAll<HTMLElement>("a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex='0']") ?? [], ).filter(node => node.getClientRects().length); const first = nodes[0], last = nodes.at(-1); if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); } }}>
-          <div className="mx-auto flex h-16 min-h-16 w-full max-w-[1440px] items-center justify-between gap-3">
+        <motion.div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Explore & Access" id="site-menu" data-lenis-prevent className="fx-menu-scroll fixed inset-0 z-[90] flex h-[100dvh] flex-col" variants={panel} initial="hidden" animate="show" exit="exit" onKeyDown={(e) => { if (e.key !== "Tab") return; const nodes = Array.from( ref.current?.querySelectorAll<HTMLElement>("a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex='0']") ?? [], ).filter(node => node.getClientRects().length && getComputedStyle(node).visibility !== "hidden" && !node.closest("[inert]")); const first = nodes[0], last = nodes.at(-1); if (e.shiftKey && (document.activeElement === first || document.activeElement === ref.current)) { e.preventDefault(); last?.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); } }}>
+          <div className="fx-room-toolbar">
             <Brand />
+            <span className="fx-room-name">Explore &amp; Access</span>
             <div className="fx-header-right-controls flex shrink-0 items-center">
               <FxChat />
               <VideoAccess />
               <MenuButton />
             </div>
           </div>
-        <ExploreAccess navigation={
-<nav className="mx-auto flex w-full max-w-[1200px] flex-none flex-col justify-center pt-[28px] pb-[18px]" aria-label="Site menu navigation">
-            {NAV.map((item, i) => (
-        <motion.a key={item.id}
-                variants={row}
-                href={`#${item.id}`}
-                onClick={(event) => navigateToSection(event, item.id)}
-                className="fx-question-nav-link">
-                <span aria-hidden="true">0{i + 1}</span>
-                {item.label}
-              </motion.a>
-            ))}
-        </nav>
-        }>{children}</ExploreAccess>
+          <ExploreRoom faq={faq} navigation={
+            <nav aria-label="Site menu navigation">
+              {NAV.map(item => (
+                <a key={item.id} href={`#${item.id}`} onClick={(event) => navigateToSection(event, item.id)}>
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+          }>
+            {children}
+          </ExploreRoom>
         </motion.div>
-        )}
-        </AnimatePresence>
+      )}
+    </AnimatePresence>
   );
 }

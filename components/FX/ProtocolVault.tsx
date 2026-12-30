@@ -10,6 +10,7 @@ import {
   type MotionValue,
 } from "framer-motion";
 
+import { PHOTO_IMAGES } from "@/lib/assets";
 import RoseGLBParticles from "./RoseGLBParticles";
 import { useJourneyScene } from "./JourneyContext";
 import { useMotionValue } from "framer-motion";
@@ -35,12 +36,7 @@ type Props = {
   roomTags?: readonly string[];
 };
 
-export const PHOTO_IMAGES = [
-  "/assets/album/pic00.png",
-  "/assets/album/pic01.png",
-  "/assets/album/pic02.png",
-  "/assets/album/pic03.png",
-] as const;
+export { PHOTO_IMAGES } from "@/lib/assets";
 
 const ROOM_VIDEOS = [
   "/assets/my-room/room1.mp4",
