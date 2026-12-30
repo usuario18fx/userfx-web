@@ -1994,7 +1994,60 @@ function getSpclRequestKeyboard() {
     [Markup.button.url("✉ SOLICITAR ACCESO · DM", SPCL_DM_URL)],
   ]);
   }
-async function openSpclConfirmation(ctx) {
+// SPECIAL click notifications are separate from code issuance and verification.
+async function notifySpecialSelection(ctx) {
+  const id = String(ctx.from?.id || "");
+  if (ctx.chat?.type !== "private" || !/^\d{1,16}$/.test(id) || ctx.from?.is_bot) return;
+  const username = normalizeTelegramFxUsername(ctx.from.username);
+  const name = [ctx.from.first_name, ctx.from.last_name].filter(Boolean).join(" ")
+    .replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, " ").trim() || "Sin nombre";
+  const target = String(ADMIN_USER_ID || ADMIN_CHAT_ID || "").trim();
+  const sender = ADMIN_BOT_TOKEN ? adminBot : bot;
+  const update = ctx.update?.update_id;
+  const key = CODE_ENGINE_NAMESPACE + ":spcl-click:" + id + ":" + update;
+  let client;
+  try {
+    if (!/^[1-9]\d*$/.test(target)) throw Error("Missing private admin recipient");
+    if (Number.isInteger(update)) {
+      client = await ensureRedis().catch(() => null);
+      if (client && await client.set(key, "sent", "EX", 86400, "NX").catch(() => "skip-cache") === null) return;
+    }
+    const buttons = [];
+    if (username) buttons.push(Markup.button.callback("🜲 Revisar", "spcl_review:" + id + ":" + username.normalized));
+    buttons.push(Markup.button.callback("✕ Descartar", "spcl_dismiss:" + id));
+    await sender.telegram.sendMessage(target, [
+      "🜲 <b>SPECIAL · Solicitud de acceso</b>",
+      "",
+      '<a href="tg://user?id=' + id + '">' + escapeHtml(name) + "</a>",
+      username ? escapeHtml(username.display) : "Sin @username",
+      "ID <code>" + id + "</code>",
+    ].join("\n"), {parse_mode:"HTML", reply_markup:Markup.inlineKeyboard([buttons]).reply_markup});
+  } catch (error) {
+    if (client) await client.del(key).catch(() => {});
+    logger.warn("SPECIAL admin notification failed", {code:error?.response?.error_code || "unavailable"});
+  }
+}
+
+async function reviewSpecialSelection(ctx) {
+  if (!isAdmin(ctx)) return ctx.answerCbQuery("Unauthorized", {show_alert:true});
+  if (ctx.match[1] === "dismiss") {
+    await ctx.answerCbQuery("Descartada");
+    return ctx.editMessageReplyMarkup({inline_keyboard:[]});
+  }
+  const [, , id, username] = ctx.match;
+  if (ctx.chat?.type !== "private") {
+    return ctx.answerCbQuery("Usa /access @" + username + " en privado con el bot administrador.", {show_alert:true});
+  }
+  const person = await bot.telegram.getChat(id).catch(() => null);
+  if (!username || String(person?.id) !== id || normalizeTelegramFxUsername(person?.username)?.normalized !== username) {
+    return ctx.answerCbQuery("No se pudo confirmar el usuario actual. Solicita que vuelva a pulsar SPECIAL.", {show_alert:true});
+  }
+  await ctx.answerCbQuery();
+  return showManualAccess(ctx, username);
+}
+
+async function openSpclConfirmation(ctx, notify = false) {
+  if (notify) await notifySpecialSelection(ctx);
   await trackButtonClick(ctx, "ꜱᴘᴇᴄɪᴀʟ");
   if (ctx.chat?.type !== "private") {
     await ctx.reply("🔒 Open this bot in a private chat to verify SPECIAL.",
@@ -2094,7 +2147,7 @@ async function handleUserStart(ctx) {
       return;
     }
     if (startPayload === "spcl") {
-      await openSpclConfirmation(ctx);
+      await openSpclConfirmation(ctx, true);
       return;
     }
     if (startPayload === "webchat") {
@@ -2458,7 +2511,7 @@ bot.on("text", async (ctx, next) => {
     }
     //// SPCL · Telegram username confirmation and permission check //
     if (text === BTN_SPCL) {
-      return await openSpclConfirmation(ctx);
+      return await openSpclConfirmation(ctx, true);
     }
     //// VIP //
     if (text === BTN_VIP) {
@@ -3395,6 +3448,7 @@ async function controlSpclNotice(ctx) {
 }
 for (const targetBot of [bot, adminBot]) {
   targetBot.action(/^manual_notice:(choose|back|status|cancel|when|plan1|plan3|plan7|askresend|resend):((?:SPCL|BSIC|PRX0|VIPX)-[A-HJ-NP-Z2-9]{4})$/, controlSpclNotice);
+  targetBot.action(/^spcl_(review|dismiss):(\d{1,16})(?::([a-z0-9_]{3,32}))?$/, reviewSpecialSelection);
   targetBot.command("access", showManualAccess);
   targetBot.action(/^manual_access:(special|basic|pro|vip)(?::([A-Za-z0-9_]{3,32}))?$/, handleManualAccess);
   targetBot.action(/^manual_manage:(view|edit|code|text|messages|delete|confirm_delete|exit|toggle_(?:oncam|rec|stage|chat|multimedia)):((?:SPCL|BSIC|PRX0|VIPX)-[A-HJ-NP-Z2-9]{4})$/, handleManualManage);
