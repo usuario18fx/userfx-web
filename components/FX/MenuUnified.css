@@ -3,12 +3,9 @@
 #site-menu.fx-menu-scroll {
   --question-accent:#56cdd3;
   --question-line:rgba(204,228,232,.15);
-  --question-columns:clamp(24px,2.2vw,38px) minmax(0,1fr) 24px;
-  --question-gap:clamp(8px,1vw,16px);
-  --question-font:clamp(14px,1.42vw,22px);
   isolation:isolate;
   color:#f4f5f4;
-  background:linear-gradient(115deg,#080a0e 12%,#0a0d12 72%,#071318)!important;
+  background:radial-gradient(ellipse at 24% 44%,#062f571f,transparent 48%),linear-gradient(110deg,#02050ce0,#021019e3),url("/wallLadrillos.png") center/cover fixed,#02070c!important;
   padding-inline:clamp(16px,4.5vw,86px);
   scrollbar-color:#34757c #080a0e;
 }
@@ -16,7 +13,9 @@
   position:sticky;
   top:0;
   z-index:12;
-  background:#01050ce8;
+  height:clamp(48px,9dvh,74px);
+  min-height:clamp(48px,9dvh,74px);
+  background:linear-gradient(#03070df0,#03070d91);
   border-bottom:1px solid var(--question-line);
 }
 
@@ -24,8 +23,8 @@
   position:relative;
   width:min(100%,680px);
   min-width:0;
-  margin:clamp(18px,4vh,42px) auto 0;
-  padding-bottom:max(32px,env(safe-area-inset-bottom));
+  margin:0 auto;
+
 }
 /* The existing code modal retains its original fixed size. */
 #site-menu .fx-menu-unified-access .pvr-direct-gate--embedded {
@@ -63,29 +62,6 @@
   object-fit:contain!important;
   transform:none!important;
 }
-#site-menu .fx-menu-unified > nav { max-width:none; padding:0; }
-#site-menu .fx-menu-unified > nav > a {
-  display:grid;
-  grid-template-columns:var(--question-columns);
-  align-items:center;
-  gap:var(--question-gap);
-  width:100%; min-height:48px;
-  padding:clamp(10px,1.5vh,19px) 0;
-  color:inherit; background:none; border:0;
-  cursor:pointer; text-align:left; text-transform:uppercase;
-  font:600 var(--question-font)/1.35 "Fredoka","Fredoka",system-ui,sans-serif;
-  scroll-margin-top:76px;
-}
-#site-menu .fx-menu-unified > nav > a { border-top:1px solid var(--question-line); }
-#site-menu .fx-menu-unified > nav > a:last-child { border-bottom:1px solid var(--question-line); }
-#site-menu .fx-menu-unified > nav > a::after {
-  content:"↗"; color:var(--question-accent); font:400 20px/1 system-ui; text-align:center;
-}
-#site-menu .fx-menu-unified > nav > a span {
-  color:var(--question-accent); font:500 14px/1.25 "Fredoka","Fredoka",system-ui,sans-serif;
-  font-variant-numeric:tabular-nums;
-}
-#site-menu .fx-menu-unified > nav > a:is(:hover,:focus-visible) { color:#84ecf1; }
 #site-menu .fx-menu-unified-access .pvr-direct-card.is-paid-chooser:not(.pvr-inline-code) {
   background:#09151ade!important;
   border:1px solid #56cdd359!important;
@@ -93,113 +69,6 @@
 }
 #site-menu .fx-menu-unified-access .pvr-direct-card.is-paid-chooser:not(.pvr-inline-code)::after { display:none!important; }
 .fx-menu-button svg.fx-q-symbol { display:block; width:24px; height:24px; color:#c7fcff; filter:drop-shadow(0 0 4px #64dbff88); }
-#site-menu.fx-menu-scroll {background:linear-gradient(100deg,#02050cd9,#031116ca),url("/wallLadrillos.png") center/cover fixed,#02070c!important}
-#site-menu .qx {width:min(100%,1000px);margin:0 auto;padding:12px 0 max(40px,env(safe-area-inset-bottom));font:500 16px/1.45 "Fredoka",system-ui,sans-serif;color:#e8fbff;text-transform:none;letter-spacing:normal}
-.qx-topics,.qx-actions,.qx-count,.qx-topics button,.qx-actions>*{display:flex;align-items:center}
-
-.qx-topics button,.qx-actions button{cursor:pointer;background:transparent;border:0;color:#a4b1c5;font:inherit}
-
-
-.qx-desk{display:grid;grid-template-columns:28% minmax(0,1fr);gap:clamp(18px,4vw,56px);align-items:start}
-.qx-topics{flex-direction:column;gap:6px}
-.qx-topics button{position:relative;width:100%;padding:10px 12px;gap:16px;border-radius:14px;text-align:left}
-.qx-topics button svg{flex:none}
-.qx-topics small{display:none}
-.qx-topics button[aria-pressed=true]{color:#60e5e9;background:linear-gradient(105deg,#07343df2,#04171fba);box-shadow:inset 0 0 0 1px #254950}
-.qx-topics button[aria-pressed=true]:after{content:"";width:6px;height:6px;border-radius:50%;background:#85f5ff;box-shadow:0 0 10px #57efff;margin-left:auto}
-.qx :is(button,a):focus-visible{outline:2px solid #84edff;outline-offset:3px}
-.qx :is(button,a):hover{color:white;filter:brightness(1.17)}
-.qx-card{isolation:isolate;overflow:hidden;position:relative;border:1px solid #215058;border-radius:15px;background:linear-gradient(120deg,#0007118c,#02141bd9),url("/wallLadrillos.png") center/cover;box-shadow:0 24px 64px #0004,inset 0 1px #fff1;padding:clamp(26px,3.6vw,54px);display:flex;flex-direction:column;min-height:376px}
-
-
-.qx-count{gap:14px;color:#39d6df;text-transform:uppercase;letter-spacing:.16em;font:600 12px/1.5 "Orbitron",sans-serif}
-.qx-count i{width:30px;height:1px;background:#68d9f480}
-#qx-answer h2{margin:26px 0 16px;max-width:100%;font:600 clamp(30px,3.2vw,46px)/1.09 "Fredoka",system-ui,sans-serif;letter-spacing:-.045em;color:#f6f9ff;text-transform:none;text-wrap:balance}
-#qx-answer p{font:400 clamp(16px,1.25vw,18px)/1.6 "Fredoka",system-ui,sans-serif;color:#bdcde1;margin:0 0 32px;max-width:52ch}
-.qx-actions{margin-top:auto;justify-content:space-between;gap:8px;border-top:1px solid #9cc7ff26;padding-top:22px}
-.qx-actions>*{gap:10px;min-height:44px;font-size:14px!important}
-.qx-actions a{border-radius:12px;color:#061827;background:#8be6fc;padding:0 17px;font-weight:650;text-decoration:none}
-.qx-actions a:hover{color:#061827}
-.qx-actions span{font-size:20px;line-height:1}
-@media(prefers-reduced-motion:no-preference){#qx-answer>div{animation:qx-in .24s ease-out}}
-@keyframes qx-in{from{opacity:0;transform:translateY(6px)}}
-@media(max-width:800px){
-#site-menu .qx{max-width:600px;padding-top:24px}
-.qx-desk{display:flex;flex-direction:column;gap:18px}
-.qx-topics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;gap:3px}
-.qx-topics button{flex-direction:column;padding:12px 0;gap:6px;justify-content:center}
-.qx-topics button span,.qx-topics button[aria-pressed=true]:after{display:none}
-.qx-topics small{display:block;font-size:12px}
-
-
-.qx-card{width:100%;padding:24px 20px;border-radius:14px}
-.qx-count{font-size:10px;gap:8px}
-.qx-count i{width:15px}
-
-#qx-answer h2{max-width:100%;margin-top:20px;font-size:29px}
-#qx-answer p{font-size:15px}
-.qx-actions a{padding:0 12px}
-.qx-actions>*{font-size:13px!important;gap:6px}
-}
-@media(max-width:360px){.qx-actions a{padding:0 8px}.qx-card{padding:20px 15px}}
-
-@media(min-width:801px) and (max-width:1060px){.qx-topics button{gap:9px;padding-inline:10px;font-size:14px}}
-
-.qx-desk{grid-template-rows:clamp(124px,19vh,176px) auto;row-gap:12px}
-.qx-heading{margin:0;align-self:center;color:#e8fbff;font:600 clamp(30px,3.5vw,46px)/1.06 "Fredoka",system-ui,sans-serif;letter-spacing:-.05em}
-.qx-heading span{display:block;color:#39d6df}
-.qx-crest{align-self:center;justify-self:center;width:clamp(160px,23vh,210px);filter:drop-shadow(0 8px 18px #3769ff40);z-index:1}
-.qx-crest>div{width:100%}
-.qx-side,#qx-content{width:100%;min-width:0}
-.qx-choices{display:grid;gap:5px}
-.qx-choices button{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid transparent;border-radius:14px;color:#bdcde1;background:transparent;font:inherit;cursor:pointer}
-.qx-choices svg{height:21px;width:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.qx-choices .qx-chevron{margin-left:auto;width:17px}
-.qx-choices button[aria-expanded=true] .qx-chevron{transform:rotate(180deg)}
-.qx-choices button:is([aria-pressed=true],[aria-expanded=true]){color:#60e5e9;background:linear-gradient(105deg,#07343df2,#04171fba);border-color:#254950}
-.qx-topics[hidden]{display:none}
-.qx-topics{margin:8px 0 0 24px;padding-left:8px;border-left:1px solid #254950;font-size:14px;gap:2px}
-.qx-topics button{min-height:44px;gap:10px}
-.qx-topics svg{width:17px;height:17px}
-#site-menu .fx-menu-unified nav{margin:auto 0}
-#site-menu .fx-menu-unified>nav>a{min-height:66px}
-#site-menu .fx-menu-unified>nav>a:first-child{border-top:none}
-#site-menu .fx-menu-unified>nav>a:last-child{border-bottom:none}
-#site-menu .qx .fx-menu-unified-access{margin-top:0}
-@media(max-width:800px){
-#site-menu .qx{padding-top:10px}
-.qx-desk{display:grid;grid-template-columns:1fr 108px;grid-template-rows:86px auto auto;gap:14px;align-items:center}
-.qx-heading{font-size:clamp(25px,6vw,32px)}
-.qx-crest{width:112px}
-.qx-side,#qx-content{grid-column:1/-1}
-.qx-choices{grid-template-columns:repeat(3,1fr);gap:3px}
-.qx-choices button{padding:11px 0;flex-direction:column;font-size:13px;gap:5px}
-.qx-choices .qx-chevron{display:none}
-.qx-topics{margin:9px 0 0;padding:8px 0 0;border:0;border-top:1px solid #254950}
-.qx-topics button{padding:9px 0;gap:5px}
-.qx-topics small{font-size:11px}
-.qx-card{min-height:304px}
-#site-menu .fx-menu-unified>nav>a{min-height:56px}
-}
-
-#site-menu .fx-brand span{font:700 13px "Fredoka",system-ui,sans-serif;letter-spacing:.12em}
-#site-menu .qx-heading,#qx-answer h2{font-weight:700;letter-spacing:-.04em;text-transform:uppercase}
-#site-menu .qx-heading{line-height:1}
-#qx-answer h2{color:#e8fbff;font-size:clamp(26px,2.5vw,36px)}
-#qx-answer p{color:#bed2d9}
-#site-menu .qx-count,#site-menu .fx-menu-unified>nav>a,#site-menu .fx-menu-unified>nav>a span,.qx-actions>a{font-family:"Orbitron",sans-serif;letter-spacing:.09em}
-#site-menu .fx-menu-unified>nav>a{font-size:clamp(14px,1.3vw,19px);font-weight:700}
-.qx-actions>a{font-size:12px!important;letter-spacing:.04em;text-transform:uppercase;border-radius:7px;background:#03141bd9;color:#a6f6ff;border:1px solid #39737e}
-.qx-actions a:hover{color:white;background:#0c3c49}
-.qx-choices button{font-weight:600;color:#c5d9e1}
-.qx-choices button svg{color:#68bbee}
-.qx-topics button{color:#b6cdd5}
-.qx-topics button[aria-pressed=true]:after{background:#39d6df;box-shadow:0 0 8px #39d6df}
-#site-menu .qx-crest{filter:brightness(1.3) drop-shadow(0 5px 14px #306cd550)}
-@media(max-width:450px){.qx-actions>a{font-size:10px!important;letter-spacing:0}.qx-count{font-size:10px;letter-spacing:.07em}}
-
-#site-menu .fx-menu-unified>nav>a::after{content:"";width:12px;height:12px;justify-self:center;background:linear-gradient(currentColor,currentColor) right top/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) right top/1.5px 100% no-repeat,linear-gradient(135deg,transparent 45%,currentColor 47% 53%,transparent 55%)}
-
 /* Keep all four destinations visible as the header narrows. */
 header.fixed .fx-primary-links {
   display:flex;
@@ -226,44 +95,176 @@ header.fixed .fx-primary-links {
   header.fixed:has(.fx-primary-links) .fx-header-right-controls {grid-row:1;grid-column:2}
 }
 
-/* Size the cards to the available height. Keep overflow available at high zoom. */
-#site-menu.fx-menu-scroll > :first-child {height:clamp(48px,9dvh,64px);min-height:clamp(48px,9dvh,64px)}
-#site-menu .qx {padding-block:clamp(4px,1.2dvh,12px) max(10px,env(safe-area-inset-bottom))}
-#site-menu .qx-desk {grid-template-rows:clamp(74px,18dvh,160px) auto;row-gap:clamp(6px,1.4dvh,14px)}
-#site-menu .qx-crest {width:clamp(76px,18dvh,165px)}
-#site-menu .qx-heading {font-size:clamp(24px,min(3.5vw,6.3dvh),46px)}
-#site-menu .qx-card {min-height:0;padding:clamp(10px,3.2dvh,32px) clamp(16px,3vw,44px)}
-#site-menu .fx-menu-unified>nav>a {min-height:clamp(40px,9.8dvh,72px);padding-block:.4rem}
-#site-menu .qx-choices button {padding:clamp(7px,1.9dvh,16px) clamp(8px,1.5vw,16px)}
-#site-menu .qx-topics button {padding-block:clamp(4px,1dvh,10px);min-height:clamp(29px,5.5dvh,44px)}
-#qx-answer h2 {margin:clamp(8px,2.2dvh,24px) 0 clamp(7px,1.5dvh,14px);font-size:clamp(22px,min(3vw,5.3dvh),36px)}
-#qx-answer p {margin-bottom:clamp(10px,2.5dvh,24px);line-height:1.45}
-#site-menu .qx-actions {padding-top:clamp(6px,1.8dvh,18px)}
-@media(min-width:801px) and (max-height:600px) {
-  #site-menu .qx-choices button {font-size:14px;padding-block:7px}
-  #site-menu .qx-choices {gap:2px}
-  #site-menu .qx-topics {margin:4px 0 0 12px;gap:0}
-  #site-menu .qx-topics button {font-size:13px;min-height:28px;padding-block:4px}
+/* One stage for the emblem and the active section. Keep overflow available at high zoom. */
+#site-menu .fx-brand span {font:700 13px "Fredoka",system-ui,sans-serif;letter-spacing:.12em}
+#site-menu .qx {
+  width:min(100%,1160px);
+  margin-block:auto;
+  margin-inline:auto;
+  padding-block:clamp(12px,3dvh,36px) max(16px,env(safe-area-inset-bottom),5dvh);
+  font:500 16px/1.45 "Fredoka",system-ui,sans-serif;
+  color:#e8fbff;
+  text-transform:none;
+  letter-spacing:normal;
+}
+.qx-desk {
+  display:grid;
+  grid-template-columns:37% minmax(0,1fr);
+  grid-template-rows:auto auto;
+  grid-template-areas:"crest tabs" "crest content";
+  column-gap:clamp(38px,7vw,104px);
+  position:relative;
+  align-items:center;
+}
+.qx-desk::before {
+  content:"";
+  position:absolute;
+  left:calc(37% + clamp(19px,3.5vw,52px));
+  inset-block:-4%;
+  width:1px;
+  background:linear-gradient(transparent,#86d8ff46 40%,#8cebf64f 60%,transparent);
+}
+.qx-crest,.qx-heading {grid-area:crest;justify-self:center;position:relative}
+.qx-crest {
+  width:min(22vw,40dvh,332px);
+  margin-bottom:clamp(90px,17dvh,170px);
+  isolation:isolate;
+}
+.qx-crest>div {width:100%;position:relative;filter:brightness(1.45) saturate(1.2) drop-shadow(0 8px 15px #3967ed47)}
+.qx-crest::before,.qx-crest::after {content:"";position:absolute;pointer-events:none;z-index:-1}
+.qx-crest::before {
+  inset:-16% -26% -4%;
+  background:radial-gradient(ellipse,#2c60e75c,transparent 60%);
+}
+.qx-crest::after {
+  inset:81% -9% 3%;
+  border-radius:50%;
+  border-bottom:1px solid #66e6ff94;
+  background:radial-gradient(ellipse,#a6ffff 0%,#39dbff99 1%,#007cf43b 27%,transparent 57%),
+    radial-gradient(ellipse closest-side,transparent 69%,#53baff94 72%,transparent 76%,transparent 92%,#287bdf6b 95%,transparent 100%);
+  box-shadow:0 10px 24px -13px #178dff8c;
+}
+.qx-heading {
+  margin:calc(min(22vw,40dvh,332px) + 1.2rem) 0 0;
+  text-align:center;
+  font:700 clamp(35px,min(4.6vw,7.8dvh),72px)/.97 "Fredoka",system-ui,sans-serif;
+  color:#f1fbff;
+  text-transform:uppercase;
+  letter-spacing:-.035em;
+}
+.qx-heading span {display:block;color:#49e1ed}
+.qx-side {grid-area:tabs;align-self:end}
+#qx-content {grid-area:content;align-self:start;min-width:0;padding-top:clamp(6px,2dvh,22px)}
+#qx-content:has(> .fx-menu-unified-access) {display:grid;align-items:center}
+.qx :is(button,a):focus-visible {outline:2px solid #84edff;outline-offset:2px}
+.qx :is(button,a) {cursor:pointer;transition:color .18s,background-color .18s}
+.qx-choices,.qx-topics {display:flex;justify-content:space-between;align-items:stretch}
+.qx-choices {border-bottom:1px solid #9ad7ee30}
+.qx-choices button,.qx-topics button,.qx-actions button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  color:#b3c4d6;
+  background:transparent;
+  border:0;
+  font:inherit;
+  gap:clamp(6px,.7vw,12px);
+}
+.qx-choices button {
+  padding:clamp(10px,2.4dvh,24px) clamp(3px,.7vw,14px);
+  border-radius:8px 8px 0 0;
+  font-size:clamp(14px,1.4vw,19px);
+  font-weight:550;
+  white-space:nowrap;
+}
+.qx-choices button:focus-visible {outline:1px solid #6cdaeb91;outline-offset:-1px;background:#0f517634}
+.qx-choices svg,.qx-topics svg {height:1.18em;width:1.18em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.qx-choices .qx-chevron,.qx-topics[hidden],.qx-topics span {display:none}
+.qx-choices button:is([aria-pressed=true],[aria-expanded=true]),.qx-topics button[aria-pressed=true] {color:#64f2f6}
+.qx-choices button:is([aria-pressed=true],[aria-expanded=true])::after {
+  content:"";position:absolute;inset:auto 0 -1px;height:2px;background:currentColor;box-shadow:0 0 13px #36d3ffb3;
+}
+.qx button:hover {color:white}
+#site-menu .fx-menu-unified>nav {padding:0;max-width:none}
+#site-menu .fx-menu-unified>nav>a {
+  display:grid;
+  grid-template-columns:2.2em minmax(0,1fr) 1.5em;
+  gap:clamp(8px,1.1vw,18px);
+  align-items:center;
+  padding:0 clamp(6px,1vw,18px);
+  min-height:clamp(51px,12dvh,105px);
+  border-bottom:1px solid var(--question-line);
+  font:600 clamp(17px,min(2vw,4.3dvh),29px)/1.2 "Orbitron",system-ui,sans-serif;
+  letter-spacing:.08em;
+  color:#e4effa;
+  text-transform:uppercase;
+}
+#site-menu .fx-menu-unified>nav>a span {font:500 .62em/1 "Orbitron",system-ui,sans-serif;color:#55dce8;letter-spacing:.12em}
+#site-menu .fx-menu-unified>nav>a::after {
+  content:"";width:.69em;height:.69em;justify-self:end;color:#74dae5;
+  background:linear-gradient(currentColor,currentColor) right top/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) right top/1.5px 100% no-repeat,linear-gradient(135deg,transparent 45%,currentColor 47% 53%,transparent 55%);
+}
+#site-menu .fx-menu-unified>nav>a:is(:hover,:focus-visible) {
+  color:#79f1f5;
+  background:linear-gradient(90deg,transparent,#0e7c942e 22%,#196c921c 78%,transparent);
+  border-color:#4ce0ea91;
+}
+@media(prefers-reduced-motion:no-preference){
+  #site-menu .fx-menu-unified>nav>a::after {transition:transform .24s ease-out}
+  #site-menu .fx-menu-unified>nav>a:is(:hover,:focus-visible)::after {transform:translate(3px,-3px)}
+  #qx-answer>div {animation:qx-in .24s ease-out}
+}
+@keyframes qx-in {from{opacity:0;transform:translateY(5px)}}
+.qx-topics {padding-top:clamp(6px,1.5dvh,14px);gap:3px}
+.qx-topics button {flex:1;flex-direction:column;gap:3px;padding:6px 0;border-radius:8px}
+.qx-topics small {font-size:13px}
+.qx-topics button[aria-pressed=true] {background:#16425b63}
+.qx-count,.qx-actions,.qx-actions a {display:flex;align-items:center}
+.qx-count {gap:12px;color:#52dce5;text-transform:uppercase;letter-spacing:.12em;font:600 11px/1.4 "Orbitron",sans-serif}
+.qx-count i {width:24px;height:1px;background:#68d9f480}
+#qx-answer {padding:clamp(8px,2dvh,24px) 0}
+#qx-answer h2 {margin:clamp(8px,1.7dvh,22px) 0 8px;font:650 clamp(23px,min(3vw,5.1dvh),37px)/1.08 "Fredoka",system-ui,sans-serif;letter-spacing:-.022em;text-wrap:balance}
+#qx-answer p {font:400 clamp(15px,1.4vw,19px)/1.45 "Fredoka",system-ui,sans-serif;color:#bfd1df;margin:0;max-width:52ch}
+.qx-actions {justify-content:space-between;gap:8px;border-top:1px solid var(--question-line);padding-top:clamp(8px,2dvh,18px)}
+.qx-actions>* {gap:8px;min-height:42px}
+.qx-actions a {font:600 12px/1.2 "Orbitron",sans-serif;letter-spacing:.04em;text-transform:uppercase;border-radius:8px;background:#03141bd9;color:#a6f6ff;border:1px solid #39737e;padding:0 15px}
+.qx-actions a:hover {color:white;background:#0c3c49}
+@media(min-width:801px), (min-width:640px) and (max-height:480px){
+  #qx-content {min-height:calc(4 * clamp(51px,12dvh,105px) + clamp(6px,2dvh,22px))}
+}
+@media(max-width:800px) and (min-height:481px), (max-width:639px){
+  #site-menu .qx {max-width:560px;padding-block:12px max(12px,env(safe-area-inset-bottom))}
+  .qx-desk {grid-template-areas:"heading emblem" "tabs tabs" "content content";grid-template-columns:1fr 42%;grid-template-rows:auto auto auto;gap:0}
+  .qx-desk::before {display:none}
+  .qx-heading {grid-area:heading;justify-self:start;text-align:left;margin:0;font-size:clamp(28px,min(9vw,6.3dvh),47px)}
+  .qx-crest {grid-area:emblem;width:min(32vw,19dvh);margin:0}
+  .qx-crest::before {inset:-8% -10% -4%}
+  .qx-choices button {flex-direction:column;gap:4px;padding:clamp(7px,1.5dvh,13px) 0;font-size:clamp(13px,3.6vw,16px);flex:1}
+  .qx-choices svg {height:19px;width:19px}
+  #site-menu .fx-menu-unified>nav>a {min-height:clamp(49px,10dvh,84px);font-size:clamp(16px,4.9vw,22px)}
+  #qx-content {min-height:clamp(212px,41dvh,344px);padding-top:6px}
+  .qx-topics small {font-size:11px}
+  .qx-count,.qx-actions a {font-size:10px}
+  .qx-actions a {padding:0 9px}
   #qx-answer p {font-size:15px}
-  #site-menu .qx-actions>* {min-height:35px}
 }
-@media(max-width:800px){
-  #site-menu .qx-desk {grid-template-rows:clamp(64px,12dvh,100px) auto auto}
-  #site-menu .qx-crest {width:min(108px,14dvh)}
-  #site-menu .qx-heading {font-size:clamp(22px,6vw,32px)}
-  #site-menu .qx-choices button {padding:8px 0}
-  #site-menu .qx-topics {margin:5px 0 0;padding:4px 0 0}
-  #site-menu .qx-topics button {padding:5px 0}
-  #site-menu .qx-card {padding:clamp(10px,2.5dvh,22px) 16px}
-  #site-menu .fx-menu-unified>nav>a {min-height:clamp(39px,7dvh,56px)}
+@media(max-height:540px), (max-width:639px) and (max-height:600px){
+  #site-menu .qx {padding-block:6px}
+  .qx-choices button {padding:7px 0;font-size:13px}
+  .qx-topics {padding-top:3px}
+  .qx-topics button {padding:4px 0;gap:4px;flex-direction:row}
+  .qx-topics svg {width:13px;height:13px}
+  .qx-topics small {font-size:11px}
+  .qx-actions {padding-top:6px}
+  .qx-actions>* {min-height:34px}
+  .qx-actions a,.qx-count {font-size:10px}
+  #qx-answer h2 {font-size:21px;margin:6px 0}
+  #qx-answer p {font-size:14px}
 }
-@media(max-height:480px) and (max-width:800px){
-  #site-menu .qx-desk {grid-template-columns:1fr 68px;grid-template-rows:46px auto auto;row-gap:4px}
-  #site-menu .qx-heading span {display:inline}
-  #site-menu .qx-choices button {flex-direction:row;justify-content:center;padding:5px 0}
-  #site-menu .qx-choices svg {height:16px;width:16px}
-  #site-menu .qx-topics button {flex-direction:row}
-  #site-menu .qx-actions>* {min-height:32px}
-  #qx-answer h2 {font-size:19px}
-  #qx-answer p {font-size:14px;margin-bottom:5px}
+@media(min-width:640px) and (max-width:800px) and (max-height:480px){
+  .qx-desk {grid-template-columns:32% minmax(0,1fr);column-gap:28px}
+  .qx-desk::before {left:calc(32% + 14px)}
+  .qx-heading {font-size:29px}
+  .qx-choices button {font-size:12px;gap:4px}
 }

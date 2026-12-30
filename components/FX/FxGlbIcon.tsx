@@ -21,7 +21,8 @@ type Props = {
   paused?: boolean;
   /** Allow visitors to rotate the real 3D model using mouse, touch or keyboard. */
   interactive?: boolean;
-  coverMotion?: boolean;
+  /** Normalized scroll through the welcome scene only. */
+  coverProgress?: number;
 };
 
 export default function FxGlbIcon({
@@ -33,8 +34,11 @@ export default function FxGlbIcon({
   swayAmount = 0.45,
   paused = false,
   interactive = false,
-  coverMotion = false,
+  coverProgress,
 }: Props) {
+  const coverMotion = coverProgress !== undefined;
+  const progressRef = useRef(0);
+  progressRef.current = coverProgress ?? 0;
   const isCrown = requestedSrc === "/assets/logos.glb/fx-midnight.glb";
   const src = requestedSrc;
   const mountRef = useRef<HTMLDivElement>(null);
@@ -176,16 +180,41 @@ export default function FxGlbIcon({
 
     const target = new THREE.Vector2();
     const drift = new THREE.Vector2();
-    const reset = () => { target.set(0, 0); };
+    const ray = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    const ndc = new THREE.Vector2();
+    let overCanvas = false;
+    let held = false;
+    let nextPick = 0;
+    let phase = 0;
+    let loose = 0;
+    const leave = () => { overCanvas = held = false; };
+    const reset = () => { leave(); target.set(0, 0); };
     const follow = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse" || !visible || pausedRef.current || spinRef.current.pointerId !== null) {
+      if (event.pointerType !== "mouse" || !visible || pausedRef.current) {
         reset();
         return;
       }
+      overCanvas = event.composedPath().includes(mount);
+      mouse.set(event.clientX, event.clientY);
+      nextPick = 0;
+      if (!overCanvas) held = false;
       target.set(1 - 2 * event.clientX / window.innerWidth, 1 - 2 * event.clientY / window.innerHeight);
     };
+    // Test the rendered mesh, including the gaps between its tips. Recheck a
+    // stationary pointer at a lower rate while the crown floats underneath.
+    const pickCrown = (now: number) => {
+      if (!model || !overCanvas || now < nextPick) return;
+      const rect = mount.getBoundingClientRect();
+      ndc.set(2 * (mouse.x - rect.left) / rect.width - 1, 1 - 2 * (mouse.y - rect.top) / rect.height);
+      ray.setFromCamera(ndc, camera);
+      held = ray.intersectObject(model, true).length > 0;
+      nextPick = now + (held ? 160 : 65);
+    };
     if (coverMotion && !reduceMotion) {
-      window.addEventListener("pointermove", follow, { passive: true });
+      window.addEventListener("pointermove", follow, { passive: true, capture: true });
+      mount.addEventListener("pointerenter", follow);
+      mount.addEventListener("pointerleave", leave);
       document.addEventListener("pointerleave", reset);
       window.addEventListener("blur", reset);
     }
@@ -219,6 +248,8 @@ export default function FxGlbIcon({
         pivot.scale.setScalar((coverMotion ? 2.08 : isCrown ? 2.48 : 2) / Math.max(size.x, size.y, size.z, 0.001));
         scene.add(pivot);
         model = pivot;
+        pivot.updateMatrixWorld(true);
+        camera.updateMatrixWorld();
       },
       undefined,
       (err) => console.warn(`[FxGlbIcon] No se pudo cargar ${src}`, err),
@@ -234,7 +265,8 @@ export default function FxGlbIcon({
         const elapsed = (now - start) / 1000;
         if (interactive) {
           const spin = spinRef.current;
-          if (spin.pointerId === null) {
+          if (coverMotion) pickCrown(now);
+          if (spin.pointerId === null && !held) {
             // Preserve drag interaction, then smoothly return the crown to its frontal pose.
             spin.yaw = THREE.MathUtils.damp(Math.atan2(Math.sin(spin.yaw + spin.velocityYaw), Math.cos(spin.yaw + spin.velocityYaw)), 0, 3.2, dt);
             spin.pitch = THREE.MathUtils.damp(THREE.MathUtils.clamp(spin.pitch + spin.velocityPitch, -0.72, 0.72), 0, 3.2, dt);
@@ -244,11 +276,19 @@ export default function FxGlbIcon({
           // Keep the GLB intact; rotate its pivot, not an overlaid image.
           const gentleSway = sway && !reduceMotion ? Math.sin(elapsed * 0.9) * Math.min(swayAmount, 0.14) : 0;
           if (coverMotion) {
-            // Soft inverse parallax, independent of frame rate and manual rotation.
-            drift.lerp(target, 1 - Math.exp(-2.1 * dt));
-            model.rotation.y = spin.yaw + drift.x * 0.24;
-            model.rotation.x = spin.pitch + drift.y * 0.13;
-            model.position.set(drift.x * 0.065, -drift.y * 0.05, 0);
+            // Freeze the entire floating pose on hover, including the clock.
+            // Intentional drag and keyboard rotation still work while held.
+            if (!held && spin.pointerId === null && !reduceMotion) {
+              const release = THREE.MathUtils.smoothstep(progressRef.current, 0, 0.68);
+              loose = THREE.MathUtils.damp(loose, release, 4.5, dt);
+              phase += dt * (1.25 + loose * 0.55);
+              drift.lerp(target, 1 - Math.exp(-2.1 * dt));
+            }
+            const swing = loose * Math.sin(phase + loose * 3.5);
+            const lift = loose * Math.sin(phase * 1.43 + loose * 4);
+            model.rotation.set(spin.pitch + drift.y * 0.13 + lift * 0.12,
+              spin.yaw + drift.x * 0.24 + swing * 0.32, -swing * 0.19);
+            model.position.set(drift.x * 0.065 + swing * 0.105, -drift.y * 0.05 + lift * 0.13 - loose * 0.08, 0);
           } else {
             model.rotation.y = spin.yaw + gentleSway;
             model.rotation.x = spin.pitch;
@@ -264,7 +304,9 @@ export default function FxGlbIcon({
 
     return () => {
       disposed = true;
-      window.removeEventListener("pointermove", follow);
+      window.removeEventListener("pointermove", follow, true);
+      mount.removeEventListener("pointerenter", follow);
+      mount.removeEventListener("pointerleave", leave);
       document.removeEventListener("pointerleave", reset);
       window.removeEventListener("blur", reset);
       window.cancelAnimationFrame(raf);

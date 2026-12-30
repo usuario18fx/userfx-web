@@ -13,3 +13,5 @@
 - Local production build and browser checks passed. Two-device LiveKit and speech provider verification pending.
 - Home: level the Midnight crown on entry and ease it opposite the pointer. Restore the earlier interactive turquoise particle crown in the second scene.
 - Keep Home, Inside, Protocol and Access visible at narrow widths. Fit Explore & Access to viewport height with overflow available for large text. Production build, Astryx and responsive browser checks passed.
+- Welcome crown floats more with scroll and holds its pose on mesh hover. Drag and keyboard controls remain available. Respect reduced motion.
+- Explore & Access pairs the crown with the heading, keeps the three choices above the active pane, and reflows on narrow screens. Verified motion, seven viewport sizes, the five FAQ entries, production build and Astryx checks.
