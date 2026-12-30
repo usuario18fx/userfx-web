@@ -61,7 +61,11 @@ studio.append(modal);
 const $=s=>modal.querySelector(s);
 const modes={live:'En vivo',private:'Privado',general:'General'};
 const path=id=>'/room/'+id;
-const visit=id=>window.top.location.assign(path(id));
+const visit=id=>{
+ const tool=document.getElementById('screen-studio')?.dataset.startTool||'';
+ try{sessionStorage.setItem('fx-start:'+id,JSON.stringify({tool,expires:Date.now()+120000}))}catch{}
+ window.top.location.assign(path(id));
+};
 let revision=0;
 modal.onclose=()=>{revision++};
 function show(title,body){

@@ -10,6 +10,7 @@ import {
   ConnectionState,
 } from "livekit-client";
 import Icon from "./Icon";
+import MediaTray from "./MediaTray";
 import FXModules from "./FXModules";
 import {LocalVideoTrack, LocalAudioTrack} from "livekit-client";
 import styles from "./room.module.css";
@@ -183,6 +184,19 @@ export default function RoomPage() {
   const current = useRef<Room | null>(null);
   const [tab,setTab]=useState("Video");
   const [panel, setPanel] = useState("");
+  const [startTool,setStartTool]=useState("");
+  const [sharing,setSharing]=useState(false);
+  const [awake,setAwake]=useState(true);
+  const hideTimer=useRef<number | undefined>(undefined);
+  function wake(){
+    setAwake(true);
+    clearTimeout(hideTimer.current);
+    hideTimer.current=window.setTimeout(()=>setAwake(false),2800);
+  }
+  useEffect(()=>{
+    if(room)wake();
+    return ()=>clearTimeout(hideTimer.current);
+  },[room]);
   // FX_SPLIT_V2
   const [quick, setQuick] = useState("");
   const [filterOpen,setFilterOpen]=useState(false);
@@ -315,6 +329,7 @@ export default function RoomPage() {
     void active?.disconnect();
     setMic(false);setCam(false);setPanel("");setPreview(false);setElapsed(0);setPage(0);setUnread(0);setReconnecting(false);
     setRoom(undefined);
+    setSharing(false);setStartTool("");setQuick("");
     setPeople([]);
     setMessages([]);setShowSensitive(false);setText("");
     setReactions([]);
@@ -471,6 +486,15 @@ export default function RoomPage() {
         await call.disconnect();
         return;
       }
+      try{
+        const key="fx-start:"+id;
+        const pref=JSON.parse(sessionStorage.getItem(key)||"null");
+        sessionStorage.removeItem(key);
+        if(pref?.expires>Date.now()){
+          setStartTool(pref.tool);
+          if(auth.publish && ["video","image"].includes(pref.tool))setPanel("Multimedia");
+        }
+      }catch{}
       setRoom(call);
       setPublish(auth.publish);
       setChat(auth.chat);
@@ -554,7 +578,7 @@ export default function RoomPage() {
   }
   const tiles = people.filter(
     (p) => info?.mode !== "live" || p.identity === "host",
-  );
+  ).sort((a,b)=>Number(b.isScreenShareEnabled)-Number(a.isScreenShareEnabled));
   const pinned = tiles.find((p) => p.identity === pin);
   const mode=info?.mode;
   const canPublish=room?publish:!!info&&(mode!=="live"||info.isHost);
@@ -562,6 +586,10 @@ export default function RoomPage() {
   const seconds=new Date(elapsed*1000).toISOString().slice(11,19);
   const total=Math.ceil(tiles.length/4);
   const index=Math.min(page,Math.max(0,total-1));
+  const presenters=tiles.filter(p=>p.isScreenShareEnabled).map(p=>p.identity).join(",");
+  useEffect(()=>{
+    if(presenters)setPage(0);
+  },[presenters]);
   const visible=pinned?[pinned]:tiles.slice(index*4,index*4+4);
   const videoOn=local?local.isCameraEnabled:cam;
   const audioOn=local?local.isMicrophoneEnabled:mic;
@@ -596,7 +624,7 @@ FX-ROOMCALL
 </main>
   );
   return (
-<main data-fx-security="true" style={{"--fx-local-look":looks[look]} as React.CSSProperties} className={styles.page} data-onair={!!onAir} data-mirror={mirror} data-crop={crop} onKeyDown={e=>{if(e.key==="Escape"){setPanel("");setAdvancedVideo(false)}}}>
+<main data-connected={!!room} data-awake={awake||!!quick||lockedAudio} data-fx-security="true" style={{"--fx-local-look":looks[look]} as React.CSSProperties} className={styles.page} data-onair={!!onAir} data-mirror={mirror} data-crop={crop} onKeyDown={e=>{if(e.key==="Escape"){setPanel("");setAdvancedVideo(false)}}}>
 <style>{`[data-fx-security][data-fx-hidden="true"] video,[data-fx-security][data-fx-hidden="true"] canvas{visibility:hidden!important}[data-fx-security][data-fx-hidden="true"] [data-fx-watermark]{visibility:hidden!important}`}</style>
 {room && (
 <details style={{position:"absolute",top:8,right:8,zIndex:40,maxWidth:"min(320px,80vw)",background:"#181b20",borderRadius:5,padding:6,fontSize:11}}>
@@ -695,7 +723,7 @@ SEND TO TELEGRAM
 )}
 </header>
 <div className={styles.workspace}>
-<section className={styles.stage}>
+<section className={styles.stage} onPointerMove={wake} onPointerDown={wake}>
 <div className={styles.reactions} aria-live="polite">
 {reactions.map(r=>(
 <span key={r.id}>
@@ -830,7 +858,10 @@ Esperando al anfitrión…
 </div>
 )}
 </section>
-{panel && (
+{room&&canPublish&&(
+<MediaTray room={room} open={panel==="Multimedia"} initial={startTool==="image"?"image":"video"} toggle={()=>toggle("Multimedia")} sharing={sharing} setSharing={setSharing} />
+)}
+{panel && panel!=="Multimedia" && (
 <aside data-fx-advanced={advancedVideo&&panel==="Ajustes"}>
 <header>
 <h2>
@@ -1043,8 +1074,8 @@ Move to waiting room
 )}
 </div>
 {(!directGuest || !!room) && (
-<nav aria-label="Controles de sala">
-{room&&<FXModules room={room} mic={!!audioOn} openSecurity={()=>setPanel("Audiencia")} />}
+<nav aria-label="Controles de sala" onPointerMove={wake} onPointerDown={wake} onFocus={wake}>
+{room&&<FXModules initialCC={startTool==="cc"} room={room} mic={!!audioOn} openSecurity={()=>setPanel("Audiencia")} />}
 {lockedAudio&&room&&(
 <button onClick={()=>room.startAudio().catch(report)}>
 Escuchar
@@ -1104,7 +1135,7 @@ Ajustes avanzados de video ↗
 </div>)}
 </div>
 {local&&typeof navigator.mediaDevices?.getDisplayMedia==="function"&&(
-<button title={shareLabel} aria-label={shareLabel} aria-pressed={local.isScreenShareEnabled} onClick={()=>{setError("");void local.setScreenShareEnabled(!local.isScreenShareEnabled).catch(report)}}>
+<button disabled={sharing} title={sharing?"Detén la multimedia primero":shareLabel} aria-label={sharing?"Compartir pantalla":shareLabel} aria-pressed={local.isScreenShareEnabled} onClick={()=>{setError("");void local.setScreenShareEnabled(!local.isScreenShareEnabled).catch(report)}}>
 <Icon name="share" />
 </button>
 )}
@@ -1120,6 +1151,15 @@ Ajustes avanzados de video ↗
 </sup>
 )}
 </button>
+)}
+{room&&chat&&presenters&&(
+<section className={styles.quickReactions} aria-label="Reacciones en vivo">
+{["👏","❤️","🔥"].map(icon=>(
+<button type="button" key={icon} aria-label={"Reaccionar "+icon} onClick={()=>void react(icon)}>
+{icon}
+</button>
+))}
+</section>
 )}
 {room&&chat&&(
 <button title="Chat" aria-label="Chat" aria-pressed={panel==="Chat"} onClick={()=>toggle("Chat")}>

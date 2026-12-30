@@ -1,4 +1,5 @@
 const paths = {
+ gallery:"M3 4h18v16H3z M3 17l6-6 5 5 3-3 4 4 M15 8h2v2h-2z",
  mic:"M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3",
  cam:"M3 5h11a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a1 1 0 0 1-1-1V6Z M16 10l6-4v12l-6-4",
  share:"M8 17H2V4h20v13h-6M12 21V9m-4 4 4-4 4 4",

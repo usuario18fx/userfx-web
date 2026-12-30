@@ -1,3 +1,4 @@
+import { STAGE_TOOLS } from "./stage-tools";
 import { PANEL } from "./panel";
 import { ONLINE_ROOMS } from "./online-rooms";
 import { NextRequest } from "next/server";
@@ -8,7 +9,7 @@ import { NOVA_ONBOARDING } from "./onboarding";
 
 import { NOVA_ROOM_CONTROLS } from "./room-controls";
 
-const STUDIO_HTML = NOVA_HTML.replace(/NOVA Studio/gi, "FX-ROOMCALL").replace("</body>", () => COMMAND_CENTER_LAYOUT + MEETING_WAITING_ROOM + NOVA_ONBOARDING + NOVA_ROOM_CONTROLS + ONLINE_ROOMS + PANEL + "</body>");
+const STUDIO_HTML = NOVA_HTML.replace(/NOVA Studio/gi, "FX-ROOMCALL").replace("</body>", () => COMMAND_CENTER_LAYOUT + MEETING_WAITING_ROOM + NOVA_ONBOARDING + NOVA_ROOM_CONTROLS + ONLINE_ROOMS + PANEL + STAGE_TOOLS + "</body>");
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
