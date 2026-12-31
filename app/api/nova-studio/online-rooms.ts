@@ -49,6 +49,13 @@ export const ONLINE_ROOMS = `
 #nova-online:has(.fx-create){width:min(94vw,850px);max-height:calc(100dvh - 24px);padding:24px;border-color:#49627e;box-shadow:0 24px 100px #000a}
 @media(min-width:700px){#nova-online .fx-create:has(.fx-cover){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 24px;align-items:start}#nova-online .fx-create:has(.fx-cover)>*{grid-column:1;margin:0}#nova-online .fx-create:has(.fx-cover)>label:has(+input[type=file]){grid-column:2;grid-row:1}#nova-online .fx-create .fx-cover{grid-column:2;grid-row:2 / span 3}#nova-online .fx-create #fx-crop{grid-column:2}#nova-online .fx-create button[type=submit]{grid-column:1/-1;margin-top:8px}}
 #nova-online .fx-create .fx-cover{max-height:220px}#nova-online .fx-create textarea{resize:vertical;min-height:64px}#nova-online .fx-copy{border-radius:12px}#nova-online .fx-host{min-height:48px!important}
+#nova-online:has(.fx-create.fx-private){width:min( calc(100vw - 32px), 390px);padding:20px;border-radius:22px;background:linear-gradient(155deg,#1c2029,#101218 75%);border:1px solid #40536b;box-shadow:0 24px 80px #000b}
+#nova-online:has(.fx-private) h2{font-size:20px;margin-bottom:16px}
+#nova-online .fx-private label{font-size:12px;margin:9px 0}
+#nova-online .fx-private p{font-size:11px;color:#aeb9c9;margin:8px 0}
+#nova-online .fx-private :is(input:not([type=checkbox]),select){min-height:39px;background:#10141c;border-radius:11px}
+#nova-online .fx-private button[type=submit]{background:linear-gradient(120deg,#17477d,#216bd1);color:white;border-color:#548cd0;border-radius:12px;cursor:pointer;position:relative;pointer-events:auto;min-height:44px}
+#nova-online .fx-private button[type=submit]:disabled{opacity:.65;cursor:wait}
 </style>
 <script>
 (()=>{
@@ -79,7 +86,7 @@ function legacy(label,fn){
  $('.legacy').append(button);
 }
 async function request(action,data={}){
- const response=await fetch('/api/nova-studio/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data})});
+ const response=await fetch('/api/nova-studio/rooms',{signal:AbortSignal.timeout(20000),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data})});
  const result=await response.json();
  if(!response.ok)throw Error(result.error||'Servicio no disponible');
  return result;
@@ -93,7 +100,7 @@ const localLaunch=launch.onclick;
 launch.onclick=()=>{
  const mode=studio.querySelector('.mode-node.selected').dataset.mode;
  const priv=mode==='private',live=mode==='live';
- show(modes[mode],'<form class="fx-create"><label>Nombre de la sala<input name="title" required maxlength="70"></label>'+
+ show(modes[mode],'<form class="fx-create'+(priv?' fx-private':'')+'"><label>Nombre de la sala<input name="title" required maxlength="70"></label>'+
  (priv?'<label>Tipo de llamada<select name="capacity"><option value="2">C2C · 1 a 1</option><option value="5">Grupo · hasta 5 personas</option></select></label><p>Enlace privado con aprobación. El límite incluye al anfitrión.</p>':
  '<label>Descripción<textarea maxlength="180" name="description" rows="2"></textarea></label><label>Portada pública</label><input hidden type="file" accept="image/jpeg,image/png,image/webp"><div class="fx-cover"><canvas hidden width="640" height="360" aria-label="Recorte de portada"></canvas><div hidden class="gridlines"></div><button type="button" id="fx-pick" aria-label="Elegir portada">+</button></div><div id="fx-crop" hidden><label>Zoom<input type="range" min="1" max="3" step="0.01" value="1" id="fx-zoom"></label><label>Horizontal<input type="range" min="-1" max="1" step="0.01" value="0" id="fx-x"></label><label>Vertical<input type="range" min="-1" max="1" step="0.01" value="0" id="fx-y"></label><button type="button" id="fx-fix">Fijar portada</button></div>'+
  (live?'<p>Solo tú transmites. Los demás entran como espectadores.</p>':'<label>Capacidad<select name="capacity"><option>5</option><option selected>10</option><option>25</option><option>50</option></select></label><p>Quien tenga el enlace puede ver la portada sin entrar.</p>')+
@@ -122,11 +129,13 @@ launch.onclick=()=>{
  picker.onchange=async()=>{const file=picker.files[0];if(!file)return;save.disabled=true;picker.disabled=true;try{if(file.size>8000000)throw Error('Usa una imagen menor de 8 MB.');const next=await createImageBitmap(file);if(version!==revision){next.close();return}image?.close();image=next;zoom.value='1';x.value=y.value='0';canvas.hidden=false;edit();$('[role=alert]').textContent=''}catch(e){if(version===revision){error(e);save.disabled=!!image&&!cover}}finally{picker.disabled=false;picker.value=''}};
  modal.addEventListener('close',()=>image?.close(),{once:true});
  }
+ save.onclick=e=>{e.preventDefault();e.stopPropagation();if(!save.disabled)form.requestSubmit()};
  form.onsubmit=async e=>{
- e.preventDefault();if(save.disabled)return;
+ e.preventDefault();e.stopPropagation();if(save.disabled)return;
  const data={title:fields.namedItem('title').value.trim(),description:fields.description?.value||'',capacity:Number(fields.capacity?.value||0),waiting:!!fields.waiting?.checked,chat:fields.chat.checked};
  try{localStorage.setItem(key,JSON.stringify(data))}catch{}
- save.disabled=true;
+ $('[role=alert]').textContent='';
+ save.disabled=true;save.textContent='Creando enlace…';
  try{
  const {id,meetingId}=await request('create',{...data,name:ownerName(),mode,cover});
  if(revision!==version)return;
@@ -134,7 +143,7 @@ launch.onclick=()=>{
  const link=location.origin+path(id),status=$('#copyStatus');
  for(const [button,value] of [[$('#meetingNumber'),String(meetingId)],[$('#inviteLink'),link]]){button.querySelector('strong').textContent=value;button.title=value;button.onclick=async()=>{try{await navigator.clipboard.writeText(value);status.textContent='✓ Copiado'}catch{status.textContent='No se pudo copiar. '+value}}}
  $('.fx-host').onclick=()=>{try{sessionStorage.setItem('fx-host-entry:'+id,String(Date.now()+60000))}catch{}visit(id)};
- }catch(e){if(version===revision)error(e)}finally{save.disabled=false}
+ }catch(e){if(version===revision)error(e)}finally{save.disabled=false;save.textContent='Crear sala y ver enlace'}
  };
  legacy('Abrir configuración local anterior',()=>localLaunch.call(launch));
 };
