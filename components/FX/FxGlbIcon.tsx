@@ -25,6 +25,21 @@ type Props = {
   coverProgress?: number;
 };
 
+// Péndulo de la portada. Los ángulos y sus velocidades se expresan en radianes y rad/s.
+function stepPendant(angle: number, speed: number, goal: number, dt: number) {
+  // Solución amortiguada para que el balanceo tenga el mismo ritmo a 30, 60 y 120 Hz.
+  const decay = 2.25;
+  const frequency = 3.6;
+  const offset = angle - goal;
+  const attenuation = Math.exp(-decay * dt);
+  const cos = Math.cos(frequency * dt);
+  const sin = Math.sin(frequency * dt) / frequency;
+  return {
+    angle: goal + attenuation * (offset * cos + (speed + decay * offset) * sin),
+    speed: attenuation * (speed * cos - (decay * speed + (frequency ** 2 + decay ** 2) * offset) * sin),
+  };
+}
+
 export default function FxGlbIcon({
   src: requestedSrc,
   className,
@@ -150,6 +165,9 @@ export default function FxGlbIcon({
       scene.add(rim, accent);
     }
 
+    // Extiende el área dibujable sin cambiar la escala aparente ni la caja del encabezado.
+    const overscan = coverMotion ? 1.34 : 1;
+    if (coverMotion) canvas.style.transform = `scale(${overscan})`;
     const FOV = 35;
     const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 50);
     // El modelo se normaliza a ~2 unidades; la cámara lo encuadra con un pequeño margen.
@@ -159,7 +177,8 @@ export default function FxGlbIcon({
     const resize = () => {
       const w = mount.clientWidth || 200;
       const h = mount.clientHeight || 200;
-      renderer.setSize(w, h, false);
+      renderer.setSize(Math.round(w * overscan), Math.round(h * overscan), false);
+      camera.zoom = 1 / overscan;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
     };
@@ -179,7 +198,8 @@ export default function FxGlbIcon({
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const target = new THREE.Vector2();
-    const drift = new THREE.Vector2();
+    let pitch = { angle: 0, speed: 0 };
+    let roll = { angle: 0, speed: 0 };
     const ray = new THREE.Raycaster();
     const mouse = new THREE.Vector2();
     const ndc = new THREE.Vector2();
@@ -205,7 +225,7 @@ export default function FxGlbIcon({
     // stationary pointer at a lower rate while the crown floats underneath.
     const pickCrown = (now: number) => {
       if (!model || !overCanvas || now < nextPick) return;
-      const rect = mount.getBoundingClientRect();
+      const rect = canvas.getBoundingClientRect();
       ndc.set(2 * (mouse.x - rect.left) / rect.width - 1, 1 - 2 * (mouse.y - rect.top) / rect.height);
       ray.setFromCamera(ndc, camera);
       held = ray.intersectObject(model, true).length > 0;
@@ -281,14 +301,25 @@ export default function FxGlbIcon({
             if (!held && spin.pointerId === null && !reduceMotion) {
               const release = THREE.MathUtils.smoothstep(progressRef.current, 0, 0.68);
               loose = THREE.MathUtils.damp(loose, release, 4.5, dt);
-              phase += dt * (1.25 + loose * 0.55);
-              drift.lerp(target, 1 - Math.exp(-2.1 * dt));
+              phase += dt * (1.45 + loose * 0.45);
+              // Ratón arriba → se aleja. Ratón abajo → se acerca. Derecha → izquierda.
+              const idle = sway ? Math.sin(phase) * (0.105 + loose * 0.065) : 0;
+              const depthGoal = idle + target.y * 0.19;
+              const sideGoal = target.x * 0.095 + (sway ? loose * Math.sin(phase * 0.72) * 0.032 : 0);
+              pitch = stepPendant(pitch.angle, pitch.speed, depthGoal, dt);
+              roll = stepPendant(roll.angle, roll.speed, sideGoal, dt);
             }
-            const swing = loose * Math.sin(phase + loose * 3.5);
-            const lift = loose * Math.sin(phase * 1.43 + loose * 4);
-            model.rotation.set(spin.pitch + drift.y * 0.13 + lift * 0.12,
-              spin.yaw + drift.x * 0.24 + swing * 0.32, -swing * 0.19);
-            model.position.set(drift.x * 0.065 + swing * 0.105, -drift.y * 0.05 + lift * 0.13 - loose * 0.08, 0);
+            // El centro describe un arco de radio constante bajo un anclaje invisible.
+            const radius = 1.22;
+            const tilt = THREE.MathUtils.clamp(pitch.angle, -0.39, 0.39);
+            const bank = THREE.MathUtils.clamp(roll.angle, -0.14, 0.14);
+            const reach = radius * Math.cos(tilt);
+            model.position.set(
+              reach * Math.sin(bank),
+              radius - reach * Math.cos(bank),
+              -radius * Math.sin(tilt),
+            );
+            model.rotation.set(spin.pitch + tilt, spin.yaw + bank * 1.85, bank, "ZXY");
           } else {
             model.rotation.y = spin.yaw + gentleSway;
             model.rotation.x = spin.pitch;
