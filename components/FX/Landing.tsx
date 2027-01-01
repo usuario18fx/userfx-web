@@ -1527,7 +1527,7 @@ export default function Landing() {
       )}
       <SmoothScroll />
       <ScrollStops />
-      <StickyHeader active={active} onOpenTelegram={() => { window.location.assign("/access"); }} />
+      <StickyHeader active={active} onOpenTelegram={() => { window.location.assign("/access#plans"); }} />
       <MenuOverlay>
       <MenuPrivateAccess />
       </MenuOverlay>

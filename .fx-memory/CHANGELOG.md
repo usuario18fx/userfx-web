@@ -21,3 +21,6 @@
 
 ## 2026-12-31
 - AccessHub: annotated the 258 CSS rules and their dimensions in Spanish. Removing the new comments restores the original production stylesheet byte for byte. No changes to selectors, declarations or application logic.
+
+## 2027-01-01
+- FX-Call: explicit studio sign-out now waits for the identity and access session endpoints. OUT still leaves the studio without signing out. The video camera opens the membership cards for visitors.

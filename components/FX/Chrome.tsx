@@ -239,7 +239,11 @@ export function MenuOverlay({ children }: { children?: ReactNode }) {
             <span className="fx-room-name">Explore &amp; Access</span>
             <div className="fx-header-right-controls flex shrink-0 items-center">
               <FxChat />
-              <VideoAccess />
+              <VideoAccess onEnter={() => {
+                close();
+                if (window.location.pathname === "/access") window.location.hash = "plans";
+                else window.location.assign("/access#plans");
+              }} />
               <MenuButton />
             </div>
           </div>

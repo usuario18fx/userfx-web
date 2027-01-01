@@ -356,6 +356,40 @@ export const COMMAND_CENTER_LAYOUT = `
       if(typeof stopMedia==='function') stopMedia();
       window.top.location.replace('/#/');
     };
+    // The standalone OUT button only leaves the studio. Explicit sign-out
+    // also revokes both same-origin cookies before returning home.
+    const endStudioSession = window.logoutUser;
+    let signingOut = false;
+    window.logoutUser = async function signOutFromCall(all) {
+      if (signingOut) return;
+      signingOut = true;
+      const exit = document.querySelector('.nova-signout');
+      if (exit) exit.disabled = true;
+      try {
+        const results = await Promise.allSettled([
+          ['identity', 'verified'], ['access-session', 'authenticated']
+        ].map(async ([endpoint, field]) => {
+          const response = await fetch('/api/' + endpoint, {
+            method: 'DELETE', credentials: 'same-origin', cache: 'no-store',
+            signal: AbortSignal.timeout(9000)
+          });
+          if (!response.ok || (await response.json())[field] !== false) throw Error();
+        }));
+        if (results.some(result => result.status !== 'fulfilled')) throw Error();
+        endStudioSession(all === true);
+        try {
+          for (const key of ['userfx_access_code', 'vault_plan', 'vault_unlocked']) sessionStorage.removeItem(key);
+          localStorage.removeItem('vault_saved_code');
+          localStorage.removeItem('userfx_telegram_username');
+          localStorage.setItem('fx-signed-out', String(Date.now()));
+        } catch { /* Browser storage is optional. */ }
+        out.onclick();
+      } catch {
+        signingOut = false;
+        if (exit) exit.disabled = false;
+        toast('No se pudo confirmar el cierre de sesión. Inténtalo de nuevo.');
+      }
+    };
     function mountSignOut(){
       const settings = document.querySelector('#screen-studio .nova-tools [data-action="settings"]');
       if (!settings || document.querySelector('.nova-signout')) return;
@@ -365,10 +399,7 @@ export const COMMAND_CENTER_LAYOUT = `
       exit.lastChild.textContent = 'Cerrar sesión';
       exit.title = 'Cerrar sesión de FX-ROOMCALL y volver al inicio';
       exit.setAttribute('aria-label',exit.title);
-      exit.onclick = () => {
-        if (currentUser()) logoutUser(false);
-        out.onclick();
-      };
+      exit.onclick = () => window.logoutUser(false);
       settings.after(exit);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',mountSignOut,{once:true});

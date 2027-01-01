@@ -3,12 +3,14 @@ import {useEffect, useId, useRef, useState} from "react";
 import "./VideoAccess.css";
 
 let pending: Promise<boolean> | undefined;
-function session() {
-  if (!pending) pending = fetch("/api/access-session", {
-    credentials:"same-origin", cache:"no-store", signal: AbortSignal.timeout(8000)
-  }).then(async r => r.ok && (await r.json()).authenticated === true)
-    .finally(() => { pending = undefined; });
-  return pending;
+function session(fresh = false) {
+  if (pending && !fresh) return pending;
+  const request = fetch("/api/access-session", {
+    credentials: "same-origin", cache: "no-store", signal: AbortSignal.timeout(8000),
+  }).then(async response => response.ok && (await response.json()).authenticated === true)
+    .finally(() => { if (pending === request) pending = undefined; });
+  pending = request;
+  return request;
 }
 
 export default function VideoAccess({onEnter}:{onEnter?:()=>void}) {
@@ -20,30 +22,43 @@ export default function VideoAccess({onEnter}:{onEnter?:()=>void}) {
   const trigger = useRef<HTMLButtonElement>(null);
   const delay = useRef<number | undefined>(undefined);
   const id = useId();
-  const fill = "video"+id.replace(/[^a-z0-9_-]/gi,"");
+  const version = useRef(0);
+  const checking = useRef(false);
   const cancel = () => window.clearTimeout(delay.current);
   useEffect(()=>{
     let mounted=true;
     function sync(){
-      if (document.hidden || busy) return;
+      if (document.hidden || busy || checking.current) return;
+      const ticket = ++version.current;
       session().then(ok=>{
-        if (!mounted) return;
+        if (!mounted || version.current !== ticket) return;
         setActive(ok);
         if (!ok) setOpen(false);
       }).catch(()=>{ /* Keep the last confirmed state while offline. */ });
+    }
+    function onStorage(event: StorageEvent) {
+      if (event.key !== "fx-signed-out") { sync(); return; }
+      pending = undefined;
+      ++version.current;
+      checking.current = false;
+      setActive(false);
+      setOpen(false);
+      setError(false);
     }
     sync();
     const timer=window.setInterval(sync,60000);
     window.addEventListener("focus",sync);
     window.addEventListener("pageshow",sync);
-    window.addEventListener("storage",sync);
+    window.addEventListener("storage",onStorage);
     document.addEventListener("visibilitychange",sync);
     return ()=>{
       mounted=false;
+      ++version.current;
+      checking.current = false;
       window.clearInterval(timer);
       window.removeEventListener("focus",sync);
       window.removeEventListener("pageshow",sync);
-      window.removeEventListener("storage",sync);
+      window.removeEventListener("storage",onStorage);
       document.removeEventListener("visibilitychange",sync);
       cancel();
     };
@@ -64,8 +79,35 @@ export default function VideoAccess({onEnter}:{onEnter?:()=>void}) {
       document.removeEventListener("keydown",escape,true);
     };
   },[open]);
+  function showPlans() {
+    setOpen(false);
+    setActive(false);
+    if (onEnter) onEnter();
+    else window.location.assign("/access#plans");
+  }
+  async function handleClick(pointer: boolean) {
+    if (busy || checking.current) return;
+    cancel();
+    if (!active) { showPlans(); return; }
+    // A tab restored from history may still display the previous session.
+    const ticket = ++version.current;
+    checking.current = true;
+    try {
+      const verified = await session(true);
+      if (ticket !== version.current) return;
+      if (!verified) { showPlans(); return; }
+      if (pointer && window.matchMedia("(hover:hover)").matches) setOpen(true);
+      else setOpen(value => !value);
+    } catch {
+      if (ticket === version.current) showPlans();
+    } finally {
+      if (ticket === version.current) checking.current = false;
+    }
+  }
   async function signOut(){
     if(busy)return;
+    ++version.current;
+    pending = undefined;
     cancel();setBusy(true);setError(false);
     try {
       for(const [path,key] of [["identity","verified"],["access-session","authenticated"]]){
@@ -87,21 +129,10 @@ export default function VideoAccess({onEnter}:{onEnter?:()=>void}) {
   return <span className="fx-video-access" ref={root}
     onPointerEnter={e=>{cancel();if(active && e.pointerType==="mouse")setOpen(true)}}
     onPointerLeave={e=>{if(e.pointerType==="mouse"&&!busy&&!root.current?.matches(":focus-within"))delay.current=window.setTimeout(()=>setOpen(false),240)}}>
-    <button ref={trigger} type="button" className="fx-video-trigger" aria-label={active?"Direct call and session options":"Private video access"}
-      aria-expanded={active?open:undefined} aria-controls={open?id:undefined}
-      onClick={e=>{
-        if(!active){if(onEnter)onEnter();else window.location.assign("/access");return;}
-        cancel();
-        if(e.detail && window.matchMedia("(hover:hover)").matches)setOpen(true);
-        else setOpen(v=>!v);
-      }}>
-      <svg viewBox="0 0 48 40" aria-hidden="true">
-        <defs><linearGradient id={fill} x2="0" y2="1"><stop stopColor="#1c689b"/><stop offset=".5" stopColor="#092349"/><stop offset="1" stopColor="#03132b"/></linearGradient></defs>
-        <g fill={active?"#0b343e":"url(#"+fill+")"} stroke={active?"#56ffd0":"#9cdfff"} strokeWidth={active?2.2:1.8}>
-          <rect x="3" y="8" width="28" height="24" rx="6"/><path d="M31 16L42 10Q45 9 45 12V28Q45 31 42 30L31 24Z"/>
-        </g>
-        {active?<path d="M10 14q-1 2 2 7t9 6q2 0 3-4l-5-2-2 2q-3-2-4-5l2-1-2-5z" fill="#82ffdc"/>:
-          <><path d="M13 19v-2.5a4 4 0 0 1 8 0V19" fill="none" stroke="#73ffda" strokeWidth="2.5"/><rect x="10" y="18" width="14" height="10" rx="2.7" fill="#4df2bd"/><path d="M17 22v2" stroke="#063444" strokeWidth="2.7" strokeLinecap="round"/></>}
+    <button ref={trigger} type="button" className="fx-video-trigger" aria-label={active ? "Direct call and session options" : "FX-Call · View access plans"} title={active ? "FX-Call" : "FX-Call · BASIC / PRO / VIP"} aria-expanded={active ? open : undefined} aria-controls={open ? id : undefined} onClick={event => void handleClick(event.detail > 0)}>
+      <svg viewBox="0 0 48 40" aria-hidden="true" fill={active ? "#82ffdc" : "#effaff"}>
+        <rect x="3" y="8" width="26" height="24" rx="5" />
+        <path d="M32 16 42 10Q45 8 45 12V28Q45 32 42 30L32 24Z" />
       </svg>
     </button>
     {active&&open&&<span id={id} className="fx-video-options" role="group" aria-label="Session options">
