@@ -349,15 +349,16 @@ export const COMMAND_CENTER_LAYOUT = `
     out.title = 'Salir de FX-ROOMCALL y volver al inicio';
     out.setAttribute('aria-label','OUT · '+out.title);
     out.innerHTML = '<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H4v18h6M9 12h12m-5-5 5 5-5 5"/></svg>OUT';
-    out.onclick = () => {
+    function leaveStudio(destination) {
       if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
       screen.querySelector('[data-fxz-action="stop"]')?.click();
       document.querySelector('[data-p="flash"].on')?.click();
       if(typeof stopMedia==='function') stopMedia();
-      window.top.location.replace('/#/');
-    };
+      window.top.location.replace(destination);
+    }
+    out.onclick = () => leaveStudio('/#/');
     // The standalone OUT button only leaves the studio. Explicit sign-out
-    // also revokes both same-origin cookies before returning home.
+    // also revokes both same-origin cookies before showing the membership cards.
     const endStudioSession = window.logoutUser;
     let signingOut = false;
     window.logoutUser = async function signOutFromCall(all) {
@@ -383,7 +384,7 @@ export const COMMAND_CENTER_LAYOUT = `
           localStorage.removeItem('userfx_telegram_username');
           localStorage.setItem('fx-signed-out', String(Date.now()));
         } catch { /* Browser storage is optional. */ }
-        out.onclick();
+        leaveStudio('/access#plans');
       } catch {
         signingOut = false;
         if (exit) exit.disabled = false;
@@ -397,7 +398,7 @@ export const COMMAND_CENTER_LAYOUT = `
       exit.className = 'nova-signout';
       exit.firstElementChild.classList.add('ico');
       exit.lastChild.textContent = 'Cerrar sesión';
-      exit.title = 'Cerrar sesión de FX-ROOMCALL y volver al inicio';
+      exit.title = 'Cerrar sesión de FX-ROOMCALL y ver los planes';
       exit.setAttribute('aria-label',exit.title);
       exit.onclick = () => window.logoutUser(false);
       settings.after(exit);

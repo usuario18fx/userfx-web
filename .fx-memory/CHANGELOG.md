@@ -25,3 +25,5 @@
 ## 2027-01-01
 - FX-Call: explicit studio sign-out now waits for the identity and access session endpoints. OUT still leaves the studio without signing out. The video camera opens the membership cards for visitors.
 - Welcome: suspend the Midnight GLB from a virtual pivot, with damped front-to-back swing and opposite mouse response. Keep hover hold, scroll release, drag, keyboard, reduced motion and the separate particle stage. Checked 30/60/120 Hz and projected GLB bounds.
+
+- FX-Call: confirmed sign-out from the camera or studio opens the membership cards at /access#plans. OUT still returns home.

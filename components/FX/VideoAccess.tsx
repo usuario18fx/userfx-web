@@ -123,7 +123,13 @@ export default function VideoAccess({onEnter}:{onEnter?:()=>void}) {
         localStorage.setItem("fx-signed-out",String(Date.now()));
       } catch {}
       setActive(false);setOpen(false);
-      window.location.replace("/");
+      if (window.location.pathname === "/access" && onEnter) {
+        window.history.replaceState(window.history.state, "", "/access#plans");
+        setBusy(false);
+        onEnter();
+      } else {
+        window.location.replace("/access#plans");
+      }
     } catch {setBusy(false);setError(true);setOpen(true);}
   }
   return <span className="fx-video-access" ref={root}
