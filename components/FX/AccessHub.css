@@ -1,99 +1,99 @@
-@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800&display=swap"); /* USER FX · Acceso | Las medidas pertenecen a la regla indicada. Las reglas posteriores pueden ajustarlas según la pantalla. */
 .fx-ah-root {
   --ah-cyan: #39d6df;
   --ah-ink: #e8fbff;
   --ah-gold: #ddc38e;
-  min-height: 100svh;
+  min-height: 100svh; /* ↕ alto mínimo */
   background:
     linear-gradient(100deg, rgba(2, 5, 12, 0.84), rgba(3, 17, 22, 0.78)),
     url("/wallLadrillos.png") center/cover fixed,
     #02070c;
   color: var(--ah-ink);
   font-family: "Fredoka", system-ui, sans-serif;
-}
+} /* ← Define la paleta, el fondo y la fuente de acceso. */
 .fx-ah-root *,
 .fx-ah-root *::before,
 .fx-ah-root *::after {
   box-sizing: border-box;
-}
+} /* ← Incluye relleno y borde en las dimensiones de cada caja. */
 .fx-ah-root button,
 .fx-ah-root input,
 .fx-ah-root select {
   font: inherit;
-}
+} /* ← Hereda la tipografía en los controles. */
 
 /* TOPBAR */
 .fx-ah-topbar {
-  height: 62px;
+  height: 62px; /* ↕ alto */
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 clamp(15px, 2.6vw, 48px);
-  gap: 10px;
+  gap: 10px; /* ↔ ↕ separación */
   background: rgba(1, 5, 12, 0.89);
   border-bottom: 1px solid rgba(87, 226, 233, 0.22);
-}
+} /* ← Distribuye marca, texto y controles de la barra superior. */
 .fx-ah-brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 10px; /* ↔ ↕ separación */
   color: #f3fbff;
   text-decoration: none;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 13px; /* ↗ tamaño de letra */
+  font-weight: 800; /* Aa grosor de letra */
   letter-spacing: 0.12em;
   white-space: nowrap;
-}
+} /* ← Alinea el logotipo con USER FX. */
 .fx-ah-brand img {
-  width: 40px;
-  height: 30px;
+  width: 40px; /* ↔ ancho */
+  height: 30px; /* ↕ alto */
   object-fit: contain;
-}
+} /* ← Ajusta el logotipo sin deformarlo. */
 .fx-ah-topbar-label {
-  font-size: 10px;
+  font-size: 10px; /* ↗ tamaño de letra */
   letter-spacing: 0.24em;
   color: #77c6cd;
   text-align: center;
-}
+} /* ← Presenta la leyenda de identidad en la barra. */
 .fx-ah-back {
   color: #aed3e0;
   border: 1px solid rgba(82, 190, 213, 0.35);
   border-radius: 7px;
   padding: 9px 13px;
   text-decoration: none;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 10px; /* ↗ tamaño de letra */
+  font-weight: 700; /* Aa grosor de letra */
   white-space: nowrap;
-}
+} /* ← Enmarca el enlace de regreso. */
 .fx-ah-back:hover {
   color: #fff;
   border-color: var(--ah-cyan);
-}
+} /* ← Resalta el enlace de regreso al pasar el puntero. */
 /* SPLIT */
 .fx-ah-split {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(9px, 0.85vw, 17px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); /* ↔ anchos de columna */
+  gap: clamp(9px, 0.85vw, 17px); /* ↔ ↕ separación */
   padding: clamp(9px, 0.85vw, 17px);
-  min-height: calc(100svh - 62px);
-}
+  min-height: calc(100svh - 62px); /* ↕ alto mínimo */
+} /* ← Divide el espacio entre membresías e identidad. */
 /* =====================================
    FX_ACCESS_MANIFESTO
 ===================================== */
 .fx-ah-root.fx-ah-manifesto .fx-ah-memberships {
   display: flex;
   flex-direction: column;
-  min-width: 0;
+  min-width: 0; /* ↔ ancho mínimo */
   background: transparent;
   border: 0;
   border-radius: 0;
   overflow: visible;
   box-shadow: none;
-}
+} /* ← Apila los planes en el panel de membresías. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier {
   position: relative;
   flex: 1 1 0;
-  min-height: 200px;
+  min-height: 200px; /* ↕ alto mínimo */
   padding: clamp(26px, 2.8vw, 46px) clamp(20px, 2.2vw, 34px);
   display: flex;
   flex-direction: column;
@@ -103,34 +103,34 @@
   box-shadow: none;
   isolation: isolate;
   overflow: hidden;
-}
+} /* ← Sitúa el contenido y las capas de cada plan. */
 /* Hairline divider with fade at both ends */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
+  left: 0; /* ← izquierda */
+  right: 0; /* → derecha */
+  bottom: 0; /* ↓ abajo */
+  height: 1px; /* ↕ alto */
   background: linear-gradient(90deg,
     transparent 0%,#8cc8dc4d 14%,
     #8cc8dc4d 86%, transparent 100%);
   pointer-events: none;
-}
+} /* ← Dibuja una línea degradada debajo de cada plan. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier:last-child::after {
   display: none;
-}
+} /* ← Quita la línea del último plan. */
 /* Ghost numeral (bleeds off the left edge) */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-numeral {
   position: absolute;
-  left: -28px;
-  top: 50%;
+  left: -28px; /* ← izquierda */
+  top: 50%; /* ↑ arriba */
   transform: translateY(-50%);
   z-index: 0;
   font-family: "Orbitron", sans-serif;
-  font-weight: 800;
-  font-size: clamp(150px, 19vw, 270px);
-  line-height: 0.85;
+  font-weight: 800; /* Aa grosor de letra */
+  font-size: clamp(150px, 19vw, 270px); /* ↗ tamaño de letra */
+  line-height: 0.85; /* ↕ interlineado */
   letter-spacing: -0.08em;
   color: transparent;
   -webkit-text-stroke: 1px rgba(140, 200, 220, 0.16);
@@ -141,19 +141,19 @@
     -webkit-text-stroke-color 0.5s ease,
     color 0.5s ease,
     transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
+} /* ← Coloca el número decorativo al fondo de la tarjeta. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier:hover .fx-ah-tier-numeral,
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier:focus-within .fx-ah-tier-numeral {
   -webkit-text-stroke-color: rgba(90, 220, 230, 0.55);
   text-stroke-color: rgba(90, 220, 230, 0.55);
   color: rgba(90, 220, 230, 0.05);
   transform: translateY(-50%) translateX(6px) scale(1.03);
-}
+} /* ← Resalta el número con el puntero o el foco interior. */
 /* Image: hidden by default, reveals from right on hover, masked so it never reaches the left wall */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-image,
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-video {
   position: absolute;
-  inset: 0;
+  inset: 0; /* ↑ → ↓ ← distancias a los bordes */
   z-index: -1;
   opacity: 0;
   transform: translateX(14%);
@@ -163,49 +163,49 @@
   -webkit-mask-image: linear-gradient(90deg, transparent 22%, #000 78%);
   mask-image: linear-gradient(90deg, transparent 22%, #000 78%);
   pointer-events: none;
-}
+} /* ← Prepara la entrada de imagen y vídeo sobre la tarjeta. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-image {
   background-size: cover;
   background-position: center right;
   background-repeat: no-repeat;
-}
+} /* ← Encuadra la imagen decorativa del plan. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-video {
-  width: 100%;
-  height: 100%;
+  width: 100%; /* ↔ ancho */
+  height: 100%; /* ↕ alto */
   object-fit: cover;
   filter: saturate(1.05) contrast(1.04);
-}
+} /* ← Recorta el vídeo para cubrir el fondo. */
 /* BASIC — ROSA */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier.fx-ah-basic:hover .fx-ah-tier-image,
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier.fx-ah-basic:focus-within .fx-ah-tier-image {
   opacity: 0.80;
   transform: translateX(-60px) scale(1.4);
-}
+} /* ← Revela la imagen de BASIC al interactuar. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-basic .fx-ah-tier-image {
   background-image: url("/assets/iconos/rosa.png");
   background-position: right 60% center;
   background-size: auto 120%;
-}
+} /* ← Encuadra la imagen de BASIC. */
 /* VIP — CORONA */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier.fx-ah-vip:hover .fx-ah-tier-image,
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier.fx-ah-vip:focus-within .fx-ah-tier-image {
   opacity: 0.80;
   transform: translateX(-4px) translateY(2px) scale(1.8);
-}
+} /* ← Revela la imagen de VIP al interactuar. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-vip .fx-ah-tier-image {
   background-image: url("/assets/fx-midnight-icon.webp");
   background-position: right 60% center;
   background-size: auto 120%;
-}
+} /* ← Encuadra el fondo de VIP. */
 /* PRO — VIDEO */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier.fx-ah-pro:hover .fx-ah-tier-video,
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier.fx-ah-pro:focus-within .fx-ah-tier-video {
   opacity: 0.80;
   transform: translateX(-60px) scale(1.4);
-}
+} /* ← Revela el vídeo de PRO al interactuar. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-pro .fx-ah-tier-image {
   display: none;
-}
+} /* ← Oculta la imagen estática de PRO. */
 /* Content */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-content {
   position: relative;
@@ -214,115 +214,115 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: clamp(10px, 1.4vh, 18px);
-  margin-left: clamp(70px, 8vw, 130px);
-  min-width: 0;
-}
+  gap: clamp(10px, 1.4vh, 18px); /* ↔ ↕ separación */
+  margin-left: clamp(70px, 8vw, 130px); /* ← margen izquierdo */
+  min-width: 0; /* ↔ ancho mínimo */
+} /* ← Mantiene el texto del plan sobre su fondo. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-}
+  gap: 16px; /* ↔ ↕ separación */
+} /* ← Separa el título del precio. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-title-block {
-  min-width: 0;
-}
+  min-width: 0; /* ↔ ancho mínimo */
+} /* ← Permite que el bloque del título se estreche. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-title-block h2 {
   margin: 0;
   font-family: "Fredoka", system-ui, sans-serif;
-  font-size: clamp(40px, 5vw, 86px);
-  font-weight: 600;
-  line-height: 0.9;
+  font-size: clamp(40px, 5vw, 86px); /* ↗ tamaño de letra */
+  font-weight: 600; /* Aa grosor de letra */
+  line-height: 0.9; /* ↕ interlineado */
   letter-spacing: -0.055em;
   color: #f4fbff;
   transition:
     color 0.3s ease,
     letter-spacing 0.5s ease;
-}
+} /* ← Define la tipografía del nombre del plan. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier:hover .fx-ah-tier-title-block h2,
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier:focus-within .fx-ah-tier-title-block h2 {
   letter-spacing: -0.035em;
   color: #fff;
-}
+} /* ← Realza el título al interactuar con la tarjeta. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-prefix-select {
   display: inline-block;
-  margin-top: 8px;
+  margin-top: 8px; /* ↑ margen superior */
   padding: 0;
   border: 0;
   border-bottom: 1px dashed transparent;
   background: transparent;
   color: rgba(180, 210, 220, 0.55);
   font-family: "Orbitron", sans-serif;
-  font-size: 10px;
+  font-size: 10px; /* ↗ tamaño de letra */
   letter-spacing: 0.24em;
   cursor: pointer;
   transition:
     color 0.25s ease,
     border-color 0.25s ease;
-}
+} /* ← Da formato al botón que elige el prefijo. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-prefix-select:hover,
 .fx-ah-root.fx-ah-manifesto .fx-ah-prefix-select:focus-visible {
   color: #5ce4ee;
   border-bottom-color: #5ce4ee;
   outline: none;
-}
+} /* ← Destaca el prefijo con el puntero o el teclado. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-price {
   flex: none;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 3px;
+  gap: 3px; /* ↔ ↕ separación */
   text-align: right;
   white-space: nowrap;
-}
+} /* ← Agrupa importe y unidad del precio. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-price strong {
   font-family: "Orbitron", sans-serif;
-  font-size: clamp(16px, 1.9vw, 30px);
-  font-weight: 700;
+  font-size: clamp(16px, 1.9vw, 30px); /* ↗ tamaño de letra */
+  font-weight: 700; /* Aa grosor de letra */
   letter-spacing: -0.02em;
   color: #ecf7fa;
-}
+} /* ← Destaca la cantidad de estrellas. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-price span {
   font-family: "Orbitron", sans-serif;
-  font-size: 9px;
+  font-size: 9px; /* ↗ tamaño de letra */
   letter-spacing: 0.18em;
   color: rgba(170, 200, 210, 0.6);
-}
+} /* ← Rotula el precio en Telegram Stars. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-description {
   margin: 0;
-  max-width: 40ch;
+  max-width: 40ch; /* ↔ ancho máximo */
   color: rgba(220, 238, 242, 0.72);
-  font-size: clamp(13px, 1.05vw, 16px);
-  line-height: 1.5;
+  font-size: clamp(13px, 1.05vw, 16px); /* ↗ tamaño de letra */
+  line-height: 1.5; /* ↕ interlineado */
   transition: color 0.3s ease;
-}
+} /* ← Limita la línea de descripción del plan. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier:hover .fx-ah-tier-description,
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier:focus-within .fx-ah-tier-description {
   color: rgba(232, 248, 252, 0.92);
-}
+} /* ← Ilumina la descripción al interactuar. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-bottom {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-}
+  gap: 16px; /* ↔ ↕ separación */
+} /* ← Alinea la duración y el enlace de compra. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-meta {
   font-family: "Orbitron", sans-serif;
-  font-size: clamp(9px, 0.78vw, 11px);
+  font-size: clamp(9px, 0.78vw, 11px); /* ↗ tamaño de letra */
   letter-spacing: 0.16em;
   color: rgba(180, 210, 220, 0.55);
-}
+} /* ← Presenta los días y la duración de la sesión. */
 
 /* Single-word CTA */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-cta {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 10px; /* ↔ ↕ separación */
   padding: 6px 0;
   color: #e8fcff;
   font-family: "Orbitron", sans-serif;
-  font-size: clamp(11px, 0.9vw, 13px);
-  font-weight: 700;
+  font-size: clamp(11px, 0.9vw, 13px); /* ↗ tamaño de letra */
+  font-weight: 700; /* Aa grosor de letra */
   letter-spacing: 0.26em;
   text-decoration: none;
   border-bottom: 1px solid rgba(232, 252, 255, 0.35);
@@ -330,11 +330,11 @@
     color 0.25s ease,
     border-color 0.25s ease,
     letter-spacing 0.35s ease;
-}
+} /* ← Da formato al enlace de compra de cada plan. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-cta span {
   display: inline-block;
   transition: transform 0.3s ease;
-}
+} /* ← Prepara la transición de la flecha del enlace. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-cta:hover,
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-cta:focus-visible,
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier:hover .fx-ah-tier-cta,
@@ -342,185 +342,185 @@
   color: #7ff2f8;
   border-bottom-color: #7ff2f8;
   letter-spacing: 0.34em;
-}
+} /* ← Resalta el enlace al enfocar o señalar el plan. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier:hover .fx-ah-tier-cta span,
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier:focus-within .fx-ah-tier-cta span {
   transform: translate(3px, -3px);
-}
+} /* ← Desplaza la flecha al interactuar con el plan. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-cta:focus-visible {
   outline: 2px solid #a8fff1;
   outline-offset: 4px;
-}
+} /* ← Marca el foco de teclado del enlace. */
 /* ==== RIGHT PANEL ================= */
 .fx-ah-identity {
   display: flex;
   flex-direction: column;
-  gap: clamp(12px, 1.45vh, 23px);
-  min-width: 0;
+  gap: clamp(12px, 1.45vh, 23px); /* ↔ ↕ separación */
+  min-width: 0; /* ↔ ancho mínimo */
   padding: clamp(17px, 2.25vw, 35px);
   border: 1px solid rgba(56, 188, 193, 0.3);
   border-radius: 13px;
   background: linear-gradient(155deg, rgba(3, 26, 32, 0.93), rgba(2, 8, 17, 0.94));
-  min-height: calc(100svh - 80px);
+  min-height: calc(100svh - 80px); /* ↕ alto mínimo */
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-}
+} /* ← Organiza los formularios del panel de identidad. */
 .fx-ah-heading {
   flex: none;
-}
+} /* ← Controla el espacio del encabezado de acceso. */
 .fx-ah-eyebrow {
   font-family: "Orbitron", sans-serif;
   display: block;
   color: var(--ah-cyan);
   letter-spacing: 0.15em;
-  font-size: clamp(9px, 1vw, 13px);
-  font-weight: 700;
-}
+  font-size: clamp(9px, 1vw, 13px); /* ↗ tamaño de letra */
+  font-weight: 700; /* Aa grosor de letra */
+} /* ← Rotula la sección sobre el título. */
 .fx-ah-heading h1 {
   margin: 9px 0 7px;
-  font-size: clamp(32px, 3.6vw, 61px);
-  line-height: 1.03;
+  font-size: clamp(32px, 3.6vw, 61px); /* ↗ tamaño de letra */
+  line-height: 1.03; /* ↕ interlineado */
   letter-spacing: -0.045em;
-  font-weight: 800;
-}
+  font-weight: 800; /* Aa grosor de letra */
+} /* ← Dimensiona el título principal de acceso. */
 .fx-ah-heading h1 em {
   font-style: normal;
   color: #59dce2;
-}
+} /* ← Distingue la palabra destacada del título. */
 .fx-ah-heading p {
   margin: 0;
   color: #b7c9d0;
-  max-width: 60ch;
-  font-size: clamp(13px, 1.2vw, 17px);
-  line-height: 1.45;
-}
+  max-width: 60ch; /* ↔ ancho máximo */
+  font-size: clamp(13px, 1.2vw, 17px); /* ↗ tamaño de letra */
+  line-height: 1.45; /* ↕ interlineado */
+} /* ← Acota el párrafo introductorio. */
 .fx-ah-telegram-zone {
   flex: 1;
-  min-height: 226px;
+  min-height: 226px; /* ↕ alto mínimo */
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: clamp(11px, 1.25vh, 18px);
+  gap: clamp(11px, 1.25vh, 18px); /* ↔ ↕ separación */
   border: 1px solid rgba(53, 202, 232, 0.39);
   border-radius: 10px;
   padding: clamp(15px, 1.8vw, 27px);
   background:
     radial-gradient(circle at 0% 0%, rgba(20, 173, 235, 0.13), transparent 54%),
     rgba(0, 16, 28, 0.64);
-}
+} /* ← Distribuye el contenido de la tarjeta de Telegram. */
 .fx-ah-zone-heading {
   display: flex;
   align-items: center;
-  gap: 13px;
-}
+  gap: 13px; /* ↔ ↕ separación */
+} /* ← Alinea el icono con el encabezado de cada tarjeta. */
 .fx-ah-zone-heading > div {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-}
+  gap: 3px; /* ↔ ↕ separación */
+} /* ← Apila el título y el subtítulo de la tarjeta. */
 .fx-ah-zone-heading strong {
-  font-size: clamp(16px, 1.7vw, 25px);
+  font-size: clamp(16px, 1.7vw, 25px); /* ↗ tamaño de letra */
   letter-spacing: 0.03em;
-}
+} /* ← Destaca el título de la tarjeta. */
 .fx-ah-zone-heading small {
-  font-size: 10px;
+  font-size: 10px; /* ↗ tamaño de letra */
   letter-spacing: 0.11em;
   color: #8baab8;
-}
+} /* ← Diferencia el texto secundario de la tarjeta. */
 .fx-ah-telegram-logo {
-  width: 53px;
-  height: 53px;
+  width: 53px; /* ↔ ancho */
+  height: 53px; /* ↕ alto */
   flex: none;
   display: grid;
   place-items: center;
   border: 1px solid rgba(83, 227, 242, 0.65);
   border-radius: 10px;
   background: linear-gradient(145deg, #046e99, #092b4e);
-}
+} /* ← Enmarca y centra el icono de Telegram. */
 .fx-ah-telegram-logo img {
-  width: 39px;
-  height: 39px;
+  width: 39px; /* ↔ ancho */
+  height: 39px; /* ↕ alto */
   object-fit: contain;
-}
+} /* ← Ajusta el avión al marco de Telegram. */
 .fx-ah-telegram-form label,
 .fx-ah-special-form label,
 .fx-ah-paid-form label {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 8px; /* ↓ margen inferior */
   color: #a4d5df;
   font-family: "Orbitron", sans-serif;
-  font-size: 10px;
+  font-size: 10px; /* ↗ tamaño de letra */
   letter-spacing: 0.1em;
-}
+} /* ← Unifica las etiquetas de usuario, SPCL y pago. */
 .fx-ah-input-row {
   display: flex;
   align-items: center;
-  gap: 9px;
-  min-width: 0;
-}
+  gap: 9px; /* ↔ ↕ separación */
+  min-width: 0; /* ↔ ancho mínimo */
+} /* ← Alinea prefijo, campo y botón de envío. */
 .fx-ah-at {
-  font-size: 28px;
+  font-size: 28px; /* ↗ tamaño de letra */
   color: #2aabee;
-}
+} /* ← Destaca la arroba junto al usuario. */
 .fx-ah-input-row input,
 .fx-ah-input-row select {
   border: 1px solid rgba(67, 169, 188, 0.62);
   border-radius: 6px;
-  min-width: 0;
-  width: 100%;
-  height: 48px;
+  min-width: 0; /* ↔ ancho mínimo */
+  width: 100%; /* ↔ ancho */
+  height: 48px; /* ↕ alto */
   padding: 0 13px;
   color: #f2fdff;
   background: rgba(2, 7, 14, 0.83);
   outline: 0;
-}
+} /* ← Unifica las cajas de entrada y selección. */
 .fx-ah-input-row input:focus,
 .fx-ah-input-row select:focus {
   border-color: #55e5ed;
   box-shadow: 0 0 0 2px rgba(55, 206, 221, 0.16);
-}
+} /* ← Resalta el campo que recibe el foco. */
 .fx-ah-input-row input::placeholder {
   color: #768f97;
-}
+} /* ← Atenúa la pista del campo vacío. */
 .fx-ah-input-row button {
   flex: none;
   white-space: nowrap;
-  min-height: 48px;
+  min-height: 48px; /* ↕ alto mínimo */
   padding: 0 clamp(12px, 1.4vw, 20px);
   border-radius: 6px;
   border: 1px solid rgba(78, 228, 243, 0.72);
   background: linear-gradient(135deg, #20d1e0, #207cbb);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 12px; /* ↗ tamaño de letra */
+  font-weight: 800; /* Aa grosor de letra */
   color: #03121a;
   cursor: pointer;
-}
+} /* ← Define el botón de acción de la fila. */
 .fx-ah-input-row button:disabled {
   opacity: 0.55;
   cursor: progress;
-}
+} /* ← Indica que el botón está deshabilitado. */
 .fx-ah-telegram-link {
   font-family: "Orbitron", sans-serif;
   color: #7bcbef;
   text-underline-offset: 5px;
   letter-spacing: 0.04em;
-  font-size: clamp(10px, 0.95vw, 12px);
-}
+  font-size: clamp(10px, 0.95vw, 12px); /* ↗ tamaño de letra */
+} /* ← Distingue el enlace a Telegram. */
 .fx-ah-message {
   margin: 6px 0 0;
   color: #ffabb3;
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: 12px; /* ↗ tamaño de letra */
+  line-height: 1.4; /* ↕ interlineado */
   overflow-wrap: anywhere;
-}
+} /* ← Presenta los avisos de validación. */
 .fx-ah-success {
   color: #8cf5d0;
-}
+} /* ← Colorea la confirmación de identidad. */
 .fx-ah-special-prefix {
   font-family: "Orbitron", sans-serif;
-  font-size: 12px;
+  font-size: 12px; /* ↗ tamaño de letra */
   white-space: nowrap;
   color: #52e6df;
-}
+} /* ← Mantiene el prefijo especial en una línea. */
 .fx-ah-paid-zone {
   flex: none;
   border: 1px solid rgba(212, 179, 110, 0.52);
@@ -529,66 +529,66 @@
   background: linear-gradient(160deg, rgba(19, 22, 18, 0.83), rgba(7, 11, 12, 0.85));
   display: flex;
   flex-direction: column;
-  gap: 14px;
-}
+  gap: 14px; /* ↔ ↕ separación */
+} /* ← Enmarca el acceso con código de pago. */
 .fx-ah-paid-symbol {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 48px; /* ↔ ancho */
+  height: 48px; /* ↕ alto */
   border-radius: 10px;
   border: 1px solid rgba(220, 179, 98, 0.55);
   color: #f9db80;
   flex: none;
-  line-height: 0;
-}
+  line-height: 0; /* ↕ interlineado */
+} /* ← Centra la estrella del pago. */
 .fx-ah-paid-form .fx-ah-input-row select {
-  width: 130px;
+  width: 130px; /* ↔ ancho */
   flex: none;
   cursor: pointer;
-}
+} /* ← Reserva espacio al selector del formulario de pago. */
 .fx-ah-code-separator {
   color: #c5ae77;
-  font-size: 20px;
-}
+  font-size: 20px; /* ↗ tamaño de letra */
+} /* ← Destaca el guion que separa prefijo y código. */
 .fx-ah-paid-form .fx-ah-input-row input {
   flex: 1;
   letter-spacing: 0.18em;
   font-family: "Orbitron", sans-serif;
-}
+} /* ← Distribuye los caracteres del código de pago. */
 .fx-ah-input-row .fx-ah-paid-submit {
   border-color: rgba(252, 216, 140, 0.8);
   color: #140e07;
   background: linear-gradient(145deg, #fff3ce, #c9a159);
-}
+} /* ← Distingue el botón de envío del pago. */
 .fx-ah-attempts {
   display: block;
   margin: 9px 0 0;
   color: #b7b1a8;
-  font-size: 11px;
+  font-size: 11px; /* ↗ tamaño de letra */
   letter-spacing: 0.09em;
   text-align: right;
-}
+} /* ← Presenta el contador de intentos. */
 .fx-ah-footer {
-  margin-top: auto;
+  margin-top: auto; /* ↑ margen superior */
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  font-size: 9px;
+  gap: 10px; /* ↔ ↕ separación */
+  font-size: 9px; /* ↗ tamaño de letra */
   letter-spacing: 0.1em;
   color: #6f9ca8;
-}
+} /* ← Separa los elementos del pie del panel. */
 .fx-ah-footer a {
   color: #93d1d6;
-}
+} /* ← Colorea los enlaces del pie. */
 /* FX_ACCESS_BOT_INBOX_V1 â€” Telegram-verified private code notifications */
 .fx-ah-root .fx-ah-bot-inbox {
   border-top: 1px solid rgba(77, 197, 203, 0.31);
   padding: 18px 2px 12px;
   background: transparent;
   color: #e4f6fb;
-}
+} /* ← Separa la bandeja de mensajes del bot. */
 .fx-ah-root .fx-ah-bot-inbox-top,
 .fx-ah-root .fx-ah-bot-inbox-title,
 .fx-ah-root .fx-ah-bot-message-meta,
@@ -596,48 +596,48 @@
 .fx-ah-root .fx-ah-bot-link-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-}
+  gap: 12px; /* ↔ ↕ separación */
+} /* ← Alinea las filas, los datos y las acciones del bot. */
 .fx-ah-root .fx-ah-bot-inbox-top {
   justify-content: space-between;
-}
+} /* ← Distribuye el título y la acción de conexión. */
 .fx-ah-root .fx-ah-bot-inbox-title {
-  min-width: 0;
-}
+  min-width: 0; /* ↔ ancho mínimo */
+} /* ← Deja que el título de la bandeja se contraiga. */
 .fx-ah-root .fx-ah-bot-inbox-title > div {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-}
+  gap: 3px; /* ↔ ↕ separación */
+} /* ← Apila nombre y descripción del bot. */
 .fx-ah-root .fx-ah-bot-inbox-title strong {
   font:
     700 13px "Orbitron",
     sans-serif;
   letter-spacing: 0.13em;
-}
+} /* ← Define la tipografía del título de la bandeja. */
 .fx-ah-root .fx-ah-bot-inbox-title small {
   color: #8fafb8;
-  font-size: 10px;
+  font-size: 10px; /* ↗ tamaño de letra */
   letter-spacing: 0.08em;
-}
+} /* ← Atenúa la descripción de las notificaciones. */
 .fx-ah-root .fx-ah-bot-live {
-  width: 8px;
-  height: 8px;
+  width: 8px; /* ↔ ancho */
+  height: 8px; /* ↕ alto */
   flex: none;
   border-radius: 50%;
   background: #65797e;
-}
+} /* ← Dibuja el punto de conexión del bot. */
 .fx-ah-root .fx-ah-bot-live.is-linked {
   background: #51edc4;
   box-shadow: 0 0 12px rgba(81, 237, 196, 0.8);
-}
+} /* ← Ilumina el punto de la cuenta vinculada. */
 .fx-ah-root .fx-ah-bot-new {
   color: #4af6d3;
   font:
     700 9px "Orbitron",
     sans-serif;
   letter-spacing: 0.15em;
-}
+} /* ← Destaca el aviso de mensaje nuevo. */
 .fx-ah-root .fx-ah-bot-connect,
 .fx-ah-root .fx-ah-bot-code-row button,
 .fx-ah-root .fx-ah-bot-link-form button,
@@ -654,65 +654,65 @@
   letter-spacing: 0.08em;
   cursor: pointer;
   white-space: nowrap;
-}
+} /* ← Unifica las acciones de la bandeja y la vinculación. */
 .fx-ah-root .fx-ah-bot-code-row .fx-ah-bot-use {
   border-color: #ddc38e;
   color: #f6dda2;
-}
+} /* ← Distingue la acción de usar el código. */
 .fx-ah-root .fx-ah-bot-connect:hover,
 .fx-ah-root .fx-ah-bot-code-row button:hover,
 .fx-ah-root .fx-ah-bot-link-form button:hover,
 .fx-ah-root .fx-ah-bot-telegram-link:hover {
   border-color: #8ff9ff;
   background: rgba(64, 183, 199, 0.1);
-}
+} /* ← Ilumina los controles del bot al señalarlos. */
 .fx-ah-root .fx-ah-bot-empty {
   margin: 11px 0 0;
   color: #8baeb9;
-  font-size: 12px;
+  font-size: 12px; /* ↗ tamaño de letra */
   letter-spacing: 0.025em;
-}
+} /* ← Presenta el aviso de bandeja vacía. */
 .fx-ah-root .fx-ah-bot-list {
-  margin-top: 14px;
+  margin-top: 14px; /* ↑ margen superior */
   display: grid;
-  gap: 10px;
-}
+  gap: 10px; /* ↔ ↕ separación */
+} /* ← Separa los mensajes de la lista. */
 .fx-ah-root .fx-ah-bot-message {
   padding: 12px 14px;
   border-left: 2px solid #45e9d5;
   background: linear-gradient(90deg, rgba(9, 73, 70, 0.23), transparent 90%);
-}
+} /* ← Marca cada mensaje con una franja lateral. */
 .fx-ah-root .fx-ah-bot-message-meta {
   justify-content: space-between;
-  font-size: 10px;
+  font-size: 10px; /* ↗ tamaño de letra */
   color: #73cecc;
   letter-spacing: 0.08em;
-}
+} /* ← Distribuye los datos de cada notificación. */
 .fx-ah-root .fx-ah-bot-message-meta span:last-child {
   color: #91b6c1;
-}
+} /* ← Diferencia el último dato de la notificación. */
 .fx-ah-root .fx-ah-bot-message p {
   margin: 9px 0;
-  font-size: 12px;
+  font-size: 12px; /* ↗ tamaño de letra */
   color: #e1f6ef;
-}
+} /* ← Presenta el cuerpo del mensaje. */
 .fx-ah-root .fx-ah-bot-code-row {
   flex-wrap: wrap;
-  gap: 8px;
-}
+  gap: 8px; /* ↔ ↕ separación */
+} /* ← Permite que las acciones del código pasen a otra línea. */
 .fx-ah-root .fx-ah-bot-code-row code {
-  margin-right: auto;
+  margin-right: auto; /* → margen derecho */
   color: #f8f5e7;
   font:
     700 clamp(13px, 1.25vw, 18px) "Orbitron",
     monospace;
   letter-spacing: 0.12em;
-}
+} /* ← Destaca el código recibido junto a las acciones. */
 .fx-ah-root .fx-ah-bot-link-form {
-  margin-top: 15px;
+  margin-top: 15px; /* ↑ margen superior */
   display: grid;
-  gap: 10px;
-}
+  gap: 10px; /* ↔ ↕ separación */
+} /* ← Organiza el formulario para vincular Telegram. */
 .fx-ah-root .fx-ah-bot-link-form p,
 .fx-ah-root .fx-ah-bot-link-form > label:not(.fx-ah-bot-consent) {
   margin: 0;
@@ -721,56 +721,56 @@
     500 11px "Orbitron",
     sans-serif;
   letter-spacing: 0.04em;
-}
+} /* ← Unifica las instrucciones y etiquetas de vinculación. */
 .fx-ah-root .fx-ah-bot-telegram-link {
-  width: fit-content;
-}
+  width: fit-content; /* ↔ ancho */
+} /* ← Ajusta el enlace de Telegram a su contenido. */
 .fx-ah-root .fx-ah-bot-link-row input {
   background: rgba(0, 7, 13, 0.8);
   border: 1px solid rgba(69, 185, 196, 0.5);
   border-radius: 4px;
   color: #eff;
   flex: 1;
-  min-width: 0;
-  height: 42px;
+  min-width: 0; /* ↔ ancho mínimo */
+  height: 42px; /* ↕ alto */
   padding: 0 10px;
   font:
     500 11px "Orbitron",
     monospace;
   letter-spacing: 0.03em;
-}
+} /* ← Dimensiona el campo de vinculación del bot. */
 .fx-ah-root .fx-ah-bot-link-row input:focus {
   outline: 2px solid #55d0dc;
   outline-offset: 2px;
-}
+} /* ← Marca el foco en el campo de vinculación. */
 .fx-ah-root .fx-ah-bot-consent {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 10px; /* ↔ ↕ separación */
   color: #9bb4bf;
-  font-size: 11px;
-  line-height: 1.5;
+  font-size: 11px; /* ↗ tamaño de letra */
+  line-height: 1.5; /* ↕ interlineado */
   cursor: pointer;
-}
+} /* ← Alinea la casilla con el consentimiento. */
 .fx-ah-root .fx-ah-bot-consent input {
-  width: 16px;
-  height: 16px;
+  width: 16px; /* ↔ ancho */
+  height: 16px; /* ↕ alto */
   flex: none;
   accent-color: #18c8d7;
-}
+} /* ← Dimensiona y colorea la casilla de consentimiento. */
 .fx-ah-root .fx-ah-bot-consent a {
   color: #8be3ff;
   text-underline-offset: 3px;
-}
+} /* ← Distingue los enlaces del consentimiento. */
 .fx-ah-root .fx-ah-bot-link-form button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-}
+} /* ← Atenúa el botón de vinculación inactivo. */
 .fx-ah-root .fx-ah-bot-error {
   color: #ffb3b5;
   margin: 10px 0 0;
-  font-size: 12px;
-}
+  font-size: 12px; /* ↗ tamaño de letra */
+} /* ← Destaca los errores de la bandeja. */
 /* BASIC: Rose texture inside the letters */
 .fx-ah-root.fx-ah-editorial .fx-ah-basic .fx-ah-tier-head h2 {
   background-image: url("/assets/iconRosa.png") !important;
@@ -783,7 +783,7 @@
   -webkit-text-fill-color: transparent !important;
   -webkit-text-stroke: 0;
   filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45));
-}
+} /* ← Aplica textura al título editorial de BASIC. */
 /* PRO: Crown texture inside the letters */
 .fx-ah-root.fx-ah-editorial .fx-ah-pro .fx-ah-tier-head h2 {
   background-image: url("/assets/fx-midnight-icon.webp") !important;
@@ -796,17 +796,17 @@
   -webkit-text-fill-color: transparent !important;
   -webkit-text-stroke: 0;
   filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.5));
-}
+} /* ← Aplica textura al título editorial de PRO. */
 /* Remove previously added decorations behind titles */
 .fx-ah-basic .fx-ah-tier-title::before,
 .fx-ah-pro .fx-ah-tier-title::before {
   display: none !important;
-}
+} /* ← Oculta el adorno previo de BASIC y PRO. */
 /* FX â€” PREMIUM IMAGE TYPOGRAPHY */
 .fx-ah-root.fx-ah-editorial .fx-ah-memberships .fx-ah-tier-head h2 {
   display: inline-block !important;
-  width: max-content;
-  max-width: 100%;
+  width: max-content; /* ↔ ancho */
+  max-width: 100%; /* ↔ ancho máximo */
   color: transparent !important;
   -webkit-text-fill-color: transparent !important;
   background-repeat: no-repeat !important;
@@ -815,29 +815,29 @@
   -webkit-background-clip: text !important;
   -webkit-text-stroke: 0 !important;
   text-shadow: none !important;
-}
+} /* ← Recorta el fondo al texto del título editorial. */
 /* BASIC â€” RED ROSE INSIDE LETTERS */
 .fx-ah-root.fx-ah-editorial .fx-ah-memberships .fx-ah-basic h2 {
   background-color: #861027 !important;
   background-image: url("/assets/iconRosa.png") !important;
   background-position: center 45% !important;
-}
+} /* ← Ajusta la textura editorial de BASIC. */
 /* PRO â€” BLUE CROWN INSIDE LETTERS */
 .fx-ah-root.fx-ah-editorial .fx-ah-memberships .fx-ah-pro h2 {
   background-color: #06458f !important;
   background-image: url("/assets/fx-midnight-icon.webp") !important;
   background-position: center 45% !important;
-}
+} /* ← Ajusta la textura editorial de PRO. */
 /* REMOVE OLD IMAGE OVERLAYS */
 .fx-ah-root .fx-ah-tier-head h2::before {
   content: none !important;
   display: none !important;
-}
+} /* ← Elimina el adorno anterior al encabezado. */
 /* FX_LETTER_FILL_V2: real image texture inside heading letter shapes; not an overlay behind the text. */
 .fx-ah-root.fx-ah-editorial .fx-ah-tier-head h2 > .fx-ah-letter-art {
   display: inline-block !important;
-  width: max-content;
-  max-width: 100%;
+  width: max-content; /* ↔ ancho */
+  max-width: 100%; /* ↔ ancho máximo */
   -webkit-background-clip: text !important;
   background-clip: text !important;
   background-repeat: no-repeat !important;
@@ -846,38 +846,38 @@
   -webkit-text-stroke: 0 !important;
   text-shadow: none !important;
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.52));
-}
+} /* ← Limita la textura a las letras del título. */
 .fx-ah-root.fx-ah-editorial .fx-ah-basic .fx-ah-tier-head h2 > .fx-ah-letter-art--rose {
   background-color: #9a1637 !important;
   background-image: url("/assets/iconRosa.png") !important;
   background-size: cover !important;
   background-position: center 48% !important;
-}
+} /* ← Encuadra la rosa en las letras de BASIC. */
 .fx-ah-root.fx-ah-editorial .fx-ah-pro .fx-ah-tier-head h2 > .fx-ah-letter-art--crown {
   background-color: #0574d5 !important;
   background-image: url("/assets/fx-midnight-icon.webp") !important;
   background-size: cover !important;
   background-position: center 48% !important;
-}
+} /* ← Encuadra la corona en las letras de PRO. */
 /* Keep VIP legible and unaffected. */
 .fx-ah-root.fx-ah-editorial .fx-ah-vip .fx-ah-tier-head h2 > .fx-ah-letter-art {
   background: none !important;
   color: #f6faff !important;
   -webkit-text-fill-color: #f6faff !important;
-}
+} /* ← Restablece el relleno de las letras de VIP. */
 /* Old decorative assets behind title are unrelated; suppress them. */
 .fx-ah-root.fx-ah-editorial .fx-ah-tier-head h2::before,
 .fx-ah-root.fx-ah-editorial .fx-ah-tier-head h2 > .fx-ah-letter-art::before {
   content: none !important;
   display: none !important;
-}
+} /* ← Suprime adornos duplicados del título y sus letras. */
 .fx-ah-root.fx-ah-editorial .fx-ah-basic h2:not(:has(> span)),
 .fx-ah-root.fx-ah-editorial .fx-ah-basic h2 > span,
 .fx-ah-root.fx-ah-editorial .fx-ah-pro h2:not(:has(> span)),
 .fx-ah-root.fx-ah-editorial .fx-ah-pro h2 > span {
   display: inline-block !important;
-  width: max-content !important;
-  max-width: 100% !important;
+  width: max-content !important; /* ↔ ancho */
+  max-width: 100% !important; /* ↔ ancho máximo */
   background-repeat: no-repeat, no-repeat !important;
   background-size: cover, cover !important;
   background-position: center 48%, center !important;
@@ -887,13 +887,13 @@
   -webkit-text-fill-color: transparent !important;
   text-shadow: none !important;
   isolation: isolate;
-}
+} /* ← Unifica el recorte de texto de BASIC y PRO. */
 .fx-ah-root.fx-ah-editorial .fx-ah-basic h2:not(:has(> span)),
 .fx-ah-root.fx-ah-editorial .fx-ah-basic h2 > span {
   background-image: url('/assets/iconRosa.png'), linear-gradient(135deg, #ff9caa 0%, #df274a 40%, #8f1239 78%, #f77e98 100%) !important;
   -webkit-text-stroke: 1px rgba(255, 180, 194, .88) !important;
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .5)) !important;
-}
+} /* ← Perfila la textura de BASIC. */
 .fx-ah-root.fx-ah-editorial .fx-ah-pro h2:not(:has(> span)),
 .fx-ah-root.fx-ah-editorial .fx-ah-pro h2 > span {
   background-image: url('/assets/fx-midnight-icon.webp'), linear-gradient(135deg, #b9f5ff 0%, #148fff 40%, #073b9d 77%, #80c9ff 100%)
@@ -901,7 +901,7 @@
    transform: scale(1.9); 
   -webkit-text-stroke: 1px rgba(162, 232, 255, .88) !important;
   filter: drop-shadow(0 3px 7px rgba(0, 4, 38, .6)) !important;
-}
+} /* ← Transforma y perfila la textura de PRO. */
 /* Suppress decorative rose/crown placed BEHIND the word by old styles. */
 .fx-ah-root.fx-ah-editorial .fx-ah-basic h2::before,
 .fx-ah-root.fx-ah-editorial .fx-ah-pro h2::before,
@@ -909,12 +909,12 @@
 .fx-ah-root.fx-ah-editorial .fx-ah-pro h2 > span::before {
   content: none !important;
   display: none !important;
-}
+} /* ← Suprime los adornos detrás de ambos títulos. */
 /* VIP ROYAL CROWN TEXTURE */
 .fx-ah-root.fx-ah-editorial
 .fx-ah-memberships .fx-ah-vip .fx-ah-tier-head h2 {
   display: inline-block !important;
-  width: max-content;
+  width: max-content; /* ↔ ancho */
   background-image: url("/assets/fx-midnight-icon.webp"),
     linear-gradient(135deg,
     #fce8a2 0%,#d8ad55 35%,
@@ -929,19 +929,19 @@
   -webkit-text-stroke: 0.65px rgba(244, 209, 130, 0.85) !important;
   text-shadow: none !important;
   filter: drop-shadow(0 3px 9px rgba(12, 45, 115, 0.55));
-}
+} /* ← Rellena el título editorial de VIP con su textura. */
 .fx-ah-vip .fx-ah-tier-head h2::before {
   display: none !important;
   content: none !important;
-}
+} /* ← Retira el adorno anterior al título VIP. */
 /* END FX ACCESS COMPACT PANEL */
 /* FX PROFILE - ANIMATED BACKGROUNDS */
 .fx-ah-root .fx-ah-memberships .fx-ah-basic::before {
     background-image: url("/assets/my-room/rosaGif.gif") !important;
-}
+} /* ← Asigna la imagen de fondo de BASIC. */
 .fx-ah-root .fx-ah-memberships .fx-ah-vip::before {
     background-image: url("/assets/my-room/coronaGif.gif") !important;
-}
+} /* ← Asigna la imagen de fondo de VIP. */
 .fx-ah-root .fx-ah-memberships :is(.fx-ah-basic,.fx-ah-vip)::before {
     content: "" !important;
     display: block !important;
@@ -950,114 +950,114 @@
     background-repeat: no-repeat !important;
     opacity: 0.75 !important;
     pointer-events: none;
-}
+} /* ← Configura la capa decorativa de BASIC y VIP. */
 /* ================ RESPONSIVE ==================== */
 @media (max-width: 1150px) and (min-width: 800px) {
   .fx-ah-root.fx-ah-manifesto .fx-ah-tier {
     padding: clamp(18px, 2vw, 28px);
-  }
+  } /* ← Ajusta el relleno de los planes a anchuras intermedias. */
   .fx-ah-root.fx-ah-manifesto .fx-ah-tier-title-block h2 {
-    font-size: clamp(34px, 4vw, 58px);
-  }
+    font-size: clamp(34px, 4vw, 58px); /* ↗ tamaño de letra */
+  } /* ← Escala el título en pantallas intermedias. */
   .fx-ah-root.fx-ah-manifesto .fx-ah-tier-numeral {
-    font-size: clamp(120px, 15vw, 200px);
-    left: -22px;
-  }
+    font-size: clamp(120px, 15vw, 200px); /* ↗ tamaño de letra */
+    left: -22px; /* ← izquierda */
+  } /* ← Desplaza y escala el número del plan. */
   .fx-ah-root.fx-ah-manifesto .fx-ah-tier-content {
-    margin-left: clamp(60px, 6vw, 100px);
-  }
+    margin-left: clamp(60px, 6vw, 100px); /* ← margen izquierdo */
+  } /* ← Ajusta la sangría del contenido del plan. */
   .fx-ah-root.fx-ah-manifesto .fx-ah-tier-bottom {
     flex-wrap: wrap;
-  }}
+  } /* ← Permite que el pie de la tarjeta ocupe dos líneas. */} /* ← Fin de @media (max-width: 1150px) and (min-width: 800px) */
 @media (max-width: 799px) {
   .fx-ah-topbar-label {
     display: none;
-  }
+  } /* ← Oculta la leyenda superior en pantallas estrechas. */
   .fx-ah-split {
-    grid-template-columns: 1fr;
-    min-height: 0;
-  }
+    grid-template-columns: 1fr; /* ↔ anchos de columna */
+    min-height: 0; /* ↕ alto mínimo */
+  } /* ← Pasa los paneles a una columna. */
   .fx-ah-identity {
-    min-height: 0;
-  }
+    min-height: 0; /* ↕ alto mínimo */
+  } /* ← Ajusta la altura mínima del panel de identidad. */
   .fx-ah-root.fx-ah-manifesto .fx-ah-tier {
-    min-height: 220px;
-  }
+    min-height: 220px; /* ↕ alto mínimo */
+  } /* ← Ajusta la altura mínima de cada plan. */
   .fx-ah-root.fx-ah-manifesto .fx-ah-tier-title-block h2 {
-    font-size: clamp(46px, 10vw, 74px);
-  }
+    font-size: clamp(46px, 10vw, 74px); /* ↗ tamaño de letra */
+  } /* ← Escala los títulos de los planes. */
   .fx-ah-root.fx-ah-manifesto .fx-ah-tier-numeral {
-    font-size: clamp(150px, 26vw, 240px);
-    left: -26px;
-  }
+    font-size: clamp(150px, 26vw, 240px); /* ↗ tamaño de letra */
+    left: -26px; /* ← izquierda */
+  } /* ← Reubica el número decorativo. */
   .fx-ah-root.fx-ah-manifesto .fx-ah-tier-content {
-    margin-left: clamp(70px, 11vw, 120px);
-  }}
+    margin-left: clamp(70px, 11vw, 120px); /* ← margen izquierdo */
+  } /* ← Ajusta la sangría del texto del plan. */} /* ← Fin de @media (max-width: 799px) */
 @media (max-width: 540px) {
   .fx-ah-topbar {
-    height: 56px;
-  }
+    height: 56px; /* ↕ alto */
+  } /* ← Compacta la barra superior. */
   .fx-ah-back {
-    font-size: 9px;
+    font-size: 9px; /* ↗ tamaño de letra */
     padding: 7px 9px;
-  }
+  } /* ← Reduce el texto y el relleno del enlace de regreso. */
   .fx-ah-identity {
     padding: 17px;
-  }
+  } /* ← Reduce el relleno del panel de identidad. */
   .fx-ah-heading h1 {
-    font-size: 36px;
-  }
+    font-size: 36px; /* ↗ tamaño de letra */
+  } /* ← Ajusta el título principal en teléfonos. */
   .fx-ah-input-row {
     flex-wrap: wrap;
-  }
+  } /* ← Permite que los controles salten de línea. */
   .fx-ah-input-row input {
     flex: 1;
-    min-width: 95px;
-  }
+    min-width: 95px; /* ↔ ancho mínimo */
+  } /* ← Adapta el ancho mínimo del campo. */
   .fx-ah-input-row button {
     flex: 1;
-  }
+  } /* ← Ajusta el espacio del botón de la fila. */
   .fx-ah-paid-form .fx-ah-input-row select {
-    width: 115px;
-  }
+    width: 115px; /* ↔ ancho */
+  } /* ← Dimensiona el selector de pago en teléfonos. */
   .fx-ah-telegram-zone {
     padding: 15px;
-  }
+  } /* ← Compacta la tarjeta de Telegram. */
   .fx-ah-zone-heading small {
-    font-size: 9px;
-  }
+    font-size: 9px; /* ↗ tamaño de letra */
+  } /* ← Reduce el subtítulo de cada tarjeta. */
   .fx-ah-root.fx-ah-manifesto .fx-ah-tier {
     padding: 20px 18px;
-    min-height: 210px;
-  }
+    min-height: 210px; /* ↕ alto mínimo */
+  } /* ← Ajusta la altura y el relleno del plan. */
   .fx-ah-root.fx-ah-manifesto .fx-ah-tier-numeral {
-    font-size: clamp(120px, 24vw, 170px);
-    left: -18px;
+    font-size: clamp(120px, 24vw, 170px); /* ↗ tamaño de letra */
+    left: -18px; /* ← izquierda */
     -webkit-text-stroke-width: 1px;
-  }
+  } /* ← Afina y reubica el número decorativo. */
   .fx-ah-root.fx-ah-manifesto .fx-ah-tier-content {
-    margin-left: clamp(56px, 12vw, 88px);
-  }
+    margin-left: clamp(56px, 12vw, 88px); /* ← margen izquierdo */
+  } /* ← Reduce la sangría del contenido. */
   .fx-ah-root.fx-ah-manifesto .fx-ah-tier-title-block h2 {
-    font-size: clamp(38px, 11vw, 58px);
-  }
+    font-size: clamp(38px, 11vw, 58px); /* ↗ tamaño de letra */
+  } /* ← Reduce el nombre del plan. */
   .fx-ah-root.fx-ah-manifesto .fx-ah-tier-price strong {
-    font-size: clamp(14px, 4vw, 20px);
-  }
+    font-size: clamp(14px, 4vw, 20px); /* ↗ tamaño de letra */
+  } /* ← Escala el importe en estrellas. */
   .fx-ah-root.fx-ah-manifesto .fx-ah-tier-price span {
-    font-size: 8px;
-  }
+    font-size: 8px; /* ↗ tamaño de letra */
+  } /* ← Escala la unidad del precio. */
   .fx-ah-root.fx-ah-manifesto .fx-ah-tier-description {
-    font-size: 12px;
-  }
+    font-size: 12px; /* ↗ tamaño de letra */
+  } /* ← Escala la descripción del plan. */
   .fx-ah-root.fx-ah-manifesto .fx-ah-tier-bottom {
-    gap: 8px;
+    gap: 8px; /* ↔ ↕ separación */
     flex-wrap: wrap;
-  }
+  } /* ← Ajusta las filas del pie del plan. */
   .fx-ah-root.fx-ah-manifesto .fx-ah-tier-cta {
-    font-size: 10px;
+    font-size: 10px; /* ↗ tamaño de letra */
     letter-spacing: 0.2em;
-  }}
+  } /* ← Compacta el texto del enlace de compra. */} /* ← Fin de @media (max-width: 540px) */
 @media (prefers-reduced-motion: reduce) {
   .fx-ah-root.fx-ah-manifesto .fx-ah-tier-numeral,
   .fx-ah-root.fx-ah-manifesto .fx-ah-tier-image,
@@ -1066,131 +1066,131 @@
   .fx-ah-root.fx-ah-manifesto .fx-ah-tier-cta span {
     transition: none !important;
     transform: none !important;
-  }
+  } /* ← Reduce las transiciones de las tarjetas y sus flechas. */
   .fx-ah-root.fx-ah-manifesto .fx-ah-tier-video {
     display: none;
-  }}
+  } /* ← Oculta el vídeo cuando se solicita menos movimiento. */} /* ← Fin de @media (prefers-reduced-motion: reduce) */
 @media (max-width: 540px) {
   .fx-ah-root .fx-ah-bot-inbox-top {
-    gap: 8px;
-  }
+    gap: 8px; /* ↔ ↕ separación */
+  } /* ← Acerca los elementos del encabezado del bot. */
   .fx-ah-root .fx-ah-bot-inbox-title strong {
-    font-size: 11px;
-  }
+    font-size: 11px; /* ↗ tamaño de letra */
+  } /* ← Reduce el título de la bandeja. */
   .fx-ah-root .fx-ah-bot-link-row {
     flex-wrap: wrap;
-  }
+  } /* ← Permite repartir la fila de vinculación. */
   .fx-ah-root .fx-ah-bot-link-row input {
-    width: 100%;
-  }
+    width: 100%; /* ↔ ancho */
+  } /* ← Ajusta el ancho del campo de vinculación. */
   .fx-ah-root .fx-ah-bot-inbox-title small {
-    font-size: 9px;
-  }}
+    font-size: 9px; /* ↗ tamaño de letra */
+  } /* ← Reduce la leyenda de la bandeja. */} /* ← Fin de @media (max-width: 540px) */
 @media (prefers-reduced-motion: reduce) {
   .fx-ah-root .fx-ah-bot-live {
     box-shadow: none;
-  }}
+  } /* ← Ajusta la sombra del indicador con movimiento reducido. */} /* ← Fin de @media (prefers-reduced-motion: reduce) */
 /* FX ACCESS â€” RESTORE ORIGINAL 50/50 SIZE */
 @media (min-width: 800px) {
   .fx-ah-root .fx-ah-split {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(10px, 1vw, 18px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); /* ↔ anchos de columna */
+    gap: clamp(10px, 1vw, 18px); /* ↔ ↕ separación */
     padding: clamp(10px, 1vw, 18px);
     align-items: start;
-  }
+  } /* ← Restablece la cuadrícula de dos paneles. */
   .fx-ah-root .fx-ah-memberships,
   .fx-ah-root .fx-ah-identity {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-  }
+    width: 100%; /* ↔ ancho */
+    max-width: 100%; /* ↔ ancho máximo */
+    min-width: 0; /* ↔ ancho mínimo */
+  } /* ← Limita cada panel al ancho de su columna. */
   .fx-ah-root .fx-ah-identity {
     padding: clamp(18px, 2vw, 32px);
-    gap: 14px;
-    min-height: 0;
-  }
+    gap: 14px; /* ↔ ↕ separación */
+    min-height: 0; /* ↕ alto mínimo */
+  } /* ← Ajusta el espacio interior del panel de identidad. */
   .fx-ah-root .fx-ah-heading h1 {
-    font-size: clamp(30px, 3vw, 48px);
-    line-height: 1.08;
-  }
+    font-size: clamp(30px, 3vw, 48px); /* ↗ tamaño de letra */
+    line-height: 1.08; /* ↕ interlineado */
+  } /* ← Escala el título principal según la ventana. */
   .fx-ah-root .fx-ah-telegram-zone {
-    min-height: 220px;
+    min-height: 220px; /* ↕ alto mínimo */
     padding: clamp(15px, 1.5vw, 23px);
-  }}
+  } /* ← Define la altura y el relleno de Telegram. */} /* ← Fin de @media (min-width: 800px) */
 @media (max-width: 799px) {
   .fx-ah-root .fx-ah-split {
-    grid-template-columns: minmax(0, 1fr);
-  }}
+    grid-template-columns: minmax(0, 1fr); /* ↔ anchos de columna */
+  } /* ← Apila los paneles en una sola columna. */} /* ← Fin de @media (max-width: 799px) */
 /* END FX ACCESS ORIGINAL SIZE */
 /* FX ACCESS — COMPACT PANEL */
 @media (min-width: 800px) {
   .fx-ah-root .fx-ah-split {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 650px);
-    gap: 14px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 650px); /* ↔ anchos de columna */
+    gap: 14px; /* ↔ ↕ separación */
     align-items: start;
-  }
+  } /* ← Acota la columna de identidad en escritorio. */
   .fx-ah-root .fx-ah-identity {
-    width: 100%;
-    max-width: 650px;
-    min-height: 0;
+    width: 100%; /* ↔ ancho */
+    max-width: 650px; /* ↔ ancho máximo */
+    min-height: 0; /* ↕ alto mínimo */
     padding: 20px;
-    gap: 12px;
+    gap: 12px; /* ↔ ↕ separación */
     justify-self: end;
-  }
+  } /* ← Alinea el panel compacto a la derecha. */
   .fx-ah-root .fx-ah-heading h1 {
-    font-size: clamp(28px, 2.5vw, 40px);
-  }
+    font-size: clamp(28px, 2.5vw, 40px); /* ↗ tamaño de letra */
+  } /* ← Escala el título del panel compacto. */
   .fx-ah-root .fx-ah-telegram-zone {
     flex: none;
-    min-height: 0;
+    min-height: 0; /* ↕ alto mínimo */
     padding: 16px;
-  }}
+  } /* ← Ajusta Telegram a su contenido. */} /* ← Fin de @media (min-width: 800px) */
 
 /* FX_COMPACT_ACCESS_V4 */
 
 .fx-ah-root .fx-ah-identity {
-    gap: 0 !important;
-    min-height: 0 !important;
+    gap: 0 !important; /* ↔ ↕ separación */
+    min-height: 0 !important; /* ↕ alto mínimo */
     justify-content: flex-start;
     padding: 14px !important;
-}
+} /* ← Junta las tarjetas del panel de identidad. */
 .fx-ah-root .fx-ah-heading {
-    margin-bottom: 10px;
-}
+    margin-bottom: 10px; /* ↓ margen inferior */
+} /* ← Separa el encabezado de la primera tarjeta. */
 .fx-ah-root .fx-ah-telegram-zone,
 .fx-ah-root .fx-ah-paid-zone,
 .fx-ah-root .fx-ah-bot-inbox {
     flex: none !important;
-    min-height: 0 !important;
+    min-height: 0 !important; /* ↕ alto mínimo */
     margin: 0 !important;
     padding: 14px !important;
-    gap: 8px;
-}
+    gap: 8px; /* ↔ ↕ separación */
+} /* ← Unifica los márgenes y el relleno de las tres tarjetas. */
 .fx-ah-root .fx-ah-footer {
-    margin-top: 10px !important;
-}
+    margin-top: 10px !important; /* ↑ margen superior */
+} /* ← Deja espacio antes del pie del panel. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier {
     flex: none;
-    min-height: 155px !important;
+    min-height: 155px !important; /* ↕ alto mínimo */
     padding: 16px 20px !important;
-}
+} /* ← Compacta el alto y relleno de cada plan. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-content {
-    gap: 7px;
-}
+    gap: 7px; /* ↔ ↕ separación */
+} /* ← Acerca los bloques de texto de la membresía. */
 .fx-ah-root.fx-ah-manifesto .fx-ah-tier-title-block h2 {
-    font-size: clamp(30px, 3.8vw, 56px);
-}
+    font-size: clamp(30px, 3.8vw, 56px); /* ↗ tamaño de letra */
+} /* ← Ajusta el título del plan al ancho de pantalla. */
 
 /* BEGIN FX_ACCESS_CONTIGUOUS_V5 */
-.fx-ah-root .fx-ah-split { min-height:0!important; align-items:start; }
-.fx-ah-root .fx-ah-identity { min-height:0!important; gap:0!important; justify-content:flex-start; padding:clamp(12px,1.5vw,20px)!important; }
-.fx-ah-root .fx-ah-heading { margin-bottom:10px; }
-.fx-ah-root .fx-ah-telegram-zone,.fx-ah-root .fx-ah-bot-inbox,.fx-ah-root .fx-ah-paid-zone { flex:none!important; min-height:0!important; margin:0!important; padding:12px!important; gap:8px!important; }
-.fx-ah-root .fx-ah-bot-inbox { border:1px solid #315a68; border-radius:8px; }
-.fx-ah-root .fx-ah-footer { margin-top:10px!important; }
-.fx-ah-root.fx-ah-manifesto .fx-ah-tier { flex:none; min-height:150px!important; padding:16px 20px!important; }
-.fx-ah-root.fx-ah-manifesto .fx-ah-tier-content { gap:7px; }
+.fx-ah-root .fx-ah-split { min-height:0!important; /* ↕ alto mínimo */ align-items:start; } /* ← Alinea las dos columnas por arriba. */
+.fx-ah-root .fx-ah-identity { min-height:0!important; /* ↕ alto mínimo */ gap:0!important; /* ↔ ↕ separación */ justify-content:flex-start; padding:clamp(12px,1.5vw,20px)!important; } /* ← Aplica relleno adaptable al panel de identidad. */
+.fx-ah-root .fx-ah-heading { margin-bottom:10px; /* ↓ margen inferior */ } /* ← Conserva espacio debajo del encabezado. */
+.fx-ah-root .fx-ah-telegram-zone,.fx-ah-root .fx-ah-bot-inbox,.fx-ah-root .fx-ah-paid-zone { flex:none!important; min-height:0!important; /* ↕ alto mínimo */ margin:0!important; padding:12px!important; gap:8px!important; /* ↔ ↕ separación */ } /* ← Mantiene contiguos Telegram, bot y pago. */
+.fx-ah-root .fx-ah-bot-inbox { border:1px solid #315a68; border-radius:8px; } /* ← Redondea el borde de la bandeja del bot. */
+.fx-ah-root .fx-ah-footer { margin-top:10px!important; /* ↑ margen superior */ } /* ← Separa el pie de la última tarjeta. */
+.fx-ah-root.fx-ah-manifesto .fx-ah-tier { flex:none; min-height:150px!important; /* ↕ alto mínimo */ padding:16px 20px!important; } /* ← Fija el alto mínimo de la fila de membresía. */
+.fx-ah-root.fx-ah-manifesto .fx-ah-tier-content { gap:7px; /* ↔ ↕ separación */ } /* ← Espacia el contenido de cada plan. */
 /* END FX_ACCESS_CONTIGUOUS_V5 */
 
 /* FX_PROFILE_V7_MOBILE_SCOPE_V12 */
@@ -1199,115 +1199,115 @@
 .fx-ah-root.fx-ah-app-v7 {
   background:#070b12;
   font-family:system-ui,sans-serif;
-}
+} /* ← Establece el fondo y la fuente de la vista móvil. */
 .fx-ah-app-v7 .fx-ah-topbar {
   position:sticky;
-  top:0;
+  top:0; /* ↑ arriba */
   z-index:50;
   background:#090e16;
   border-color:#223341;
-}
+} /* ← Mantiene visible la barra al desplazarse. */
 .fx-ah-root.fx-ah-app-v7 .fx-ah-split {
   display:flex;
   flex-direction:column;
-  max-width:980px;
+  max-width:980px; /* ↔ ancho máximo */
   margin:auto;
   padding:16px;
-  gap:24px;
-}
+  gap:24px; /* ↔ ↕ separación */
+} /* ← Centra y apila los paneles móviles. */
 .fx-ah-root.fx-ah-app-v7 .fx-ah-identity {
-  width:100%;
-  max-width:none;
-  gap:10px!important;
+  width:100%; /* ↔ ancho */
+  max-width:none; /* ↔ ancho máximo */
+  gap:10px!important; /* ↔ ↕ separación */
   padding:16px!important;
   border-radius:20px;
   background:#0c141f;
   border:1px solid #263949;
-}
+} /* ← Enmarca el panel móvil de identidad. */
 .fx-ah-app-v7 .fx-ah-heading h1 {
   font-family:system-ui,sans-serif;
-  font-size:clamp(25px,5vw,36px);
+  font-size:clamp(25px,5vw,36px); /* ↗ tamaño de letra */
   letter-spacing:-.04em;
-}
+} /* ← Adapta la tipografía del título móvil. */
 .fx-ah-app-v7 .fx-ah-heading p {
-  font-size:13px;
-  line-height:1.5;
-}
+  font-size:13px; /* ↗ tamaño de letra */
+  line-height:1.5; /* ↕ interlineado */
+} /* ← Ajusta el párrafo introductorio móvil. */
 .fx-ah-app-v7 .fx-ah-input-row input,
 .fx-ah-app-v7 .fx-ah-input-row select {
   border-radius:10px;
-  font-size:16px;
-}
+  font-size:16px; /* ↗ tamaño de letra */
+} /* ← Redondea los campos y escala su texto. */
 .fx-ah-promotions {
-  width:100%;
-  min-width:0;
-}
+  width:100%; /* ↔ ancho */
+  min-width:0; /* ↔ ancho mínimo */
+} /* ← Ajusta la sección de promociones al panel. */
 .fx-ah-promotions-head {
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:10px;
-  margin-bottom:14px;
-}
+  gap:10px; /* ↔ ↕ separación */
+  margin-bottom:14px; /* ↓ margen inferior */
+} /* ← Distribuye título y navegación de promociones. */
 .fx-ah-promotions-head small {
-  font-size:9px;
+  font-size:9px; /* ↗ tamaño de letra */
   color:#7895a8;
   letter-spacing:2px;
-}
+} /* ← Presenta la leyenda de promociones. */
 .fx-ah-promotions-head h2 {
-  font-size:18px;
-  font-weight:600;
+  font-size:18px; /* ↗ tamaño de letra */
+  font-weight:600; /* Aa grosor de letra */
   margin:5px 0;
-}
+} /* ← Destaca el título de promociones. */
 .fx-ah-promo-arrows {
   display:flex;
-  gap:8px;
-}
+  gap:8px; /* ↔ ↕ separación */
+} /* ← Agrupa las flechas de navegación. */
 .fx-ah-promo-arrows button {
-  width:38px;
-  height:38px;
+  width:38px; /* ↔ ancho */
+  height:38px; /* ↕ alto */
   border:1px solid #344b5b;
   border-radius:12px;
   background:#101b28;
   color:#bce6f5;
-}
+} /* ← Dimensiona los botones del carrusel. */
 .fx-ah-root.fx-ah-app-v7 .fx-ah-memberships {
   display:grid;
   grid-auto-flow:column;
   grid-auto-columns:min(85%,340px);
-  gap:12px;
+  gap:12px; /* ↔ ↕ separación */
   overflow-x:auto;
   overflow-y:hidden;
   scroll-snap-type:x mandatory;
   scrollbar-width:none;
-}
+} /* ← Organiza las tarjetas en un carrusel horizontal. */
 .fx-ah-app-v7 .fx-ah-memberships::-webkit-scrollbar {
   display:none;
-}
+} /* ← Oculta la barra de desplazamiento del carrusel. */
 .fx-ah-root.fx-ah-app-v7 .fx-ah-tier {
   scroll-snap-align:start;
-  min-height:190px!important;
+  min-height:190px!important; /* ↕ alto mínimo */
   border:1px solid #344657;
   border-radius:18px;
   background:#101823;
   padding:16px!important;
-}
+} /* ← Alinea cada plan al inicio del carrusel. */
 .fx-ah-app-v7 .fx-ah-tier-numeral,
 .fx-ah-app-v7 .fx-ah-tier::before {
   display:none!important;
-}
+} /* ← Oculta el número y el adorno en vista móvil. */
 .fx-ah-root.fx-ah-app-v7 .fx-ah-tier-content {
-  margin-left:0;
+  margin-left:0; /* ← margen izquierdo */
   z-index:2;
-}
+} /* ← Superpone el contenido móvil al fondo. */
 .fx-ah-root.fx-ah-app-v7 .fx-ah-tier-title-block h2 {
-  font-size:30px;
-}
+  font-size:30px; /* ↗ tamaño de letra */
+} /* ← Ajusta el título de cada plan móvil. */
 .fx-ah-app-v7 .fx-ah-letter-art {
   background-image:none!important;
   color:#f0f6fb!important;
   -webkit-text-fill-color:#f0f6fb!important;
-}
+} /* ← Sustituye la textura móvil por letras de color uniforme. */
 .fx-ah-root.fx-ah-app-v7 .fx-ah-tier-image,
 .fx-ah-root.fx-ah-app-v7 .fx-ah-tier-video {
   opacity:.85!important;
@@ -1315,81 +1315,81 @@
   mask-image:none!important;
   -webkit-mask-image:none!important;
   z-index:0;
-}
+} /* ← Ajusta la visibilidad de imágenes y vídeo en móvil. */
 .fx-ah-root.fx-ah-app-v7 .fx-ah-basic .fx-ah-tier-image {
   background:url('/assets/my-room/rosaGif.gif') center/cover no-repeat;
-}
+} /* ← Configura el fondo móvil de BASIC. */
 .fx-ah-root.fx-ah-app-v7 .fx-ah-vip .fx-ah-tier-image {
   background:url('/assets/my-room/coronaGif.gif') center/cover no-repeat;
-}
+} /* ← Configura el fondo móvil de VIP. */
 .fx-ah-root.fx-ah-app-v7 .fx-ah-tier::after {
   display:block!important;
-  inset:0;
-  height:100%;
+  inset:0; /* ↑ → ↓ ← distancias a los bordes */
+  height:100%; /* ↕ alto */
   z-index:1;
   background:linear-gradient(90deg,#040811e8,#04081138);
-}
+} /* ← Superpone un degradado sobre el fondo móvil. */
 .fx-ah-app-v7 .fx-ah-tier-cta {
   border:1px solid #647d91;
   border-radius:8px;
   padding:9px 12px;
   background:#07111caa;
-}
+} /* ← Enmarca el enlace de compra en móvil. */
 @media(min-width:900px) {
   .fx-ah-root.fx-ah-app-v7 .fx-ah-memberships {
     grid-auto-columns:calc((100% - 24px)/3);
-  }
-  .fx-ah-promo-arrows { display:none; }
-}
+  } /* ← Prevé tres columnas, aunque el límite exterior de 799px impide activar esta regla. */
+  .fx-ah-promo-arrows { display:none; } /* ← Prevé ocultar las flechas bajo la misma condición incompatible. */
+} /* ← Fin de @media(min-width:900px) */
 
-}
+} /* ← Fin de @media (max-width:799px) */
 
 /* BEGIN FX_ALL_FIXES_V12 */
 /* Only the original desktop columns, not the mobile app layout. */
 @media(min-width:800px) {
   .fx-ah-root.fx-ah-manifesto .fx-ah-split {
-    display:grid!important; grid-template-columns:minmax(0,1fr) minmax(0,650px)!important;
-    grid-template-rows:auto!important; max-width:none!important; width:100%!important;
-    gap:14px!important; padding:clamp(12px,1.5vw,22px)!important; align-items:start!important;
-  }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-promotions { grid-column:1!important; grid-row:1!important; min-width:0; width:100%; }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-identity { grid-column:2!important; grid-row:1!important; min-width:0; width:100%; max-width:650px!important; }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-memberships { display:flex!important; flex-direction:column!important; overflow:visible!important; scroll-snap-type:none!important; gap:0!important; }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier { min-height:150px!important; border-radius:0!important; border:0!important; background:transparent!important; box-shadow:none!important; }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-numeral { display:block!important; opacity:.85; }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-content { margin-left:clamp(60px,6vw,100px)!important; }
-  .fx-ah-root.fx-ah-manifesto .fx-ah-promotions-head { display:none!important; }
-}
+    display:grid!important; grid-template-columns:minmax(0,1fr) minmax(0,650px)!important; /* ↔ anchos de columna */
+    grid-template-rows:auto!important; max-width:none!important; /* ↔ ancho máximo */ width:100%!important; /* ↔ ancho */
+    gap:14px!important; /* ↔ ↕ separación */ padding:clamp(12px,1.5vw,22px)!important; align-items:start!important;
+  } /* ← Define las columnas de escritorio. */
+  .fx-ah-root.fx-ah-manifesto .fx-ah-promotions { grid-column:1!important; grid-row:1!important; min-width:0; /* ↔ ancho mínimo */ width:100%; /* ↔ ancho */ } /* ← Coloca los planes en la primera columna. */
+  .fx-ah-root.fx-ah-manifesto .fx-ah-identity { grid-column:2!important; grid-row:1!important; min-width:0; /* ↔ ancho mínimo */ width:100%; /* ↔ ancho */ max-width:650px!important; /* ↔ ancho máximo */ } /* ← Sitúa la identidad en la segunda columna. */
+  .fx-ah-root.fx-ah-manifesto .fx-ah-memberships { display:flex!important; flex-direction:column!important; overflow:visible!important; scroll-snap-type:none!important; gap:0!important; /* ↔ ↕ separación */ } /* ← Apila los planes y desactiva el ajuste del carrusel. */
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier { min-height:150px!important; /* ↕ alto mínimo */ border-radius:0!important; border:0!important; background:transparent!important; box-shadow:none!important; } /* ← Restablece la presentación de planes en escritorio. */
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-numeral { display:block!important; opacity:.85; } /* ← Recupera los números decorativos de escritorio. */
+  .fx-ah-root.fx-ah-manifesto .fx-ah-tier-content { margin-left:clamp(60px,6vw,100px)!important; /* ← margen izquierdo */ } /* ← Alinea el texto respecto al número del plan. */
+  .fx-ah-root.fx-ah-manifesto .fx-ah-promotions-head { display:none!important; } /* ← Oculta la cabecera del carrusel en escritorio. */
+} /* ← Fin de @media(min-width:800px) */
 @media(max-width:799px) {
-  .fx-ah-root .fx-ah-split { display:flex!important; flex-direction:column!important; }
-  .fx-ah-root .fx-ah-identity { order:0!important; }
-  .fx-ah-root .fx-ah-promotions { order:1!important; }
-}
+  .fx-ah-root .fx-ah-split { display:flex!important; flex-direction:column!important; } /* ← Apila los paneles en pantallas estrechas. */
+  .fx-ah-root .fx-ah-identity { order:0!important; } /* ← Muestra primero el panel de identidad. */
+  .fx-ah-root .fx-ah-promotions { order:1!important; } /* ← Sitúa los planes después de la identidad. */
+} /* ← Fin de @media(max-width:799px) */
 /* END FX_ALL_FIXES_V12 */
 
 /* BEGIN FX_PROFILE_HEADER_V16 */
 .fx-ah-root .fx-ah-header-controls {
   display:flex!important; align-items:center!important; justify-content:flex-end!important;
-  flex:0 0 auto!important; gap:8px!important; margin:0!important;
-}
+  flex:0 0 auto!important; gap:8px!important; /* ↔ ↕ separación */ margin:0!important;
+} /* ← Alinea los controles del encabezado. */
 .fx-ah-root .fx-ah-header-controls .fx-web-chat-launcher {
-  left:0!important; width:46px!important; height:32px!important; flex:0 0 46px!important;
-}
+  left:0!important; /* ← izquierda */ width:46px!important; /* ↔ ancho */ height:32px!important; /* ↕ alto */ flex:0 0 46px!important;
+} /* ← Dimensiona el acceso al chat. */
 .fx-ah-root .fx-ah-header-controls .fx-ah-profile-button {
-  display:inline-grid!important; place-items:center!important; width:46px!important;
-  min-width:46px!important; height:32px!important; flex:0 0 46px!important;
+  display:inline-grid!important; place-items:center!important; width:46px!important; /* ↔ ancho */
+  min-width:46px!important; /* ↔ ancho mínimo */ height:32px!important; /* ↕ alto */ flex:0 0 46px!important;
   margin:0!important; padding:0!important; overflow:hidden; border-radius:8px;
   background:linear-gradient(145deg,#007bd5,#073a83 42%,#061b42 70%,#087eae)!important;
   border:1px solid #2dbeffa6!important; cursor:pointer;
-}
+} /* ← Centra el botón de perfil. */
 .fx-ah-root .fx-ah-header-controls .fx-ah-profile-button img {
-  display:block; width:100%!important; height:100%!important; object-fit:contain;
-}
+  display:block; width:100%!important; /* ↔ ancho */ height:100%!important; /* ↕ alto */ object-fit:contain;
+} /* ← Ajusta la imagen dentro del botón de perfil. */
 @media(max-width:799px) {
-  .fx-ah-root .fx-ah-topbar { gap:6px!important; padding-inline:12px!important; }
-  .fx-ah-root .fx-ah-header-controls { gap:5px!important; }
-  .fx-ah-root .fx-ah-brand { gap:5px!important; letter-spacing:.06em!important; }
-}
+  .fx-ah-root .fx-ah-topbar { gap:6px!important; /* ↔ ↕ separación */ padding-inline:12px!important; } /* ← Reduce los márgenes de la barra móvil. */
+  .fx-ah-root .fx-ah-header-controls { gap:5px!important; /* ↔ ↕ separación */ } /* ← Acerca los controles del encabezado móvil. */
+  .fx-ah-root .fx-ah-brand { gap:5px!important; /* ↔ ↕ separación */ letter-spacing:.06em!important; } /* ← Compacta la marca en la barra móvil. */
+} /* ← Fin de @media(max-width:799px) */
 /* END FX_PROFILE_HEADER_V16 */
 
 /* FX_ACCESS_ARROW_V1 */
@@ -1398,111 +1398,111 @@
   display: grid;
   place-items: center;
   flex: 0 0 48px;
-  width: 48px;
-  min-width: 48px;
-  min-height: 48px;
+  width: 48px; /* ↔ ancho */
+  min-width: 48px; /* ↔ ancho mínimo */
+  min-height: 48px; /* ↕ alto mínimo */
   padding: 0;
   background: transparent !important;
   border: 1px solid #4686c4 !important;
   border-radius: 10px;
   box-sizing: border-box;
   box-shadow: none !important;
-  font-size: 0 !important;
+  font-size: 0 !important; /* ↗ tamaño de letra */
   color: transparent;
   text-shadow: none;
-}
+} /* ← Centra los botones de envío en sus cajas. */
 .fx-ah-input-row:has(#fx-ah-username, #fx-ah-special, #fx-ah-paid-code) > button[type="submit"]::before {
   content: "";
   display: block;
-  width: 36px;
-  height: 36px;
+  width: 36px; /* ↔ ancho */
+  height: 36px; /* ↕ alto */
   background: #4686c4;
   clip-path: polygon(0 0,100% 50%,0 100%,6% 54%,68% 50%,6% 46%);
   transition: transform .18s ease, background-color .18s ease;
-}
+} /* ← Dibuja la flecha común de envío. */
 .fx-ah-input-row:has(#fx-ah-username, #fx-ah-special, #fx-ah-paid-code) > button[type="submit"]:enabled:hover::before {
   transform: translateX(3px);
   background-color: #68baff;
-}
+} /* ← Desplaza e ilumina la flecha al señalarla. */
 .fx-ah-input-row:has(#fx-ah-username, #fx-ah-special, #fx-ah-paid-code) > button[type="submit"]:enabled:active::before {
   transform: translateX(4px) scale(.87);
-}
+} /* ← Comprime la flecha al pulsarla. */
 .fx-ah-input-row:has(#fx-ah-username, #fx-ah-special, #fx-ah-paid-code) > button[type="submit"]:focus-visible {
   outline: 2px solid #68baff;
   outline-offset: 1px;
-}
+} /* ← Señala el foco de teclado del botón de envío. */
 .fx-ah-input-row:has(#fx-ah-username, #fx-ah-special, #fx-ah-paid-code) > button[type="submit"]:disabled {
   opacity: .55;
   cursor: not-allowed;
-}
+} /* ← Atenúa el envío cuando está deshabilitado. */
 @media (prefers-reduced-motion: reduce) {
-  .fx-ah-input-row:has(#fx-ah-username, #fx-ah-special, #fx-ah-paid-code) > button[type="submit"]::before { transition: none; }
-}
+  .fx-ah-input-row:has(#fx-ah-username, #fx-ah-special, #fx-ah-paid-code) > button[type="submit"]::before { transition: none; } /* ← Desactiva la transición de la flecha. */
+} /* ← Fin de @media (prefers-reduced-motion: reduce) */
 @media (forced-colors: active) {
-  .fx-ah-input-row:has(#fx-ah-username, #fx-ah-special, #fx-ah-paid-code) > button[type="submit"]::before { forced-color-adjust: none; background: ButtonText; }
-}
+  .fx-ah-input-row:has(#fx-ah-username, #fx-ah-special, #fx-ah-paid-code) > button[type="submit"]::before { forced-color-adjust: none; background: ButtonText; } /* ← Usa el color de sistema para la flecha. */
+} /* ← Fin de @media (forced-colors: active) */
 
 /* Match the ID specificity of the shared arrow and center independently of the label. */
 .fx-ah-root .fx-ah-paid-inputs:has(#fx-ah-paid-code) > button.fx-ah-paid-submit[type="submit"]::before {
   position: absolute;
-  inset: 0;
+  inset: 0; /* ↑ → ↓ ← distancias a los bordes */
   margin: auto;
-  width: 34px;
-  height: 34px;
+  width: 34px; /* ↔ ancho */
+  height: 34px; /* ↕ alto */
   transform: none;
   background-color: #ffda49;
-}
+} /* ← Centra la flecha amarilla del código de pago. */
 .fx-ah-root .fx-ah-paid-inputs:has(#fx-ah-paid-code) > button.fx-ah-paid-submit[type="submit"]:enabled:hover::before {
   background-color: #ffea83;
-}
+} /* ← Ilumina la flecha del pago al señalarla. */
 @media (forced-colors: active) {
   .fx-ah-root .fx-ah-paid-inputs:has(#fx-ah-paid-code) > button.fx-ah-paid-submit[type="submit"]::before {
     background-color: ButtonText;
-  }
-}
+  } /* ← Adapta la flecha del pago al contraste del sistema. */
+} /* ← Fin de @media (forced-colors: active) */
 
 /* Telegram and SPCL share a fixed submit column. */
 :is(.fx-ah-telegram-form, .fx-ah-special-form) .fx-ah-input-row {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr) 48px;
+  grid-template-columns: max-content minmax(0, 1fr) 48px; /* ↔ anchos de columna */
   align-items: center;
-  width: 100%;
-  gap: 9px;
-}
+  width: 100%; /* ↔ ancho */
+  gap: 9px; /* ↔ ↕ separación */
+} /* ← Reserva una columna fija al envío de Telegram y SPCL. */
 :is(.fx-ah-telegram-form, .fx-ah-special-form) .fx-ah-input-row > .rbg-field {
-  width: 100%;
-  max-width: none;
-  min-width: 0;
-}
+  width: 100%; /* ↔ ancho */
+  max-width: none; /* ↔ ancho máximo */
+  min-width: 0; /* ↔ ancho mínimo */
+} /* ← Permite que el campo con robot se adapte a su columna. */
 :is(.fx-ah-telegram-form, .fx-ah-special-form) .fx-ah-input-row > button[type="submit"] {
   grid-column: 3;
   margin: 0;
   justify-self: end;
-}
+} /* ← Alinea el envío en la tercera columna. */
 
 /* FX_SPCL_COMPACT */
 .fx-ah-special-form {
   container: spcl / inline-size;
-}
+} /* ← Toma el ancho del formulario como referencia para SPCL. */
 @container spcl (min-width: 480px) {
   .fx-ah-special-form .fx-ah-input-row {
-    grid-template-columns: max-content minmax(0, .6fr) 48px !important;
+    grid-template-columns: max-content minmax(0, .6fr) 48px !important; /* ↔ anchos de columna */
     justify-content: start;
-  }
-}
+  } /* ← Acorta el campo SPCL cuando hay espacio suficiente. */
+} /* ← Fin de @container spcl (min-width: 480px) */
 
 .fx-ah-root .fx-ah-input-row:has(#fx-ah-paid-code) > button[type="submit"] {
   border-color: #f6da86 !important;
-}
+} /* ← Distingue con borde dorado el envío del código de pago. */
 .fx-ah-crown-rose {
-  width: 1em;
-  height: 1em;
+  width: 1em; /* ↔ ancho */
+  height: 1em; /* ↕ alto */
   margin-inline-start: .2em;
   vertical-align: -.12em;
-}
+} /* ← Alinea la corona con el texto del título. */
 .fx-ah-call-icon {
-  width: 19px;
-  height: 19px;
+  width: 19px; /* ↔ ancho */
+  height: 19px; /* ↕ alto */
   color: #68baff;
   vertical-align: middle;
-}
+} /* ← Alinea el icono de llamada con la duración de la sesión. */
